@@ -55,6 +55,12 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .q{font-style:italic;border-left:4px solid var(--gold);padding:6px 12px;background:var(--gold-l);border-radius:0 12px 12px 0}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.meta span{background:var(--warm);border-radius:999px;padding:2px 12px;font-size:.85rem}
 .tog{display:flex;gap:8px;flex-wrap:wrap}
+ .how{background:var(--teal-l);border-radius:14px;padding:12px 16px;margin:0 0 14px}.how strong{color:var(--teal)}
+ .crit small{display:block;font-weight:400;color:var(--mut);line-height:1.4;margin:2px 0 8px}
+ .link{display:flex;gap:12px;align-items:flex-start;background:var(--gold-l);border-left:6px solid var(--gold);border-radius:14px;padding:12px 16px;margin:14px 0 0}.link .arr{font-size:1.6rem;line-height:1;font-weight:800;color:var(--red-d)}.link p{margin:0}
+ .mv{font-size:.75rem;font-weight:700;margin-left:8px;white-space:nowrap}.mv.up{color:var(--ok)}.mv.dn{color:var(--bad)}
+ .calc{background:var(--warm);border-radius:10px;padding:8px 12px;font-size:.9rem}
+ .lg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-size:.85rem}.lg span{background:var(--warm);border-radius:999px;padding:2px 12px}
 </style></head><body>
 <div class="wrap">
 <header class="hero">
@@ -74,24 +80,26 @@ input[type=range]{width:100%;accent-color:var(--red)}
 <div class="shell">
 
 <section class="card"><div class="bar"></div>
-<h2>Step 1 · Make your criteria explicit</h2>
-<p class="lead">A needs assessment builds a defensible case. Decide how much each criterion matters. Severity measures how serious the need is; feasibility, how doable a response is; and community readiness, how ready people are to act.</p>
-<div class="crit" id="crit"></div>
-<p class="live" id="wtxt" aria-live="polite"></p>
+<h2>Step 1 · Decide what matters most</h2>
+<p class="lead">Every community has more needs than resources, so you need a fair way to choose. Here you set the rules for choosing before you look at any scores.</p><div class="how"><strong>Your task:</strong> Drag each slider to show how much that criterion should count. A higher number means it counts for more. Only the proportions matter, so the percentages below the sliders show your final split.</div>
+ <div class="crit" id="crit"></div>
+<p class="live" id="wtxt" aria-live="polite"></p><p class="lead" style="font-size:.85rem">Next, Step 2 shows how each need is rated on these same three criteria.</p>
 </section>
 
 <section class="card"><div class="bar"></div>
-<h2>Step 2 · Combine data and community voice</h2>
+<h2>Step 2 · Rate the needs with evidence</h2><p class="lead">Each of the six needs has a 1 to 5 rating for severity, feasibility, and community readiness. Those ratings change depending on the evidence you use, so you will compare two views.</p><div class="how"><strong>Your task:</strong> (1) Look at the numbers-only chart. (2) Click Add community voice. (3) Notice which bubbles move and by how much.</div>
 <div class="tog" role="group" aria-label="Evidence source">
-<button class="btn" id="bd" aria-pressed="true">Quantitative indicators only</button>
+<button class="btn" id="bd" aria-pressed="true">Numbers only (indicators)</button>
 <button class="btn" id="bv" aria-pressed="false">Add community voice</button></div>
-<p class="lead" id="srcnote" style="margin-top:10px">Numbers show scale; community input shows meaning.</p>
+<p class="lead" id="srcnote" style="margin-top:10px">Numbers-only view: the ratings come from indicators such as rates and counts. They show scale, but not what the need means to residents.</p>
 <svg class="chart" id="chart" viewBox="0 0 700 380" role="group" aria-label="Bubble chart of needs: feasibility across, severity up, bubble size is community readiness"></svg>
-<p class="lead" style="font-size:.85rem">Right and up is the strongest place to start. Bigger bubbles mean higher community readiness. Select a bubble or a list item for details.</p>
+<div class="lg"><span><strong>Across:</strong> feasibility (1 to 5)</span><span><strong>Up:</strong> severity (1 to 5)</span><span><strong>Bubble size:</strong> community readiness</span><span><strong>Number inside:</strong> rank in Step 3</span></div>
+ <p class="lead" style="font-size:.85rem;margin-top:8px">The green corner (right and up) is the strongest place to start: serious and doable. Select a bubble or a list item for details.</p>
+<div class="link"><span class="arr" aria-hidden="true">↓</span><p id="bridge" aria-live="polite"></p></div>
 </section>
 
 <section class="card"><div class="bar"></div>
-<h2>Step 3 · Your ranked list</h2>
+<h2>Step 3 · Read your ranked list</h2><p class="lead">This list is the result of Steps 1 and 2. Each score (0 to 100) combines a need's three ratings from Step 2 using the weights you set in Step 1. The number inside each bubble matches the rank here. Select any row to see how its score was calculated.</p>
 <ol class="rank" id="rank" aria-live="polite"></ol>
 <div class="note teal det" id="det" aria-live="polite"></div>
 </section>
@@ -110,11 +118,13 @@ var N=[
 {n:"Youth mental health supports",sdh:"Access to care",col:"#6b4a3a",d:{s:4,f:3,r:2},v:{s:4,f:3,r:3},q:"“Kids here have nobody to talk to at school. Parents want help but do not know where to ask.” — parent listening session"}];
 var W={s:40,f:30,r:30},voice=false,sel=0;
 var cr=document.getElementById("crit");
-[["s","Severity"],["f","Feasibility"],["r","Community readiness"]].forEach(function(c){
- var d=document.createElement("div");d.innerHTML='<label for="w'+c[0]+'">'+c[1]+' <span id="wv'+c[0]+'">'+W[c[0]]+'</span></label><input type="range" id="w'+c[0]+'" min="0" max="100" value="'+W[c[0]]+'">';cr.appendChild(d);
+[["s","Severity","How serious is the problem? Think about how many people it harms and how badly."],["f","Feasibility","How realistic is a response? Think about cost, staff, and time."],["r","Community readiness","How ready are people to act? Think about local support and partners."]].forEach(function(c){
+ var d=document.createElement("div");d.innerHTML='<label for="w'+c[0]+'">'+c[1]+' <span id="wv'+c[0]+'">'+W[c[0]]+'</span></label><small>'+c[2]+'</small><input type="range" id="w'+c[0]+'" min="0" max="100" value="'+W[c[0]]+'">';cr.appendChild(d);
  d.querySelector("input").oninput=function(){W[c[0]]=+this.value;draw()}});
 function val(n){return voice?n.v:n.d}
-function score(n){var t=W.s+W.f+W.r||1,v=val(n);return Math.round((W.s*v.s+W.f*v.f+W.r*v.r)/t/5*100)}
+ function sc(n,vc){var t=W.s+W.f+W.r||1,v=vc?n.v:n.d;return Math.round((W.s*v.s+W.f*v.f+W.r*v.r)/t/5*100)}
+ function score(n){return sc(n,voice)}
+ function ordr(vc){return N.map(function(n,i){return i}).sort(function(a,b){return sc(N[b],vc)-sc(N[a],vc)})}
 var ch=document.getElementById("chart");
 function frame(){ch.innerHTML="";
  el("rect",{x:60,y:14,width:620,height:316,fill:"#fff",stroke:"#e8e3de"},ch);
@@ -122,14 +132,14 @@ function frame(){ch.innerHTML="";
  for(var i=1;i<=5;i++){var x=100+(i-1)*130,y=300-(i-1)*65;
   var a=el("text",{x:x,y:352,"text-anchor":"middle","font-size":"12",fill:"#5b5557"},ch);a.textContent=i;
   var b=el("text",{x:50,y:y+4,"text-anchor":"end","font-size":"12",fill:"#5b5557"},ch);b.textContent=i}
- var xl=el("text",{x:370,y:372,"text-anchor":"middle","font-size":"13","font-weight":"700",fill:"#231f20"},ch);xl.textContent="Feasibility →";
- var yl=el("text",{x:16,y:175,"text-anchor":"middle","font-size":"13","font-weight":"700",fill:"#231f20",transform:"rotate(-90 16 175)"},ch);yl.textContent="Severity →"}
+ var xl=el("text",{x:370,y:372,"text-anchor":"middle","font-size":"13","font-weight":"700",fill:"#231f20"},ch);xl.textContent="Feasibility (how doable) →";
+ var yl=el("text",{x:16,y:175,"text-anchor":"middle","font-size":"13","font-weight":"700",fill:"#231f20",transform:"rotate(-90 16 175)"},ch);yl.textContent="Severity (how serious) →"}
 var bubs=[];
 function draw(){
  ["s","f","r"].forEach(function(k){document.getElementById("wv"+k).textContent=W[k]});
- var t=W.s+W.f+W.r||1;document.getElementById("wtxt").textContent="Weights: severity "+Math.round(W.s/t*100)+"%, feasibility "+Math.round(W.f/t*100)+"%, readiness "+Math.round(W.r/t*100)+"%.";
+ var t=W.s+W.f+W.r||1;document.getElementById("wtxt").textContent="Your Step 1 weights: severity "+Math.round(W.s/t*100)+"%, feasibility "+Math.round(W.f/t*100)+"%, readiness "+Math.round(W.r/t*100)+"%.";
  frame();bubs=[];
- var order=N.map(function(n,i){return i}).sort(function(a,b){return score(N[b])-score(N[a])});
+ var order=ordr(voice),base=ordr(false);
  // jitter overlap by index
  N.forEach(function(n,i){
   var v=val(n),jx=[-16,26,-26,16,-14,8][i],jy=[14,-12,-14,10,12,-6][i];
@@ -139,15 +149,16 @@ function draw(){
   g.onclick=function(){sel=i;draw()};g.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();sel=i;draw()}};
  });
  var rk=document.getElementById("rank");rk.innerHTML="";
- order.forEach(function(i,p){var n=N[i],li=document.createElement("li");li.className=i===sel?"sel":"";li.tabIndex=0;
-  li.innerHTML='<span class="n">'+(p+1)+'</span><span><strong>'+n.n+'</strong><div class="bar2"><i style="width:'+score(n)+'%"></i></div></span><strong>'+score(n)+'</strong>';
+ order.forEach(function(i,p){var n=N[i],li=document.createElement("li"),d=base.indexOf(i)-p,mv=voice&&d?'<span class="mv '+(d>0?'up':'dn')+'">'+(d>0?'▲ up ':'▼ down ')+Math.abs(d)+' vs. numbers only</span>':'';li.className=i===sel?"sel":"";li.tabIndex=0;
+                             li.innerHTML='<span class="n">'+(p+1)+'</span><span><strong>'+n.n+'</strong>'+mv+'<div class="bar2"><i style="width:'+score(n)+'%"></i></div></span><strong>'+score(n)+'</strong>';
   li.onclick=function(){sel=i;draw()};li.onkeydown=function(e){if(e.key==="Enter"){sel=i;draw()}};rk.appendChild(li)});
- var n=N[sel],v=val(n),top=N[order[0]];
- document.getElementById("det").innerHTML='<h3>'+n.n+'</h3><div class="meta"><span>Determinant: '+n.sdh+'</span><span>Severity '+v.s+'/5</span><span>Feasibility '+v.f+'/5</span><span>Readiness '+v.r+'/5</span></div>'+(voice?'<p class="q">'+n.q+'</p>':'<p class="lead">Turn on community voice to hear how residents describe this need.</p>')+
- '<p><strong>Tradeoff to name:</strong> if you start with <em>'+top.n.toLowerCase()+'</em>, the community still lives with the other five needs. Say so openly, and explain why the criteria led you here.</p>';
+ var n=N[sel],v=val(n),top=N[order[0]],tt=W.s+W.f+W.r||1,ps=Math.round(W.s/tt*100),pf=Math.round(W.f/tt*100),pr=Math.round(W.r/tt*100);
+ document.getElementById("bridge").innerHTML='<strong>How Step 2 feeds Step 3:</strong> the ratings on this chart are the inputs, and your Step 1 weights are the multipliers. The score for each need = (severity × '+ps+'% + feasibility × '+pf+'% + readiness × '+pr+'%) ÷ 5 × 100. Step 3 sorts the six scores from highest to lowest. Change a slider in Step 1 or switch the evidence view above, and the ranking updates.';
+ document.getElementById("det").innerHTML='<h3>'+n.n+'</h3><div class="meta"><span>Determinant: '+n.sdh+'</span><span>Severity '+v.s+'/5</span><span>Feasibility '+v.f+'/5</span><span>Readiness '+v.r+'/5</span></div><p class="calc"><strong>Score '+score(n)+'</strong> = ('+v.s+' × '+ps+'% + '+v.f+' × '+pf+'% + '+v.r+' × '+pr+'%) ÷ 5 × 100</p>'+(voice?'<p class="q">'+n.q+'</p>':'<p class="lead">Turn on community voice in Step 2 to hear how residents describe this need.</p>')+
+  '<p><strong>Tradeoff to name:</strong> if you start with <em>'+top.n.toLowerCase()+'</em>, the community still lives with the other five needs. Say so openly, and explain why the criteria led you here.</p>';
 }
 function setSrc(v){voice=v;document.getElementById("bd").setAttribute("aria-pressed",!v);document.getElementById("bv").setAttribute("aria-pressed",v);
- document.getElementById("srcnote").textContent=v?"Community input changes how serious and how ready some needs look. Compare the ranking with the numbers-only view.":"Numbers show scale; community input shows meaning.";draw()}
+ document.getElementById("srcnote").textContent=v?"Community voice is now included. Watch which bubbles moved: some needs look more serious or more ready once residents describe them. Then check Step 3 to see how the ranking changed.":"Numbers-only view: the ratings come from indicators such as rates and counts. They show scale, but not what the need means to residents.";draw()}
 document.getElementById("bd").onclick=function(){setSrc(false)};document.getElementById("bv").onclick=function(){setSrc(true)};
 draw();
 </script><script>
