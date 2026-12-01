@@ -47,7 +47,7 @@ p{margin:0 0 8px}
   <div>
    <h2>Build the observation cycle</h2>
    <p class="hint">Each observation follows the same loop. Select the steps in the order they happen, starting with step 1.</p>
-   <svg id="cyc" viewBox="0 0 340 300" role="img" aria-label="Cycle diagram of seven observation steps" style="width:100%;height:auto;max-height:300px"></svg>
+   <svg id="cyc" viewBox="0 0 340 300" role="img" aria-label="Cycle diagram of six observation steps" style="width:100%;height:auto;max-height:300px"></svg>
   </div>
   <div>
    <div class="card"><h3>Steps to place</h3><div id="pool" style="display:flex;flex-direction:column;gap:6px"></div></div>
@@ -82,17 +82,17 @@ p{margin:0 0 8px}
 </div>
 <script>
 (function(){
-var S=["Write your lesson plan with the Part B template","Submit the plan to your Clinical Supervisor (48+ hours before the meeting)","Meet to review the plan before the observation","Record the lesson in its entirety","Upload the recording to GoReact","Add timestamped commentary in GoReact","Meet for feedback and apply it to the next observation"],
- short=["Plan","Submit","Review","Record","Upload","Annotate","Feedback"],cx=170,cy=150,r=105,next=0;
-var order=S.map(function(_,i){return i}).sort(function(a,b){return ((a*5+3)%7)-((b*5+3)%7)});
+var S=["Write your lesson plan with the Part B template","Submit the plan to your Clinical Supervisor (48+ hours before the meeting)","Meet to review the plan before the observation","Record the lesson in its entirety","Upload the recording to Canvas Studio","Meet for feedback and apply it to the next observation"],
+ short=["Plan","Submit","Review","Record","Upload","Feedback"],cx=170,cy=150,r=105,next=0;
+var order=S.map(function(_,i){return i}).sort(function(a,b){return ((a*5+3)%6)-((b*5+3)%6)});
 function drawC(){var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="6 6"/>';
- for(var i=0;i<7;i++){var a=-Math.PI/2+i*2*Math.PI/7,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),on=i<next;
+ for(var i=0;i<6;i++){var a=-Math.PI/2+i*2*Math.PI/6,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),on=i<next;
   s+='<circle cx="'+x+'" cy="'+y+'" r="25" fill="'+(on?'#a8353a':'var(--paper)')+'" stroke="#a8353a" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="'+(on?11:16)+'" font-weight="700" fill="'+(on?'#fff':'#a8353a')+'">'+(on?short[i]:(i+1))+'</text>'}
- s+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" fill="currentColor">'+(next===7?'Cycle complete':'Observation')+'</text><text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">'+(next===7?'Repeat for the next one':next+' of 7 placed')+'</text>';
+ s+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" fill="currentColor">'+(next===6?'Cycle complete':'Observation')+'</text><text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">'+(next===6?'Repeat for the next one':next+' of 6 placed')+'</text>';
  document.getElementById('cyc').innerHTML=s}
 function drawP(){var p=document.getElementById('pool');p.innerHTML='';order.forEach(function(i){if(i<next)return;var b=document.createElement('button');b.className='btn alt';b.style.cssText='text-align:left;white-space:normal';b.textContent=S[i];b.onclick=function(){pick(i)};p.appendChild(b)});
- if(next===7)p.innerHTML='<button class="btn" id="rs">Start over</button>',document.getElementById('rs').onclick=function(){next=0;document.getElementById('cfb').innerHTML='';drawC();drawP()}}
-function pick(i){var f=document.getElementById('cfb');if(i===next){next++;f.innerHTML=next===7?'<div class="fb ok">Complete. After each observation you meet for feedback and carry it into the next lesson. You will do this three times.</div>':'<div class="fb ok">Yes. Step '+next+' placed.</div>'}else{f.innerHTML='<div class="fb no">Not yet. Ask: what has to happen right before step '+(next+1)+'?</div>'}drawC();drawP()}
+ if(next===6)p.innerHTML='<button class="btn" id="rs">Start over</button>',document.getElementById('rs').onclick=function(){next=0;document.getElementById('cfb').innerHTML='';drawC();drawP()}}
+function pick(i){var f=document.getElementById('cfb');if(i===next){next++;f.innerHTML=next===6?'<div class="fb ok">Complete. After each observation you meet for feedback and carry it into the next lesson. You will do this three times.</div>':'<div class="fb ok">Yes. Step '+next+' placed.</div>'}else{f.innerHTML='<div class="fb no">Not yet. Ask: what has to happen right before step '+(next+1)+'?</div>'}drawC();drawP()}
 drawC();drawP();
 var mt=document.getElementById('mt'),d=new Date();d.setDate(d.getDate()+5);d.setHours(10,0,0,0);
 function p2(n){return (n<10?'0':'')+n}
