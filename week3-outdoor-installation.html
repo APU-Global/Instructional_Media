@@ -76,7 +76,7 @@ canvas{user-select:none;-webkit-user-select:none}
   <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
    <div><h3>1 · Choose a place</h3><div class="chips" id="locs"></div></div>
    <div><h3>2 · Choose material</h3><div id="mats" class="row" style="gap:4px"></div></div>
-   <div><h3>3 · Arrange, then click scene</h3><div class="chips" id="pats"></div></div>
+   <div><h3>3 · Choose an arrangement</h3><div class="chips" id="pats"></div><div class="note" style="margin-top:5px;font-size:12px"><b>4 &middot; Click the scene</b> on the left to place your material there. Click again to add more.</div></div>
    <div class="row" style="gap:6px"><button class="btn" id="undo">↶ Undo</button><button class="btn" id="clear">Clear</button></div>
    <div class="card" style="padding:8px"><h3>Your plan</h3>
     <div class="note">Found on site: <b id="nf">0</b> · Brought: <b id="nb">0</b></div>
@@ -104,7 +104,7 @@ canvas{user-select:none;-webkit-user-select:none}
 </section>
 
 <section class="panel" id="p-clue" aria-label="Clue challenge">
- <div class="note" style="margin-bottom:6px">Read the clue, then click the artwork it describes. Score: <b id="kScore">0</b> · Clue <b id="kProg">1 / 5</b></div>
+ <div class="note" style="margin-bottom:6px">Like an outdoor installation, each artwork here was made for a particular place, from particular materials, to express a belief. Read the clue about its place and materials, then click the artwork it describes. Score: <b id="kScore">0</b> · Clue <b id="kProg">1 / 5</b></div>
  <div class="card" style="padding:10px;font-size:15px;font-weight:600;min-height:56px" id="kClue"></div>
  <div id="kGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0"></div>
  <div class="fb" id="kFb" aria-live="polite">Which one is it?</div>
@@ -147,7 +147,7 @@ var MATS={
 var site=SITES[0],mat='leaf',pat='ring',groups=[],cmpMode='comp';
 var PATS=[['single','Single'],['line','Line'],['ring','Ring'],['spiral','Spiral'],['scatter','Scatter']];
 var sc=$('#scene');
-sc.innerHTML='<g id="bgLayer"></g><g id="items"></g>';
+sc.innerHTML='<g id="bgLayer"></g><g id="items"></g><text id="hint" x="250" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="#000" stroke-opacity=".6" stroke-width="3" paint-order="stroke" pointer-events="none"></text>';
 function pts(p,x,y){
   var a=[],i;
   if(p==='single')a.push([x,y]);
@@ -157,14 +157,14 @@ function pts(p,x,y){
   if(p==='scatter')for(i=0;i<9;i++)a.push([x+rnd(-55,55),y+rnd(-40,40)]);
   return a;
 }
-function redrawItems(){
+function updHint(){var pn=PATS.filter(function(p){return p[0]===pat;})[0][1].toLowerCase();var hh=$('#hint');if(hh)hh.textContent='Click the scene to place '+MATS[mat].n.toLowerCase()+' ('+pn+').';}function redrawItems(){
   var h='';groups.forEach(function(g){g.p.forEach(function(q){var M=MATS[g.m];h+='<g transform="translate('+q[0].toFixed(1)+','+q[1].toFixed(1)+') rotate('+q[2].toFixed(0)+') scale(1.35)">'+M.draw(q[3])+'</g>';});});
   $('#items').innerHTML=h;
   var f=0,b=0;groups.forEach(function(g){if(g.found)f+=g.p.length;else b+=g.p.length;});$('#nf').textContent=f;$('#nb').textContent=b;
   var t=f+b;var x;
   if(!t)x='';else if(cmpMode==='comp')x='Complement: echo the colors and textures of this place.';else x='Contrast: stand out so viewers notice your work.';
   if(t){x+=(b>f?' Mostly brought in — is that what you want to say?':' Mostly found here, so the place stays part of the work.');}
-  $('#cmpx').textContent=x||'Place materials to see how your choices connect to the place.';
+  $('#cmpx').textContent=x||'Place materials to see how your choices connect to the place.';updHint();
 }
 sc.addEventListener('pointerdown',function(e){
   var p=svgPt(sc,e);var M=MATS[mat];var f=site.found.indexOf(mat)>=0;
@@ -174,8 +174,8 @@ sc.addEventListener('pointerdown',function(e){
 function renderLocs(){var b=$('#locs');b.innerHTML='';SITES.forEach(function(s){var c=document.createElement('button');c.className='chip'+(s===site?' on':'');c.textContent=s.n;c.onclick=function(){site=s;groups=[];renderLocs();renderMats();redrawItems();};b.appendChild(c);});
   $('#bgLayer').innerHTML=site.bg;$('#ask').innerHTML='<b>Think about place:</b> '+site.ask;}
 function renderMats(){var b=$('#mats');b.innerHTML='';Object.keys(MATS).forEach(function(k){var M=MATS[k];var f=site.found.indexOf(k)>=0;var c=document.createElement('button');c.className='mbtn'+(k===mat?' on':'');c.title=M.n;c.setAttribute('aria-label',M.n+(f?' found on site':' brought from elsewhere'));
-  c.innerHTML='<svg viewBox="-18 -14 36 28" width="36" height="28" style="margin:0 auto">'+M.draw(M.cols[0])+'</svg>'+M.n+'<i class="'+(f?'f':'b')+'">'+(f?'found here':'bring it')+'</i>';c.onclick=function(){mat=k;renderMats();};b.appendChild(c);});}
-(function(){var b=$('#pats');PATS.forEach(function(p){var c=document.createElement('button');c.className='chip'+(p[0]===pat?' on':'');c.textContent=p[1];c.onclick=function(){pat=p[0];$$('#pats .chip').forEach(function(x){x.classList.remove('on');});c.classList.add('on');};b.appendChild(c);});})();
+  c.innerHTML='<svg viewBox="-18 -14 36 28" width="36" height="28" style="margin:0 auto">'+M.draw(M.cols[0])+'</svg>'+M.n+'<i class="'+(f?'f':'b')+'">'+(f?'found here':'bring it')+'</i>';c.onclick=function(){mat=k;renderMats();updHint();};b.appendChild(c);});}
+(function(){var b=$('#pats');PATS.forEach(function(p){var c=document.createElement('button');c.className='chip'+(p[0]===pat?' on':'');c.textContent=p[1];c.onclick=function(){pat=p[0];updHint();$$('#pats .chip').forEach(function(x){x.classList.remove('on');});c.classList.add('on');};b.appendChild(c);});})();
 $('#undo').onclick=function(){groups.pop();redrawItems();};$('#clear').onclick=function(){groups=[];redrawItems();};
 $('#cmp').onclick=function(){cmpMode='comp';$('#cmp').classList.add('on');$('#con').classList.remove('on');redrawItems();};
 $('#con').onclick=function(){cmpMode='con';$('#con').classList.add('on');$('#cmp').classList.remove('on');redrawItems();};
@@ -203,11 +203,11 @@ function showArt(i){cur=i;var a=ARTS[i];$('#cArt').innerHTML=a.svg;$('#cName').t
 /* ---------- Clue challenge ---------- */
 var kq=shuffle(ARTS.slice()),ki=0,ks=0,kdone=false;
 function kRender(){
-  if(ki>=kq.length){$('#kClue').textContent='All five matched! You scored '+ks+' of '+kq.length+'. Notice how each tradition uses materials and place to express belief.';$('#kGrid').innerHTML='';$('#kNext').disabled=true;$('#kFb').className='fb good';$('#kFb').innerHTML='Reload to play again.';return;}
+  if(ki>=kq.length){$('#kClue').textContent='All five matched! You scored '+ks+' of '+kq.length+'. Notice how each tradition uses materials and place to express belief. Now go back to Plan an Installation: what meaning does your place hold, and which materials would you use to express it?';$('#kGrid').innerHTML='';$('#kNext').disabled=true;$('#kFb').className='fb good';$('#kFb').innerHTML='Reload to play again.';return;}
   kdone=false;$('#kClue').textContent='“'+kq[ki].clue+'”';$('#kProg').textContent=(ki+1)+' / '+kq.length;$('#kScore').textContent=ks;$('#kFb').className='fb';$('#kFb').textContent='Which one is it?';$('#kNext').disabled=true;
   var g=$('#kGrid');g.innerHTML='';shuffle(ARTS.slice()).forEach(function(a){var c=document.createElement('button');c.className='kc';c.innerHTML='<div style="height:84px;overflow:hidden;border-radius:6px">'+a.svg+'</div><div class="note" style="font-size:11.5px;font-weight:600;margin-top:3px">'+a.n+'</div>';c.onclick=function(){kAns(a,c);};g.appendChild(c);});
 }
-function kAns(a,c){if(kdone)return;var q=kq[ki];if(a===q){kdone=true;ks++;c.classList.add('ok');$('#kScore').textContent=ks;$('#kFb').className='fb good';$('#kFb').textContent='✓ '+q.n+': '+q.b;$('#kNext').disabled=false;}
+function kAns(a,c){if(kdone)return;var q=kq[ki];if(a===q){kdone=true;ks++;c.classList.add('ok');$('#kScore').textContent=ks;$('#kFb').className='fb good';$('#kFb').textContent='✓ '+q.n+': '+q.b+' Place and nature: '+q.p;$('#kNext').disabled=false;}
  else{c.classList.add('no');c.disabled=true;$('#kFb').className='fb try';$('#kFb').textContent='Not that one. Think about the materials and where the artwork was placed. Try again.';}}
 $('#kNext').onclick=function(){ki++;kRender();};kRender();
 </script>
