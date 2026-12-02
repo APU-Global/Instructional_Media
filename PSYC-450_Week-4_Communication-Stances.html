@@ -137,11 +137,11 @@ $('#dt').innerHTML='<div style="margin:auto;text-align:center"><h2>Choose a stan
 
 /* quiz */
 const Q=[['“It’s fine, whatever you want. It’s probably my fault anyway. I’m so sorry.”','placater'],['“You never listen! This is exactly why nothing around here works.”','blamer'],['“Being late shows poor planning. Let us remain calm and logical about this.”','reasonable'],['“Hey, did you see the game? Anyway, what’s for dessert? Ooh, look at that dog outside!”','distracter'],['“I’m worried because dinner matters to me, and I want to hear what happened. Can we talk?”','leveler']];
-let qi=0,sc=0;
+let qi=0,sc=0;const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};shuffle(Q);
 function quiz(){const nm=$('#nm');
- if(qi>=Q.length){nm.innerHTML=`<h2>Round complete</h2><p class="sec">You named <b>${sc} of ${Q.length}</b> stances correctly.</p><p class="sec note">${sc==Q.length?'You can hear the stance behind the words.':'Revisit “Meet the stances” and listen for what each one protects.'}</p><div class="sec"><button class="btn pri" id="ag">Play again</button></div>`;$('#ag').onclick=()=>{qi=0;sc=0;quiz()};return}
+ if(qi>=Q.length){nm.innerHTML=`<h2>Round complete</h2><p class="sec">You named <b>${sc} of ${Q.length}</b> stances correctly.</p><p class="sec note">${sc==Q.length?'You can hear the stance behind the words.':'Revisit “Meet the stances” and listen for what each one protects.'}</p><div class="sec"><button class="btn pri" id="ag">Play again</button></div>`;$('#ag').onclick=()=>{qi=0;sc=0;shuffle(Q);quiz()};return}
  nm.innerHTML=`<div class="score" style="font-weight:700">Question ${qi+1} of ${Q.length} · Score ${sc}</div><h3 class="sec">A family member says…</h3><div class="q">${Q[qi][0]}</div><h3>Which stance is this?</h3>
- <div class="ans" id="ans">${K.map(k=>`<button class="ansb" data-k="${k}"><svg viewBox="0 0 140 170">${ART[k](S[k].c)}</svg>${S[k].n}</button>`).join('')}</div><div id="fbk"></div>`;
+ <div class="ans" id="ans">${shuffle([...K]).map(k=>`<button class="ansb" data-k="${k}"><svg viewBox="0 0 140 170">${ART[k](S[k].c)}</svg>${S[k].n}</button>`).join('')}</div><div id="fbk"></div>`;
  $('#ans').onclick=e=>{const b=e.target.closest('.ansb');if(!b||b.disabled)return;const k=b.dataset.k,right=Q[qi][1];if(k===right)sc++;
   $$('.ansb').forEach(x=>{x.disabled=true;if(x.dataset.k===right)x.classList.add('right');});if(k!==right)b.classList.add('wrong');
   const d=S[right];$('#fbk').innerHTML=`<div class="fb ${k===right?'ok':'no'}"><b>${k===right?'Correct.':'Not quite.'}</b> This is the <b>${d.n}</b> stance. It protects: ${d.pro.toLowerCase()} <br><b>Congruent rewrite:</b> ${right==='leveler'?'It is already congruent.':d.lev}</div><div class="sec"><button class="btn pri" id="nx">${qi<Q.length-1?'Next':'See results'}</button></div>`;
