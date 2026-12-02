@@ -55,6 +55,19 @@ table.t th{background:var(--soft)}
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
 @media (max-width:760px){.grid{grid-template-columns:1fr}header svg{width:110px}h1{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+.pp-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.pp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.pp-opt{font:inherit;font-weight:600;text-align:center;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 8px;cursor:pointer;min-height:44px;color:var(--ink)}
+.pp-opt:hover:not(:disabled){border-color:var(--red)}
+.pp-opt.ok{background:#e3f4ea;border-color:var(--green)}
+.pp-opt.bad{background:#fde8e9;border-color:var(--red)}
+.pp-opt:disabled{cursor:default}
+.pp-in{font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:8px;width:140px}
+.pp-sol{background:var(--soft);border-left:5px solid var(--blue);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:14px}
+.pp-hint{background:#fff8e6;border-left:5px solid var(--gold);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:14px}
+#ppG{max-width:520px;margin:6px 0}
+@media (max-width:760px){.pp-opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -75,6 +88,7 @@ table.t th{background:var(--soft)}
  <button data-p="pBuild" aria-selected="true">1 &middot; Build a Polynomial</button>
  <button data-p="pEnd" aria-selected="false">2 &middot; End Behavior Lab</button>
  <button data-p="pQuiz" aria-selected="false">3 &middot; Predict the Ends</button>
+ <button data-p="pPrac" aria-selected="false">4 &middot; Practice Problems</button>
 </div>
 
 <section id="pBuild" class="panel on">
@@ -115,6 +129,20 @@ table.t th{background:var(--soft)}
   <div class="fb" id="qFb" role="status" aria-live="polite"></div>
   <button class="btn" id="qNext">Next polynomial &rarr;</button>
  </div>
+</section>
+
+<section id="pPrac" class="panel">
+<div class="card">
+<div class="pp-bar"><label for="ppType" style="font-weight:600;font-size:14px">Problem type</label><select id="ppType"></select><span class="score" id="ppScore" style="margin-left:auto"></span></div>
+<div class="q" id="ppQ"></div>
+<svg id="ppG" class="plot" aria-label="Polynomial graph" hidden></svg>
+<div id="ppA"></div>
+<div class="fb" id="ppFb" role="status" aria-live="polite"></div>
+<div class="pp-hint" id="ppHint" hidden></div>
+<div class="pp-sol" id="ppSol" hidden></div>
+<div class="row"><button class="btn alt" id="ppHintB">Hint</button><button class="btn alt" id="ppSolB">Show worked solution</button><button class="btn" id="ppNext">Next problem &rarr;</button></div>
+<p class="note">Practice for the Lesson 11 homework: building polynomials from zeros and graphs, degree, end behavior, intercepts, power-function variation, and even/odd functions.</p>
+</div>
 </section>
 
 </div>
@@ -258,6 +286,174 @@ function nextQuiz(){
 }
 $('qNext').onclick=nextQuiz;nextQuiz();
 
+
+// ---------- Practice Problems (Lesson 11 aligned) ----------
+(function(){
+const g=id=>document.getElementById(id);
+const M='\u2212';
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+const ns=n=>(n<0?M:'')+Math.abs(n);
+const sup=m=>m>1?'<sup>'+m+'</sup>':'';
+const fac=(r,m)=>(r===0?'x':'(x '+(r>0?M:'+')+' '+Math.abs(r)+')')+sup(m);
+const lead=a=>a===1?'':a===-1?M:ns(a);
+const mk=(a,zs)=>lead(a)+zs.map(z=>fac(z.r,z.m)).join('');
+const ev=(a,zs,x)=>{let v=a;zs.forEach(z=>{v*=Math.pow(x-z.r,z.m);});return v;};
+const pickZ=(k,zero)=>{const pool=zero?[-4,-3,-2,-1,0,1,2,3,4]:[-4,-3,-2,-1,1,2,3,4];return SH(pool).slice(0,k).sort((x,y)=>x-y);};
+const zdesc=zs=>zs.map(z=>'x = '+ns(z.r)+' (multiplicity '+z.m+')').join(', ');
+const total=zs=>zs.reduce((t,z)=>t+z.m,0);
+
+function optsPoly(a,zs){
+const ans=mk(a,zs);
+const fl=zs.map(z=>({r:-z.r,m:z.m}));
+const c=[mk(a,fl),mk(-a,zs),mk(a,zs.map((z,i)=>i===0?{r:z.r,m:z.m%3+1}:z)),mk(a,zs.slice(0,-1)),mk(-a,fl),mk(a>0?a+1:a-1,zs),mk(a,zs.map(z=>({r:z.r,m:1})))];
+const seen={};seen[ans]=1;const out=[];
+c.forEach(s=>{if(!seen[s]&&out.length<3){seen[s]=1;out.push(s);}});
+return [{t:'f(x) = '+ans,ok:true}].concat(out.map(s=>({t:'f(x) = '+s,ok:false})));
+}
+
+function graph(a,zs,mark){
+const W=440,H=270,pl=36,pr=10,pt=10,pb=22,xmin=-6,xmax=6;
+const f=x=>ev(a,zs,x);
+const vals=[];for(let x=-5;x<=5;x+=0.05)vals.push(Math.abs(f(x)));vals.sort((p,q)=>p-q);
+const mx=vals[Math.floor(vals.length*0.8)]*1.8;
+const sc=[4,8,12,20,40,80,150,300,600,1500,5000,20000];
+const Y=sc.find(s=>s>=mx)||20000;
+const X=x=>pl+(x-xmin)/(xmax-xmin)*(W-pl-pr);
+const Yp=y=>H-pb-(y+Y)/(2*Y)*(H-pt-pb);
+let s='<defs><clipPath id="ppClip"><rect x="'+pl+'" y="'+pt+'" width="'+(W-pl-pr)+'" height="'+(H-pt-pb)+'"/></clipPath></defs><rect x="'+pl+'" y="'+pt+'" width="'+(W-pl-pr)+'" height="'+(H-pt-pb)+'" fill="#fbfcfd" stroke="#dde1e6"/><g font-size="11" fill="#52606d">';
+for(let x=-6;x<=6;x++){const ax=x===0;s+='<line x1="'+X(x)+'" x2="'+X(x)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+(ax?'#1f2933':'#e4e7eb')+'" stroke-width="'+(ax?1.8:1)+'"/>';if(!ax)s+='<text x="'+X(x)+'" y="'+(H-7)+'" text-anchor="middle">'+ns(x)+'</text>';}
+for(let k=-2;k<=2;k++){const y=k*Y/2;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Yp(y)+'" y2="'+Yp(y)+'" stroke="'+(k===0?'#1f2933':'#e4e7eb')+'" stroke-width="'+(k===0?1.8:1)+'"/>';if(k!==0)s+='<text x="'+(pl-4)+'" y="'+(Yp(y)+4)+'" text-anchor="end">'+ns(y)+'</text>';}
+s+='</g>';
+let d='';for(let x=xmin;x<=xmax+1e-9;x+=0.04){const y=Math.max(-Y*3,Math.min(Y*3,f(x)));d+=(d?'L':'M')+X(x).toFixed(1)+' '+Yp(y).toFixed(1);}
+s+='<path d="'+d+'" clip-path="url(#ppClip)" fill="none" stroke="#d34147" stroke-width="2.6"/>';
+if(mark)zs.forEach(z=>{const cx=X(z.r),cy=Yp(0);s+=z.m%2?'<circle cx="'+cx+'" cy="'+cy+'" r="5.5" fill="#2e7d4f" stroke="#fff" stroke-width="1.5"/>':'<rect x="'+(cx-5)+'" y="'+(cy-5)+'" width="10" height="10" fill="#c77d0a" stroke="#fff" stroke-width="1.5" transform="rotate(45 '+cx+' '+cy+')"/>';});
+return s;
+}
+
+function mkZeros(k){const rs=pickZ(k,true);const ms=rs.map(()=>1);ms[R(0,k-1)]=P([1,2,2,3]);return rs.map((r,i)=>({r:r,m:ms[i]}));}
+
+function gT1(){
+const zs=mkZeros(P([2,3]));const a=P([-2,-1,1,2]);
+return {q:'Build the polynomial: write f(x) in factored form with leading coefficient <b>'+ns(a)+'</b> and zeros '+zdesc(zs)+'.',kind:'mc',opts:optsPoly(a,zs),gr:{a:a,zs:zs},grNow:false,
+hint:'Each zero r gives a factor (x '+M+' r), so a zero at '+M+'3 gives (x + 3). The multiplicity is the exponent on that factor. Put the leading coefficient in front.',
+sol:zs.map(z=>'zero at x = '+ns(z.r)+' gives '+fac(z.r,z.m)).join('; ')+'. Multiply the factors and put the leading coefficient in front: <b>f(x) = '+mk(a,zs)+'</b>. The degree is '+total(zs)+'. The graph below confirms the zeros.'};
+}
+
+function gT2(){
+const zs=mkZeros(P([2,3]));const a=P([-1,1]);
+return {q:'Which equation matches the graph? (The leading coefficient is 1 or '+M+'1.)',kind:'mc',opts:optsPoly(a,zs),gr:{a:a,zs:zs},grNow:true,
+hint:'The graph crosses the x-axis at zeros of odd multiplicity and bounces (touches) at zeros of even multiplicity. Use the right-hand end to decide whether the leading coefficient is positive or negative.',
+sol:'Read the zeros from the x-intercepts: '+zs.map(z=>ns(z.r)+(z.m%2?' (crosses, odd multiplicity '+z.m+')':' (touches, even multiplicity '+z.m+')')).join('; ')+'. The right end '+(a>0?'rises':'falls')+', so the leading coefficient is '+ns(a)+'. <b>f(x) = '+mk(a,zs)+'</b>.'};
+}
+
+function gT3(){
+const zs=pickZ(3,false).map(r=>({r:r,m:1}));const a=P([-3,-2,-1,1,2,3]);
+const x0=P([0,1,-1,2,-2].filter(x=>!zs.some(z=>z.r===x)));const y0=ev(a,zs,x0);
+const pr=zs.reduce((t,z)=>t*(x0-z.r),1);
+return {q:'A cubic polynomial f(x) = a'+zs.map(z=>fac(z.r,1)).join('')+' passes through the point ('+ns(x0)+', '+ns(y0)+'). Find the leading coefficient <b>a</b>.',kind:'num',ans:a,
+hint:'Substitute x = '+ns(x0)+' and f(x) = '+ns(y0)+' into the equation, multiply the numbers in the factors, then solve for a.',
+sol:'a'+zs.map(z=>'('+ns(x0)+' '+(z.r>0?M:'+')+' '+Math.abs(z.r)+')').join('')+' = '+ns(y0)+'. The factors multiply to '+ns(pr)+', so '+ns(pr)+'a = '+ns(y0)+' and <b>a = '+ns(a)+'</b>.'};
+}
+
+function gT4(){
+let zs,D;
+do{const kk=P([2,3]);zs=pickZ(kk,true).map(r=>({r:r,m:P([1,1,2,3])}));D=total(zs);}while(D<3||D>6);
+const c=P([-3,-2,-1,1,2,3]);const k=zs.length;
+const endTxt=(d,cc)=>{const right=cc>0?'rises':'falls';const left=d%2===0?right:(right==='rises'?'falls':'rises');return 'left end '+left+', right end '+right;};
+const op=(d,cc)=>'Degree '+d+', leading coefficient '+ns(cc)+'; '+endTxt(d,cc);
+const ans=op(D,c);const cands=[op(D,-c),op(D+1,c),op(k===D?D+2:k,c),op(D+1,-c),op(D-1,c)];
+const seen={};seen[ans]=1;const out=[];
+cands.forEach(s=>{if(!seen[s]&&out.length<3){seen[s]=1;out.push(s);}});
+return {q:'Find the degree and leading coefficient of f(x) = '+mk(c,zs)+', and describe its end behavior.',kind:'mc',opts:[{t:ans,ok:true}].concat(out.map(s=>({t:s,ok:false}))),
+hint:'Add the exponents to get the degree. The leading coefficient is the number in front, because every factor starts with x. Odd degree: the ends go opposite ways. Even degree: both ends go the same way.',
+sol:'Degree = '+zs.map(z=>z.m).join(' + ')+' = '+D+' ('+(D%2?'odd':'even')+'). Leading coefficient = '+ns(c)+' ('+(c>0?'positive':'negative')+'). So <b>'+endTxt(D,c)+'</b>.'};
+}
+
+function gT5(){
+const k=P([2,3]);const rs=pickZ(k,false);
+const zs=rs.map((r,i)=>({r:r,m:(i===0&&k===3)?1:P([1,1,2])}));const c=P([-2,-1,1,2,3]);
+const y=ev(c,zs,0);
+return {q:'Find the y-intercept of f(x) = '+mk(c,zs)+'. Enter the y-value only.',kind:'num',ans:y,
+hint:'The y-intercept is f(0). Substitute x = 0 into every factor and multiply.',
+sol:'f(0) = '+ns(c)+zs.map(z=>'\u00b7('+ns(-z.r)+')'+sup(z.m)).join('')+' = <b>'+ns(y)+'</b>, so the y-intercept is (0, '+ns(y)+').'};
+}
+
+function gT6(){
+if(Math.random()<0.5){
+const k=R(2,9),q1=R(2,9);let q2=R(2,12);while(q2===q1)q2=R(2,12);const p1=k*q1;
+return {q:'Suppose p varies directly with q, and p = '+p1+' when q = '+q1+'. What is p when q = '+q2+'?',kind:'num',ans:k*q2,
+hint:'Direct variation means p = k\u00b7q. Use the first pair of values to find k.',
+sol:'k = p \u00f7 q = '+p1+' \u00f7 '+q1+' = '+k+', so p = '+k+'q. When q = '+q2+', p = '+k+'\u00b7'+q2+' = <b>'+(k*q2)+'</b>.'};
+}
+const c=R(2,6),d1=P([2,3,4]);let d2=P([1,2,3,4,6]);while(d2===d1)d2=P([1,2,3,4,6]);
+const L1=c*d2*d2,L2=c*d1*d1,kk=L1*d1*d1;
+return {q:'The loudness L (in decibels) of a sound is inversely proportional to the square of the distance d (in feet) from the source. A listener at d = '+d1+' feet hears L = '+L1+' dB. What is L at d = '+d2+' feet?',kind:'num',ans:L2,
+hint:'Inverse square variation means L = k \u00f7 d<sup>2</sup>. Use the first pair of values to find k.',
+sol:'k = L\u00b7d<sup>2</sup> = '+L1+'\u00b7'+d1+'<sup>2</sup> = '+kk+'. Then L = '+kk+' \u00f7 d<sup>2</sup>. At d = '+d2+': L = '+kk+' \u00f7 '+(d2*d2)+' = <b>'+L2+'</b> dB.'};
+}
+
+function gT7(){
+const t=R(0,2);let f,ans,why;
+if(t===0){const n=R(1,6),c=P([-4,-3,-2,2,3,4,5]);f=ns(c)+'x'+sup(n);ans=n%2?'Odd':'Even';why='f('+M+'x) = '+ns(c)+'('+M+'x)'+sup(n)+' = '+(n%2?M:'')+ns(c).replace(M,'-').replace('-',M)+'x'+sup(n)+(n%2?', which is '+M+'f(x). Odd powers give odd functions.':', which equals f(x). Even powers give even functions.');
+if(n%2){why='Replacing x with '+M+'x flips the sign of an odd power, so f('+M+'x) = '+M+'f(x). This is an <b>odd</b> function.';}else{why='Replacing x with '+M+'x does not change an even power, so f('+M+'x) = f(x). This is an <b>even</b> function.';}}
+else if(t===1){const n=R(1,4);f='1/x'+sup(n);ans=n%2?'Odd':'Even';why=n%2?'f('+M+'x) = 1/('+M+'x)'+sup(n)+' = '+M+'1/x'+sup(n)+' = '+M+'f(x), so it is an <b>odd</b> function.':'f('+M+'x) = 1/('+M+'x)'+sup(n)+' = 1/x'+sup(n)+' = f(x), so it is an <b>even</b> function.';}
+else{const n=P([1,3,5]),k=R(2,7);f='x'+sup(n)+' + '+k;ans='Neither';why='f('+M+'x) = '+M+'x'+sup(n)+' + '+k+'. This is not equal to f(x) and not equal to '+M+'f(x) = '+M+'x'+sup(n)+' '+M+' '+k+', so the function is <b>neither</b> even nor odd.';}
+return {q:'Is f(x) = '+f+' even, odd, or neither?',kind:'mc',opts:['Even','Odd','Neither'].map(s=>({t:s,ok:s===ans})),fixed:true,
+hint:'Compare f('+M+'x) with f(x). Even: f('+M+'x) = f(x). Odd: f('+M+'x) = '+M+'f(x). If neither matches, the function is neither.',sol:why};
+}
+
+const TYPES=[['Mixed (all types)',null],['Build from zeros',gT1],['Build from a graph',gT2],['Find the leading coefficient',gT3],['Degree and end behavior',gT4],['y-intercept',gT5],['Variation (power functions)',gT6],['Even or odd',gT7]];
+const sel=g('ppType');
+TYPES.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o);});
+let cur=null,sc=0,tot=0;
+const rep=()=>{if(typeof report==='function')report();};
+const score=()=>{g('ppScore').textContent='First-try score: '+sc+' / '+tot;};
+const fb=(ok,t)=>{const f=g('ppFb');f.className='fb '+(ok?'ok':'bad');f.textContent=t;};
+function setGraph(show,mark){const sv=g('ppG');if(!cur.gr||!show){sv.hidden=true;sv.innerHTML='';return;}sv.setAttribute('viewBox','0 0 440 270');sv.innerHTML=graph(cur.gr.a,cur.gr.zs,mark);sv.hidden=false;}
+function lock(){[].forEach.call(g('ppA').querySelectorAll('button,input'),e=>{e.disabled=true;});}
+function reveal(){g('ppSol').innerHTML='<b>Worked solution:</b> '+cur.sol;g('ppSol').hidden=false;setGraph(true,true);rep();}
+function finish(){cur.done=true;lock();reveal();}
+function pickOpt(b,o){
+if(cur.done)return;
+if(cur.tries===0)tot++;
+if(o.ok){if(cur.tries===0)sc++;b.classList.add('ok');fb(true,cur.tries===0?'Correct on the first try!':'Correct. Read the worked solution below.');cur.tries++;finish();}
+else{cur.tries++;b.classList.add('bad');b.disabled=true;fb(false,'Not quite. Use the hint, then try another choice.');}
+score();rep();
+}
+function checkNum(){
+if(cur.done)return;
+const raw=g('ppIn').value.replace(/\u2212/g,'-').replace(/\s/g,'');
+if(raw===''||isNaN(+raw)){fb(false,'Enter a number.');return;}
+if(cur.tries===0)tot++;
+if(Math.abs(+raw-cur.ans)<1e-6){if(cur.tries===0)sc++;fb(true,cur.tries===0?'Correct on the first try!':'Correct. Read the worked solution below.');cur.tries++;finish();}
+else{cur.tries++;fb(false,'Not quite. Use the hint, then check again.');}
+score();rep();
+}
+function next(){
+const i=+sel.value;const gen=i?TYPES[i][1]:TYPES[R(1,TYPES.length-1)][1];
+cur=gen();cur.done=false;cur.tries=0;
+g('ppQ').innerHTML=cur.q;g('ppFb').textContent='';g('ppFb').className='fb';
+g('ppHint').hidden=true;g('ppSol').hidden=true;
+setGraph(cur.grNow,false);
+const A=g('ppA');
+if(cur.kind==='mc'){
+const o=cur.fixed?cur.opts:SH(cur.opts);
+A.innerHTML='<div class="pp-opts">'+o.map(x=>'<button class="pp-opt">'+x.t+'</button>').join('')+'</div>';
+[].forEach.call(A.querySelectorAll('.pp-opt'),(b,j)=>{b.onclick=()=>pickOpt(b,o[j]);});
+}else{
+A.innerHTML='<div class="row"><label for="ppIn" style="font-weight:600">Your answer:</label><input id="ppIn" class="pp-in" type="text" inputmode="decimal" autocomplete="off"><button class="btn" id="ppChk">Check</button></div>';
+g('ppChk').onclick=checkNum;g('ppIn').onkeydown=e=>{if(e.key==='Enter')checkNum();};
+}
+rep();
+}
+g('ppNext').onclick=next;
+sel.onchange=next;
+g('ppHintB').onclick=()=>{g('ppHint').innerHTML='<b>Hint:</b> '+cur.hint;g('ppHint').hidden=false;rep();};
+g('ppSolB').onclick=()=>{if(!cur.done){if(cur.tries===0)tot++;cur.tries++;cur.done=true;lock();score();}reveal();};
+score();next();
+})();
 </script>
 </body>
 </html>
