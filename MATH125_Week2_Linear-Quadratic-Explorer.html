@@ -80,7 +80,7 @@ table.t th{background:var(--soft)}
  <button data-p="pLin" aria-selected="true">1 &middot; Linear Lab</button>
  <button data-p="pQuad" aria-selected="false">2 &middot; Parabola &amp; Fountain Lab</button>
  <button data-p="pMatch" aria-selected="false">3 &middot; Match the Graph</button>
-<button data-p="pPrac" aria-selected="false">4 &middot; Practice Problems</button>
+<button data-p="pPrac" aria-selected="false">4 &middot; Practice Problems (Lessons 5 &amp; 10)</button>
 </div>
 
 <section id="pLin" class="panel on">
@@ -148,7 +148,7 @@ table.t th{background:var(--soft)}
 <div class="row"><button class="btn" id="prCheck">Check answer</button><button class="btn alt" id="prHint">Hint</button><button class="btn alt" id="prRev">Show solution</button><button class="btn alt" id="prNext">New problem &rarr;</button></div>
 <div class="fb" id="prFb" role="status" aria-live="polite"></div>
 <p class="note" id="prBox"></p>
-<p class="note">Enter whole numbers, decimals, or fractions such as 3/2. Practice for Week 2: Linear Functions (Lesson 5).</p>
+<p class="note">Enter whole numbers, decimals, or fractions such as 3/2. Practice for Week 2: Lesson 5 Linear Functions and Lesson 10 Quadratic Functions. Choose a problem type above; a new problem is made each time.</p>
 </div>
 </div>
 </section>
@@ -325,7 +325,8 @@ for(let i=Math.ceil(o.xmin/o.sx-1e-9);i<=Math.floor(o.xmax/o.sx+1e-9);i++){const
 for(let i=Math.ceil(o.ymin/o.sy-1e-9);i<=Math.floor(o.ymax/o.sy+1e-9);i++){const y=i*o.sy,a=i===0;s+='<line y1="'+Y(y)+'" y2="'+Y(y)+'" x1="'+pl+'" x2="'+(W-pr)+'" stroke="'+(a?'#1f2933':'#e4e7eb')+'" stroke-width="'+(a?1.8:1)+'"/>';if(!a)s+='<text x="'+(pl-5)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+num(+y.toFixed(2))+'</text>';}
 s+='</g>';
 (o.lines||[]).forEach(l=>{s+='<line clip-path="url(#prclp)" x1="'+X(o.xmin)+'" y1="'+Y(l.m*o.xmin+l.b)+'" x2="'+X(o.xmax)+'" y2="'+Y(l.m*o.xmax+l.b)+'" stroke="'+l.c+'" stroke-width="3.5" stroke-linecap="round"'+(l.dash?' stroke-dasharray="8 6"':'')+'/>';});
-(o.pts||[]).forEach(p=>{s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="6" fill="#1f2933"/><text x="'+(X(p[0])+9)+'" y="'+(Y(p[1])-9)+'" font-size="12" font-weight="700" fill="#1f2933" paint-order="stroke" stroke="#fff" stroke-width="3">'+(p[2]||'')+'</text>';});
+(o.curves||[]).forEach(c=>{let d='';for(let i=0;i<=160;i++){const x=o.xmin+(o.xmax-o.xmin)*i/160;d+=(i?'L':'M')+X(x)+' '+Y(c.a*(x-c.h)*(x-c.h)+c.k)+' ';}s+='<path clip-path="url(#prclp)" d="'+d+'" fill="none" stroke="'+c.c+'" stroke-width="3.5"'+(c.dash?' stroke-dasharray="8 6"':'')+'/>';});
+ (o.pts||[]).forEach(p=>{s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="6" fill="#1f2933"/><text x="'+(X(p[0])+9)+'" y="'+(Y(p[1])-9)+'" font-size="12" font-weight="700" fill="#1f2933" paint-order="stroke" stroke="#fff" stroke-width="3">'+(p[2]||'')+'</text>';});
 if(o.xl)s+='<text x="'+(W-pr-4)+'" y="'+(H-pb-6)+'" text-anchor="end" font-size="12" font-weight="700" fill="#52606d">'+o.xl+'</text>';
 if(o.yl)s+='<text x="'+(pl+6)+'" y="'+(pt+14)+'" font-size="12" font-weight="700" fill="#52606d">'+o.yl+'</text>';
 $('prSvg').innerHTML=s;}
@@ -335,7 +336,12 @@ const CTX=[
 {fn:'F',t:(m,b)=>'A taxi charges a flat fee of $'+b+' plus $'+m+' per mile. Let F(t) be the fare, in dollars, for a trip of t miles.',s:1,M:[2,3,4],B:[3,4,5],T:[5,6,8,10],xl:'t (miles)',yl:'F (dollars)'},
 {fn:'S',t:(m,b)=>'A savings account starts with $'+b+' and you withdraw $'+m+' each week. Let S(t) be the balance, in dollars, after t weeks.',s:-1,M:[10,15,20],B:[200,300,400],T:[2,3,4,5],xl:'t (weeks)',yl:'S (dollars)'}
 ];
-const GEN={
+function co(a){return a===1?'':a===-1?MINUS:num(a);}
+ function qs(a,b,c){let s=co(a)+'x\u00B2';if(b)s+=(b<0?' '+MINUS+' ':' + ')+(Math.abs(b)===1?'':Math.abs(b))+'x';if(c)s+=(c<0?' '+MINUS+' ':' + ')+Math.abs(c);return s;}
+ function fx(r){return r<0?'(x + '+(-r)+')':r>0?'(x '+MINUS+' '+r+')':'x';}
+ function qv(a,h,k){const p=h===0?'x':'(x '+(h<0?'+ '+(-h):MINUS+' '+h)+')';return co(a)+p+'\u00B2'+(k===0?'':k<0?' '+MINUS+' '+(-k):' + '+k);}
+ function zr(){return pick([-9,-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9]);}
+ const GEN={
 slope(){const run=rnd(1,4),rise=pick([-4,-3,-2,-1,1,2,3,4]),x1=rnd(-6,2),y1=rnd(-4,4),x2=x1+run,y2=y1+rise,m=rise/run;
 const P=[[x1,y1,lab(x1,y1)],[x2,y2,lab(x2,y2)]];
 return {q:'Find the slope of the line through the points '+lab(x1,y1)+' and '+lab(x2,y2)+'.',f:[{l:'slope m',a:m}],
@@ -365,16 +371,99 @@ const tmax=Math.max(10,t+2),y0=rate*tmax+b,hi=Math.max(b,y0),lo=Math.min(0,y0),s
 return {q:c.t(m,b)+' Find the rate of change, the initial value, and '+c.fn+'('+t+').',f:[{l:'rate of change m',a:rate},{l:'initial value b',a:b},{l:c.fn+'('+t+')',a:val}],
 hint:'The rate of change is the slope; it is negative when the quantity decreases. The initial value is the output when t = 0. Then use '+c.fn+'(t) = mt + b.',
 sol:'m = '+num(rate)+' and b = '+b+', so '+c.fn+'(t) = '+eqs(rate,1,b).slice(4).replace('x','t')+'. Then '+c.fn+'('+t+') = '+num(val)+'.',
-g:{xmin:0,xmax:tmax,ymin:Math.floor(lo/sy)*sy,ymax:Math.ceil(hi/sy)*sy,sx:sx,sy:sy,lines:[{m:rate,b:b,c:'#d34147'}],xl:c.xl,yl:c.yl}};}
+g:{xmin:0,xmax:tmax,ymin:Math.floor(lo/sy)*sy,ymax:Math.ceil(hi/sy)*sy,sx:sx,sy:sy,lines:[{m:rate,b:b,c:'#d34147'}],xl:c.xl,yl:c.yl}};},
+  qvert(){const a=pick([-3,-2,-1,1,2,3]),h=pick([-4,-3,-2,-1,1,2,3,4]),k=rnd(-6,6),b=-2*a*h,c=a*h*h+k;
+          return {q:'For f(x) = '+qs(a,b,c)+', use x = '+MINUS+'b/(2a) to find the axis of symmetry and the vertex. Then enter 1 if the vertex is a minimum or 2 if it is a maximum.',f:[{l:'axis of symmetry x =',a:h},{l:'y-coordinate of the vertex',a:k},{l:'minimum (1) or maximum (2)',a:a>0?1:2}],
+                  hint:'Here a = '+num(a)+' and b = '+num(b)+'. Find x = '+MINUS+'b/(2a), then substitute that x into f(x) to get the y-coordinate. If a > 0 the parabola opens up (minimum); if a < 0 it opens down (maximum).',
+                  sol:'x = '+MINUS+par(b)+'/(2\u00B7'+par(a)+') = '+num(h)+'. Then f('+num(h)+') = '+num(k)+', so the vertex is '+lab(h,k)+'. Since a '+(a>0?'> 0':'< 0')+', the vertex is a '+(a>0?'minimum':'maximum')+'.',
+                  g:sq([[h,k],[h+2,k]]),sc:[{a:a,h:h,k:k,c:'#d34147'}],sp:[[h,k,lab(h,k)]]};},
+  qform(){const a=pick([-3,-2,-1,-.5,.5,1,2,3]),h=pick([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]),k=rnd(-9,9);
+          return {q:'The function y = '+qv(a,h,k)+' is written in vertex form. Find the vertex (h, k). Then enter 1 if the parabola opens up or 2 if it opens down.',f:[{l:'h (x-coordinate of the vertex)',a:h},{l:'k (y-coordinate of the vertex)',a:k},{l:'opens up (1) or down (2)',a:a>0?1:2}],
+                  hint:'In y = a(x '+MINUS+' h)\u00B2 + k the vertex is (h, k). Watch the sign: (x + 3) means h = '+MINUS+'3. If a > 0 the parabola opens up; if a < 0 it opens down.',
+                  sol:'The vertex is '+lab(h,k)+'. Because a = '+num(a)+(a>0?' > 0':' < 0')+', the parabola opens '+(a>0?'up':'down')+'.',
+                  g:sq([[h,k]]),sc:[{a:a,h:h,k:k,c:'#d34147'}],sp:[[h,k,lab(h,k)]]};},
+  qwrite(){const a=pick([-3,-2,-1,1,2,3]),h=rnd(-6,6),k=rnd(-5,5),d=pick([-2,-1,1,2]),x=h+d,y=a*d*d+k;
+           return {q:'A parabola has its vertex at '+lab(h,k)+' and passes through the point '+lab(x,y)+'. Write it in vertex form f(x) = a(x '+MINUS+' h)\u00B2 + k by finding a, h and k.',f:[{l:'a',a:a},{l:'h',a:h},{l:'k',a:k}],
+                   hint:'The vertex gives h and k directly. Substitute h, k and the other point into y = a(x '+MINUS+' h)\u00B2 + k, then solve for a.',
+                   sol:'h = '+num(h)+' and k = '+num(k)+'. Substitute '+lab(x,y)+': '+num(y)+' = a('+num(x)+' '+MINUS+' '+par(h)+')\u00B2 + '+par(k)+', so a = ('+num(y)+' '+MINUS+' '+par(k)+')/'+num(d*d)+' = '+num(a)+'. The function is f(x) = '+qv(a,h,k)+'.',
+                   g:Object.assign(sq([[h,k],[x,y]]),{pts:[[h,k,lab(h,k)],[x,y,lab(x,y)]]}),sc:[{a:a,h:h,k:k,c:'#d34147'}]};},
+  qfact(){const t=rnd(0,2);let r1=zr(),r2=Math.random()<0.2?r1:zr(),a=1,f,fc;
+          if(t===1){a=pick([-3,-2,2,3,4]);r1=0;r2=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);f=qs(a,-a*r2,0);fc=num(a)+'x'+fx(r2);}
+          else if(t===2){r2=rnd(2,9);r1=-r2;f=qs(1,0,-r2*r2);fc=fx(r1)+fx(r2);}
+          else{f=qs(1,-(r1+r2),r1*r2);fc=fx(r1)+fx(r2);}
+          const lo=Math.min(r1,r2),hi=Math.max(r1,r2);
+          return {q:'Solve '+f+' = 0 by factoring. Enter the smaller solution and the larger solution. If there is only one solution, enter it in both boxes.',f:[{l:'smaller solution x =',a:lo},{l:'larger solution x =',a:hi}],
+                  hint:t===1?'Factor out the greatest common factor first, then set each factor equal to 0.':t===2?'This is a difference of squares: x\u00B2 '+MINUS+' c\u00B2 = (x '+MINUS+' c)(x + c).':'Find two numbers that multiply to the constant term and add to the coefficient of x. Then set each factor equal to 0.',
+                  sol:'Factor: '+fc+' = 0. Setting each factor equal to 0 gives x = '+num(lo)+' and x = '+num(hi)+'.',
+                  g:sq([[r1,0],[r2,0]]),sc:[{a:a,h:(r1+r2)/2,k:a*((r1+r2)/2-r1)*((r1+r2)/2-r2),c:'#d34147'}],sp:[[r1,0,lab(r1,0)],[r2,0,lab(r2,0)]]};},
+  qint(){const a=pick([1.5,-2.2,2,-3,.5,-1,-1.5,3]),r1=zr();let r2=zr();while(r2===r1)r2=zr();
+         const lo=Math.min(r1,r2),hi=Math.max(r1,r2),h=(r1+r2)/2;
+         return {q:'The function y = '+co(a)+fx(r1)+fx(r2)+' is in factored form. Find its two x-intercepts, then give the y-coordinate that every x-intercept has.',f:[{l:'left x-intercept: x =',a:lo},{l:'right x-intercept: x =',a:hi},{l:'y-coordinate of each intercept',a:0}],
+                 hint:'An x-intercept is a point where y = 0. Set each factor equal to 0 and solve. Remember (x + 3) = 0 gives x = '+MINUS+'3.',
+                 sol:'Setting each factor equal to 0 gives x = '+num(lo)+' and x = '+num(hi)+'. The x-intercepts are '+lab(lo,0)+' and '+lab(hi,0)+'.',
+                 g:sq([[r1,0],[r2,0]]),sc:[{a:a,h:h,k:a*(h-r1)*(h-r2),c:'#d34147'}],sp:[[lo,0,lab(lo,0)],[hi,0,lab(hi,0)]]};},
+  qchar(){const r1=pick([-5,-4,-3,-2,-1,1,2,3,4,5]);let r2=pick([-5,-4,-3,-2,-1,1,2,3,4,5]);while(r2===r1)r2=pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
+          const lo=Math.min(r1,r2),hi=Math.max(r1,r2),b=-(r1+r2),c=r1*r2,h=(r1+r2)/2,k=-((r1-r2)/2)*((r1-r2)/2);
+          return {q:'For f(x) = '+qs(1,b,c)+', find both x-intercepts (smaller first), the y-intercept, and the vertex.',f:[{l:'smaller x-intercept: x =',a:lo},{l:'larger x-intercept: x =',a:hi},{l:'y-intercept (the y value)',a:c},{l:'vertex x (axis of symmetry)',a:h},{l:'vertex y',a:k}],
+                  hint:'For the y-intercept find f(0). For the x-intercepts set f(x) = 0 and factor. The axis of symmetry is x = '+MINUS+'b/(2a), halfway between the x-intercepts; substitute it into f(x) for the vertex y. Decimals or fractions are fine.',
+                  sol:'f(0) = '+num(c)+', so the y-intercept is '+lab(0,c)+'. Factoring gives '+fx(lo)+fx(hi)+' = 0, so x = '+num(lo)+' or x = '+num(hi)+'. The axis of symmetry is x = '+num(h)+' and f('+num(h)+') = '+num(k)+', so the vertex is '+lab(h,k)+'.',
+                  g:sq([[lo,0],[hi,0],[0,c],[h,k]]),sc:[{a:1,h:h,k:k,c:'#d34147'}],sp:[[lo,0,lab(lo,0)],[hi,0,lab(hi,0)],[0,c,lab(0,c)],[h,k,lab(h,k)]]};},
+ qdisc(){let a=pick([-2,-1,1,2,3,4]),b=rnd(-8,8),c=pick([-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8]);
+         if(Math.random()<0.2){const m=pick([-4,-3,-2,-1,1,2,3,4]);a=1;b=2*m;c=m*m;}
+         const D=b*b-4*a*c,n=D>0?2:D===0?1:0,h=-b/(2*a),k=c-b*b/(4*a),rt=D>=0?[[(-b+Math.sqrt(D))/(2*a),0],[(-b-Math.sqrt(D))/(2*a),0]]:[];
+         return {q:'For '+qs(a,b,c)+' = 0, find the discriminant b\u00B2 '+MINUS+' 4ac and use it to decide how many real solutions there are (0, 1 or 2).',f:[{l:'discriminant b\u00B2 '+MINUS+' 4ac',a:D},{l:'number of real solutions (0, 1 or 2)',a:n}],
+                 hint:'Identify a, b and c, then compute b\u00B2 '+MINUS+' 4ac. Positive means 2 real solutions, zero means 1, and negative means no real solutions.',
+                 sol:'a = '+num(a)+', b = '+num(b)+', c = '+num(c)+', so b\u00B2 '+MINUS+' 4ac = '+num(D)+'. '+(D>0?'It is positive, so there are 2 real solutions.':D===0?'It is zero, so there is exactly 1 real solution.':'It is negative, so there are no real solutions.'),
+                 g:sq([[h,k],[0,c]]),sc:[{a:a,h:h,k:k,c:'#d34147'}],sp:rt};},
+  qdq(){const a=pick([-3,-2,-1,1,2,3]),b=rnd(-6,6),c=rnd(-6,6);
+        return {q:'For f(x) = '+qs(a,b,c)+', simplify the difference quotient (f(x + h) '+MINUS+' f(x))/h. The result has the form Ax + Bh + C. Find A, B and C.',f:[{l:'A (coefficient of x)',a:2*a},{l:'B (coefficient of h)',a:a},{l:'C (constant term)',a:b}],
+                hint:'Expand f(x + h), subtract f(x), and notice that every remaining term has a factor of h. Divide that h out. Remember (x + h)\u00B2 = x\u00B2 + 2xh + h\u00B2.',
+                sol:'The quotient simplifies to '+num(2*a)+'x + '+par(a)+'h + '+par(b)+'. The constant c always cancels.',
+                g:sq([[-b/(2*a),c-b*b/(4*a)]]),sc:[{a:a,h:-b/(2*a),k:c-b*b/(4*a),c:'#d34147'}]};},
+  qfence(){const F=pick([40,48,60,80,100,120]),w=F/4,A=F*F/8,sx=nice(F/2),sy=nice(A);
+           return {q:'A farmer has '+F+' feet of fencing for a rectangular pen along a barn, so only three sides need fence. With width w, the area is A(w) = w('+F+' '+MINUS+' 2w). Find the width that gives the largest area, and that maximum area.',f:[{l:'width w (feet) for maximum area',a:w},{l:'maximum area (square feet)',a:A}],
+                   hint:'Write A(w) = '+MINUS+'2w\u00B2 + '+F+'w. The maximum is at the vertex, w = '+MINUS+'b/(2a). Then substitute that w into A(w).',
+                   sol:'A(w) = '+MINUS+'2w\u00B2 + '+F+'w, so w = '+MINUS+F+'/(2\u00B7'+MINUS+'2) = '+w+' feet. A('+w+') = '+w+'('+F+' '+MINUS+' '+(2*w)+') = '+A+' square feet.',
+                   g:{xmin:0,xmax:Math.ceil(F/2/sx)*sx,ymin:0,ymax:Math.ceil(A*1.1/sy)*sy,sx:sx,sy:sy,xl:'w (feet)',yl:'A (sq ft)'},sc:[{a:-2,h:w,k:A,c:'#d34147'}],sp:[[w,A,'max']]};},
+  qball(){const v=pick([32,48,64,96]),s=pick([0,4,5,6,10]),t=v/32,H=s+v*v/64,tg=(v+Math.sqrt(v*v+64*s))/32,sx=nice(Math.ceil(tg)),sy=nice(H);
+          return {q:'A ball is thrown upward, and its height in feet after t seconds is h(t) = '+qs(-16,v,s).replace(/x/g,'t')+'. Find the time when the ball reaches its maximum height, and the maximum height.',f:[{l:'time of maximum height (seconds)',a:t},{l:'maximum height (feet)',a:H}],
+                  hint:'The maximum is at the vertex of the parabola. Use t = '+MINUS+'b/(2a), then substitute that t into h(t).',
+                  sol:'t = '+MINUS+v+'/(2\u00B7'+MINUS+'16) = '+num(t)+' seconds. Then h('+num(t)+') = '+num(H)+' feet.',
+                  g:{xmin:0,xmax:Math.ceil(tg/sx)*sx,ymin:0,ymax:Math.ceil(H*1.1/sy)*sy,sx:sx,sy:sy,xl:'t (seconds)',yl:'h (feet)'},sc:[{a:-16,h:t,k:H,c:'#d34147'}],sp:[[t,H,'max']]};},
+  lpt(){const m=pick([-3,-2,-1,1,2,3]),b=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),x1=rnd(-4,4),y1=m*x1+b;
+        return {q:'A line has slope '+num(m)+' and passes through the point '+lab(x1,y1)+'. Use point-slope form to find its equation y = mx + b. Then find its x-intercept.',f:[{l:'y-intercept b',a:b},{l:'x-intercept (the x value)',a:-b/m}],
+                hint:'Substitute the slope and the point into y '+MINUS+' y1 = m(x '+MINUS+' x1), then solve for y. For the x-intercept, set y = 0. Fractions such as 3/2 are fine.',
+                sol:'y '+MINUS+' '+par(y1)+' = '+par(m)+'(x '+MINUS+' '+par(x1)+') simplifies to '+eqs(m,1,b)+'. Setting y = 0 gives x = '+frac(-b,m)+'.',
+                g:Object.assign(sq([[x1,y1],[0,b]]),{pts:[[x1,y1,lab(x1,y1)]]}),sline:{m:m,b:b,c:'#2a6fbb',dash:1},sp:[[0,b,lab(0,b)]]};},
+  leval(){const m=pick([-4,-3,-2,2,3,4,5]),b=rnd(-9,9),x1=rnd(-5,5),x2=rnd(-5,5),c=m*x2+b,y1=m*x1+b,e=eqs(m,1,b).slice(4);
+          return {q:'Let f(x) = '+e+'. Find f('+num(x1)+'), and find the value of x for which f(x) = '+num(c)+'.',f:[{l:'f('+num(x1)+')',a:y1},{l:'x when f(x) = '+num(c),a:x2}],
+                  hint:'To find f('+num(x1)+'), substitute x = '+num(x1)+'. To solve f(x) = '+num(c)+', set the expression equal to '+num(c)+' and solve for x.',
+                  sol:'f('+num(x1)+') = '+num(y1)+'. Solving '+e+' = '+num(c)+' gives x = '+num(x2)+'.',
+                  g:sq([[x1,y1],[x2,c]]),sline:{m:m,b:b,c:'#2a6fbb',dash:1},sp:[[x1,y1,lab(x1,y1)],[x2,c,lab(x2,c)]]};},
+  lhv(){const p=rnd(-8,8),q=rnd(-8,8),r=rnd(-8,8),s=rnd(-8,8);
+        return {q:'Write the equation of the horizontal line through '+lab(p,q)+' and the equation of the vertical line through '+lab(r,s)+'. Enter the number on the right side of each equation, and the slope of the horizontal line.',f:[{l:'horizontal line: y =',a:q},{l:'vertical line: x =',a:r},{l:'slope of the horizontal line',a:0}],
+                hint:'A horizontal line has the same y-value everywhere, and its slope is 0. A vertical line has the same x-value everywhere, and its slope is undefined.',
+                sol:'The horizontal line is y = '+num(q)+' (slope 0). The vertical line is x = '+num(r)+' (slope undefined).',
+                g:Object.assign(sq([[p,q],[r,s]]),{pts:[[p,q,lab(p,q)],[r,s,lab(r,s)]]}),sline:{m:0,b:q,c:'#2a6fbb',dash:1}};},
+  lrate(){const m=pick([-4,-3,-2,-1,1,2,3,4]),b=rnd(-8,8),x1=rnd(-4,0),x2=x1+rnd(1,3),x3=x2+rnd(2,4),y1=m*x1+b,y2=m*x2+b,y3=m*x3+b;
+          return {q:'A linear function f has f('+num(x1)+') = '+num(y1)+' and f('+num(x2)+') = '+num(y2)+'. Find the rate of change (slope) and predict f('+num(x3)+').',f:[{l:'rate of change m',a:m},{l:'f('+num(x3)+')',a:y3}],
+                  hint:'The rate of change is the slope m = (y2 '+MINUS+' y1)/(x2 '+MINUS+' x1). Use y = mx + b with one of the points to find b, then evaluate at the new x.',
+                  sol:'m = ('+num(y2)+' '+MINUS+' '+par(y1)+')/('+num(x2)+' '+MINUS+' '+par(x1)+') = '+num(m)+', so f(x) = '+eqs(m,1,b).slice(4)+' and f('+num(x3)+') = '+num(y3)+'. The function is '+(m>0?'increasing.':'decreasing.'),
+                  g:Object.assign(sq([[x1,y1],[x2,y2],[x3,y3]]),{pts:[[x1,y1,lab(x1,y1)],[x2,y2,lab(x2,y2)]]}),sline:{m:m,b:b,c:'#2a6fbb',dash:1},sp:[[x3,y3,lab(x3,y3)]]};},
+  lbe(){const v=pick([4,5,6,8,10]),d=pick([3,4,5,6]),xs=pick([10,15,20,25,30]),p=v+d,F=d*xs,ys=p*xs,xm=2*xs,sx=nice(xm),sy=nice(p*xm);
+        return {q:'A small business has a start-up cost of $'+F+' plus $'+v+' for each item made, so the cost is C(x) = '+v+'x + '+F+'. Each item sells for $'+p+', so the revenue is R(x) = '+p+'x. Find the break-even point: the number of items x where C(x) = R(x), and the dollar amount at that point.',f:[{l:'break-even x (items)',a:xs},{l:'cost = revenue (dollars)',a:ys}],
+                hint:'Set '+v+'x + '+F+' = '+p+'x and solve for x. Then substitute that x into either function.',
+                sol:'Solving '+v+'x + '+F+' = '+p+'x gives '+F+' = '+d+'x, so x = '+xs+' items. Then R('+xs+') = '+p+'('+xs+') = '+ys+' dollars.',
+                g:{xmin:0,xmax:Math.ceil(xm/sx)*sx,ymin:0,ymax:Math.ceil(p*xm*1.05/sy)*sy,sx:sx,sy:sy,lines:[{m:v,b:F,c:'#d34147'}],xl:'x (items)',yl:'dollars'},sline:{m:p,b:0,c:'#2a6fbb',dash:1},sp:[[xs,ys,'break-even']]};}
 };
-const TYPES=[['slope','1 \u00B7 Slope'],['eq','2 \u00B7 Write the Equation'],['inter','3 \u00B7 Intercepts'],['pp','4 \u00B7 Parallel & Perpendicular'],['mod','5 \u00B7 Linear Models']];
+const TYPES=[['slope','Slope','5'],['eq','Write the Equation','5'],['inter','Intercepts','5'],['pp','Parallel & Perpendicular','5'],['mod','Linear Models','5'],['lpt','Point-Slope Form','5'],['leval','Function Values','5'],['lhv','Horizontal & Vertical Lines','5'],['lrate','Rate of Change','5'],['lbe','Break-Even','5'],['qvert','Vertex & Axis','10'],['qform','Vertex Form','10'],['qwrite','Write Vertex Form','10'],['qfact','Solve by Factoring','10'],['qint','Factored Form & Intercepts','10'],['qchar','Intercepts & Vertex','10'],['qdisc','Discriminant','10'],['qdq','Difference Quotient','10'],['qfence','Fence Problem','10'],['qball','Projectile Problem','10']];
 let type='slope',P=null,tot=0,good=0,graded=false;
-function tabs(){const el=$('prTabs');el.innerHTML='';TYPES.forEach(t=>{const b=document.createElement('button');b.textContent=t[1];b.setAttribute('aria-pressed',t[0]===type?'true':'false');b.setAttribute('aria-selected',t[0]===type?'true':'false');b.onclick=()=>{type=t[0];tabs();newP();};el.appendChild(b);});}
+function tabs(){const el=$('prTabs');el.innerHTML='';let L0='';TYPES.forEach(t=>{if(t[2]!==L0){L0=t[2];const h=document.createElement('div');h.className='note';h.style.cssText='flex-basis:100%;font-weight:700;margin:4px 0 0';h.textContent=t[2]==='5'?'Lesson 5: Linear Functions':'Lesson 10: Quadratic Functions';el.appendChild(h);}const b=document.createElement('button');b.textContent=t[1];b.setAttribute('aria-pressed',t[0]===type?'true':'false');b.setAttribute('aria-selected',t[0]===type?'true':'false');b.onclick=()=>{type=t[0];tabs();newP();};el.appendChild(b);});}
 function upd(){$('prScore').textContent=tot?'Score: '+good+' / '+tot+' (first tries)':'';}
 function newP(){P=GEN[type]();graded=false;$('prQ').textContent=P.q;const F=$('prFields');F.innerHTML='';
 P.f.forEach((f,i)=>{const d=document.createElement('div');d.className='ctl pc';d.innerHTML='<label for="prf'+i+'">'+f.l+'</label><input id="prf'+i+'" type="text" autocomplete="off">';F.appendChild(d);});
 $('prFb').textContent='';$('prFb').className='fb';$('prBox').textContent='';draw(P.g);report();}
-function showSol(){const g=Object.assign({},P.g);if(P.sline)g.lines=(g.lines||[]).concat([P.sline]);if(P.sp)g.pts=(g.pts||[]).concat(P.sp);draw(g);}
+function showSol(){const g=Object.assign({},P.g);if(P.sc)g.curves=(g.curves||[]).concat(P.sc);if(P.sline)g.lines=(g.lines||[]).concat([P.sline]);if(P.sp)g.pts=(g.pts||[]).concat(P.sp);draw(g);}
 function check(){let ok=0;P.f.forEach((f,i)=>{const inp=$('prf'+i),v=parse(inp.value),g=!isNaN(v)&&Math.abs(v-f.a)<0.006;inp.classList.toggle('ok',g);inp.classList.toggle('bad',!g);if(g)ok++;});
 const all=ok===P.f.length;if(!graded){graded=true;tot++;if(all)good++;}upd();
 if(all){$('prFb').textContent='Correct! '+P.sol;$('prFb').className='fb ok';showSol();}
