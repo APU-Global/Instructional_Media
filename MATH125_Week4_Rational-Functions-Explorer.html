@@ -298,6 +298,220 @@ function nextZ(){
 }
 $('zNext').onclick=nextZ;nextZ();
 
+
+// ---------- Practice Problems (Lesson 12 aligned) ----------
+(function(){
+const g=id=>document.getElementById(id);
+const M='\u2212';
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+const ns=n=>(n<0?M:'')+Math.abs(n);
+const gc=(a,b)=>b?gc(b,a%b):Math.abs(a);
+const fr=(p,q)=>{if(p===0)return '0';const d=gc(p,q);p/=d;q/=d;if(q<0){p=-p;q=-q;}return q===1?ns(p):ns(p)+'/'+q;};
+const FR=(n,d)=>'<span class="pp-fr"><span>'+n+'</span><span>'+d+'</span></span>';
+const sg=n=>n<0?M:'+';
+const L=r=>r===0?'x':'(x '+(r>0?M:'+')+' '+Math.abs(r)+')';
+const lin=c=>'x '+sg(c)+' '+Math.abs(c);
+const K=k=>k===1?'':k===-1?M:ns(k);
+const sup=m=>m>1?'<sup>'+m+'</sup>':'';
+const two=(u,v)=>{const s=[u,v].sort((p,q)=>p-q);return 'x = '+ns(s[0])+' and x = '+ns(s[1]);};
+const NZ=[-6,-5,-4,-3,-2,-1,1,2,3,4,5,6];
+function build(ans,c){const seen={};seen[ans]=1;const out=[];c.forEach(s=>{if(!seen[s]&&out.length<3){seen[s]=1;out.push(s);}});if(out.length<3)return null;return [{t:ans,ok:true}].concat(out.map(s=>({t:s,ok:false})));}
+function distinct3(){const p=SH([-5,-4,-3,-2,-1,0,1,2,3,4,5]);return [p[0],p[1],p[2]];}
+
+function g1(){
+let r1,r2;do{r1=R(-6,6);r2=R(-6,6);}while(r1===0||r2===0||r1===r2||r1+r2===0);
+let n;do{n=R(-5,5);}while(n===0||-n===r1||-n===r2);
+const fa=L(r1)+L(r2);const ex=Math.random()<0.5;
+const den=ex?'x<sup>2</sup> '+sg(-(r1+r2))+' '+Math.abs(r1+r2)+'x '+sg(r1*r2)+' '+Math.abs(r1*r2):fa;
+const ans=two(r1,r2);
+const o=build(ans,[two(-r1,-r2),'x = '+ns(r1)+' only','x = '+ns(r2)+' only','x = '+ns(-n)]);
+if(!o)return null;
+return {q:'For which values of x is f(x) = '+FR(lin(n),den)+' undefined?',opts:o,
+hint:'A fraction is undefined when its denominator is 0. Set the denominator equal to 0'+(ex?' and factor it':'')+'.',
+sol:'Set the denominator equal to 0: '+(ex?den+' = 0, which factors as '+fa+' = 0. ':fa+' = 0. ')+'So x = '+ns(r1)+' or x = '+ns(r2)+'. The function is undefined at <b>'+ans+'</b>. These values are excluded from the domain.'};
+}
+
+function g2(){
+const [a,b,c]=distinct3();
+const ans='Hole at x = '+ns(a)+'; vertical asymptote at x = '+ns(c);
+const o=build(ans,['Hole at x = '+ns(c)+'; vertical asymptote at x = '+ns(a),'Vertical asymptotes at x = '+ns(a)+' and x = '+ns(c),'Holes at x = '+ns(a)+' and x = '+ns(c),'Hole at x = '+ns(a)+'; vertical asymptote at x = '+ns(b)]);
+if(!o)return null;
+return {q:'Which statement describes the graph of f(x) = '+FR(L(a)+L(b),L(a)+L(c))+'?',opts:o,
+hint:'A factor that appears in both the numerator and the denominator cancels and makes a hole. A factor that stays in the denominator makes a vertical asymptote.',
+sol:'The factor '+L(a)+' is in both the numerator and the denominator, so it cancels and leaves a hole at x = '+ns(a)+'. The factor '+L(c)+' stays in the denominator, so there is a vertical asymptote at x = '+ns(c)+'. (The factor '+L(b)+' in the numerator gives an x-intercept at x = '+ns(b)+'.)'};
+}
+
+function g3(){
+const [a,b,c]=distinct3();
+const p=a-b,q=a-c,y=fr(p,q);const ans='('+ns(a)+', '+y+')';
+const o=build(ans,['('+ns(a)+', '+fr(-p,q)+')','('+ns(a)+', '+fr(q,p)+')','('+ns(b)+', 0)','('+ns(c)+', '+fr(c-b,c-a)+')']);
+if(!o)return null;
+return {q:'Find the coordinates of the hole in the graph of f(x) = '+FR(L(a)+L(b),L(a)+L(c))+'.',opts:o,
+hint:'Cancel the common factor, then substitute the x-value of the hole into the simplified function to get the y-value.',
+sol:'The common factor '+L(a)+' cancels, so the hole is at x = '+ns(a)+'. The simplified function is '+FR(L(b),L(c))+'. Substituting x = '+ns(a)+' gives '+FR(ns(p),ns(q))+' = '+y+'. The hole is at <b>'+ans+'</b>.'};
+}
+
+function poly(c,n,k){return K(c)+'x'+sup(n)+' '+sg(k)+' '+Math.abs(k);}
+function g4(){
+const n=R(1,3),m=R(1,3);let p,q;do{p=P([2,3,4,5,-2,-3,-4,-6]);q=P([1,2,3,-1,-2,-3]);}while(Math.abs(p)===Math.abs(q));
+const k1=P([-5,-3,-2,2,3,4]),k2=P([-5,-3,-2,2,3,4]);
+const ans=n<m?'y = 0':n===m?'y = '+fr(p,q):'No horizontal asymptote';
+const o=build(ans,['y = 0','y = '+fr(p,q),'y = '+fr(q,p),'No horizontal asymptote']);
+if(!o)return null;
+return {q:'What is the horizontal asymptote of f(x) = '+FR(poly(p,n,k1),poly(q,m,k2))+'?',opts:o,
+hint:'Compare the degree of the numerator with the degree of the denominator. Smaller on top: y = 0. Equal degrees: divide the leading coefficients. Bigger on top: no horizontal asymptote.',
+sol:'The numerator has degree '+n+' and the denominator has degree '+m+'. '+(n<m?'The numerator degree is smaller, so the horizontal asymptote is <b>y = 0</b>.':n===m?'The degrees are equal, so the horizontal asymptote is the ratio of the leading coefficients: '+ns(p)+' \u00f7 '+ns(q)+' = <b>y = '+fr(p,q)+'</b>.':'The numerator degree is larger, so there is <b>no horizontal asymptote</b>'+(n===m+1?' (the graph has a slant asymptote instead)':'')+'.')};
+}
+
+function g5(){
+let p;do{p=SH(NZ);}while(p[0]+p[1]===0);
+const r1=p[0],r2=p[1],s1=p[2],s2=p[3];const ans=two(r1,r2);
+const o=build(ans,[two(s1,s2),two(-r1,-r2),'x = '+ns(r1)+' only',two(s1,r2)]);
+if(!o)return null;
+return {q:'Find the x-intercepts of f(x) = '+FR(L(r1)+L(r2),L(s1)+L(s2))+'.',opts:o,
+hint:'An x-intercept occurs where the numerator is 0 (and the denominator is not).',
+sol:'Set the numerator equal to 0: '+L(r1)+L(r2)+' = 0 gives x = '+ns(r1)+' or x = '+ns(r2)+'. The denominator is not 0 at these values, so the x-intercepts are <b>'+ans+'</b>. (The zeros of the denominator, x = '+ns(s1)+' and x = '+ns(s2)+', give vertical asymptotes.)'};
+}
+
+function g6(){
+const p=SH(NZ);const r1=p[0],r2=p[1],s1=p[2],s2=p[3];
+const num=r1*r2,den=s1*s2,y=fr(num,den);const ans='(0, '+y+')';
+const o=build(ans,['(0, '+fr(-num,den)+')','(0, '+fr(den,num)+')','(0, 0)','There is no y-intercept']);
+if(!o)return null;
+return {q:'Find the y-intercept of f(x) = '+FR(L(r1)+L(r2),L(s1)+L(s2))+'.',opts:o,
+hint:'The y-intercept is f(0). Substitute 0 for every x.',
+sol:'Substitute x = 0: '+FR('('+ns(-r1)+')('+ns(-r2)+')','('+ns(-s1)+')('+ns(-s2)+')')+' = '+FR(ns(num),ns(den))+' = '+y+'. The y-intercept is <b>'+ans+'</b>.'};
+}
+
+function spec(){
+const t=R(1,3),p=SH([-5,-4,-3,-2,-1,1,2,3,4,5]),a=p[0],b=p[1],c=p[2];
+if(t===1){const k=P([2,3,4,-2,-3]);
+return {eq:FR(K(k)+L(b),L(a)),wrong:[FR(K(k)+L(a),L(b)),FR(K(k)+L(-b),L(-a)),FR(K(-k)+L(b),L(a))],f:x=>k*(x-b)/(x-a),vas:[a],ha:k,zeros:[b],hole:null,
+desc:'a vertical asymptote at x = '+ns(a)+', an x-intercept at x = '+ns(b)+', and a horizontal asymptote at y = '+ns(k),
+sol:'The vertical asymptote at x = '+ns(a)+' means the denominator has the factor '+L(a)+'. The x-intercept at x = '+ns(b)+' means the numerator has the factor '+L(b)+'. The numerator and denominator have the same degree, so the horizontal asymptote is the leading coefficient on top, which must be '+ns(k)+'.'};}
+if(t===2){
+return {eq:FR(L(b),L(a)+L(c)),wrong:[FR(L(a)+L(c),L(b)),FR(L(-b),L(-a)+L(-c)),FR(L(a),L(b)+L(c))],f:x=>(x-b)/((x-a)*(x-c)),vas:[a,c],ha:0,zeros:[b],hole:null,
+desc:'vertical asymptotes at x = '+ns(a)+' and x = '+ns(c)+', an x-intercept at x = '+ns(b)+', and a horizontal asymptote at y = 0',
+sol:'Each vertical asymptote needs a factor in the denominator: '+L(a)+' and '+L(c)+'. The x-intercept needs the factor '+L(b)+' in the numerator. The denominator has the higher degree, so the horizontal asymptote is y = 0.'};}
+return {eq:FR(L(a)+L(b),L(a)+L(c)),wrong:[FR(L(b),L(c)),FR(L(a)+L(b),L(c)),FR(L(c)+L(b),L(c)+L(a))],f:x=>(x-b)/(x-c),vas:[c],ha:1,zeros:[b],hole:{x:a,y:(a-b)/(a-c)},
+desc:'a hole at x = '+ns(a)+', a vertical asymptote at x = '+ns(c)+', and an x-intercept at x = '+ns(b),
+sol:'A hole at x = '+ns(a)+' means the factor '+L(a)+' appears in both the numerator and the denominator. The vertical asymptote at x = '+ns(c)+' needs '+L(c)+' left in the denominator, and the x-intercept at x = '+ns(b)+' needs '+L(b)+' in the numerator.'};
+}
+
+function drawG(s){
+const W=420,H=300,l=30,r=10,t=10,b=22,lo=-8,hi=8;
+const X=x=>l+(x-lo)/(hi-lo)*(W-l-r);
+const Y=y=>H-b-(y-lo)/(hi-lo)*(H-t-b);
+let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Graph of a rational function with dashed asymptotes"><defs><clipPath id="ppClip"><rect x="'+l+'" y="'+t+'" width="'+(W-l-r)+'" height="'+(H-t-b)+'"/></clipPath></defs><rect x="'+l+'" y="'+t+'" width="'+(W-l-r)+'" height="'+(H-t-b)+'" fill="#fbfcfd" stroke="#dde1e6"/><g font-size="10" fill="#52606d">';
+for(let v=-8;v<=8;v+=2){const ax=v===0;
+o+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+t+'" y2="'+(H-b)+'" stroke="'+(ax?'#1f2933':'#e4e7eb')+'" stroke-width="'+(ax?1.8:1)+'"/>';
+o+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+(ax?'#1f2933':'#e4e7eb')+'" stroke-width="'+(ax?1.8:1)+'"/>';
+if(!ax)o+='<text x="'+X(v)+'" y="'+(H-8)+'" text-anchor="middle">'+ns(v)+'</text><text x="'+(l-4)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+ns(v)+'</text>';}
+o+='</g>';
+s.vas.forEach(v=>{o+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+t+'" y2="'+(H-b)+'" stroke="#2a6fbb" stroke-width="2" stroke-dasharray="6 4"/>';});
+o+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(s.ha)+'" y2="'+Y(s.ha)+'" stroke="#2e7d4f" stroke-width="2" stroke-dasharray="6 4"/>';
+const xs=[];for(let i=0;i<=400;i++)xs.push(lo+i*0.04);
+s.vas.forEach(v=>{[0.002,0.005,0.01,0.02].forEach(e=>{xs.push(v-e);xs.push(v+e);});});
+xs.sort((p,q)=>p-q);
+let d='',pen=false;
+xs.forEach(x=>{const y=s.f(x);if(!isFinite(y)||Math.abs(y)>300){pen=false;return;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1)+' ';pen=true;});
+o+='<path d="'+d+'" clip-path="url(#ppClip)" fill="none" stroke="#d34147" stroke-width="2.6"/>';
+s.zeros.forEach(z=>{o+='<circle cx="'+X(z)+'" cy="'+Y(0)+'" r="5" fill="#d34147" stroke="#fff" stroke-width="1.5"/>';});
+if(s.hole)o+='<circle cx="'+X(s.hole.x)+'" cy="'+Y(s.hole.y)+'" r="5" fill="#fff" stroke="#d34147" stroke-width="2.4"/>';
+return o+'</svg>';
+}
+
+function g7(){
+const s=spec();const o=build('f(x) = '+s.eq,s.wrong.map(w=>'f(x) = '+w));if(!o)return null;
+return {q:'Which rational function has '+s.desc+'?',opts:o,grNow:false,svg:drawG(s),
+hint:'Zeros of the denominator give vertical asymptotes. Zeros of the numerator give x-intercepts. A factor in both the numerator and denominator gives a hole. Compare the degrees to find the horizontal asymptote.',
+sol:s.sol+' So <b>f(x) = '+s.eq+'</b>. The graph below shows these features.'};
+}
+
+function g8(){
+const s=spec();if(s.hole&&Math.abs(s.hole.y)>6)return null;
+const o=build('f(x) = '+s.eq,s.wrong.map(w=>'f(x) = '+w));if(!o)return null;
+return {q:'Which equation matches the graph? Dashed lines are asymptotes and the solid dot is an x-intercept'+(s.hole?'. The open circle is a hole':'')+'.',opts:o,grNow:true,svg:drawG(s),
+hint:'Dashed vertical lines show factors that stay in the denominator. A solid dot on the x-axis shows a factor in the numerator. An open circle is a hole, which comes from a factor that cancels. The dashed horizontal line shows the end behavior.',
+sol:'From the graph: vertical asymptote'+(s.vas.length>1?'s':'')+' at '+s.vas.map(v=>'x = '+ns(v)).join(' and ')+', x-intercept at x = '+ns(s.zeros[0])+(s.hole?', a hole at x = '+ns(s.hole.x):'')+', and horizontal asymptote y = '+ns(s.ha)+'. '+s.sol+' So <b>f(x) = '+s.eq+'</b>.'};
+}
+
+function g9(){
+const F=P([200,400,600,1000]),v=P([4,5,8,10,12,15]),t=R(1,3);
+const intro='A shop pays $'+F+' in fixed costs plus $'+v+' for each item it makes, so the average cost per item is A(x) = '+FR(F+' + '+v+'x','x')+' dollars. ';
+const n=P([10,20,25,40,50].filter(z=>F%z===0));
+if(t===1){const val=F/n+v;
+const o=build('$'+val,['$'+F/n,'$'+(F+v*n),'$'+Math.round((F+v)/n*100)/100,'$'+(F*v/n)]);if(!o)return null;
+return {q:intro+'What is the average cost per item when x = '+n+' items are made?',opts:o,
+hint:'Substitute x = '+n+' into A(x): add the fixed cost and the variable cost, then divide by the number of items.',
+sol:'A('+n+') = ('+F+' + '+v+'\u00b7'+n+') \u00f7 '+n+' = '+(F+v*n)+' \u00f7 '+n+' = <b>$'+val+'</b> per item.'};}
+if(t===2){
+const o=build('$'+v+' per item',['$0 per item','$'+F+' per item','The average cost grows without bound','$'+(F+v)+' per item']);if(!o)return null;
+return {q:intro+'What value does the average cost approach as the number of items x gets very large?',opts:o,
+hint:'Rewrite A(x) as '+F+'/x + '+v+' and think about what happens to '+F+'/x when x is huge.',
+sol:'A(x) = '+F+'/x + '+v+'. As x gets larger, '+F+'/x gets close to 0, so A(x) approaches <b>$'+v+'</b>. The horizontal asymptote is y = '+v+': the fixed cost is spread over so many items that only the cost per item remains.'};}
+const T=F/n+v;
+const o=build(n+' items',[Math.round(F/T),Math.round(F/(T+v)),n*2,n+10,Math.max(1,Math.round(n/2))].filter(z=>z>0&&z!==n).map(z=>z+' items'));if(!o)return null;
+return {q:intro+'How many items must be made so that the average cost is $'+T+' per item?',opts:o,
+hint:'Set A(x) equal to '+T+', multiply both sides by x, and solve for x.',
+sol:'Set A(x) = '+T+': ('+F+' + '+v+'x) \u00f7 x = '+T+'. Multiply by x: '+F+' + '+v+'x = '+T+'x. Subtract '+v+'x: '+F+' = '+(T-v)+'x. So x = '+F+' \u00f7 '+(T-v)+' = <b>'+n+' items</b>.'};
+}
+
+function g10(){
+let q,p,n;do{q=R(-5,5);p=R(-6,6);n=R(-5,5);}while(q===0||p===0||n===q||n+p===0||n+q===0);
+const pre='f('+ns(n)+') = ';const ans=pre+fr(n+p,n-q);
+const o=build(ans,[pre+fr(n-p,n-q),pre+fr(n+p,n+q),pre+fr(n-q,n+p),pre+fr(-(n+p),n-q)]);
+if(!o)return null;
+return {q:'Evaluate f('+ns(n)+') for f(x) = '+FR(lin(p),lin(-q))+'.',opts:o,
+hint:'Replace every x with '+ns(n)+', simplify the numerator and the denominator, then write the fraction in lowest terms.',
+sol:'Substitute x = '+ns(n)+': '+FR(ns(n)+' '+sg(p)+' '+Math.abs(p),ns(n)+' '+sg(-q)+' '+Math.abs(q))+' = '+FR(ns(n+p),ns(n-q))+' = <b>'+fr(n+p,n-q)+'</b>.'};
+}
+
+function g11(){
+let x0,q,m,p;do{x0=R(-5,5);q=R(-4,4);m=P([2,3,4,-2,-3,-1]);p=m*(x0-q)-x0;}while(x0===0||q===0||x0===q||p===0||Math.abs(p)>12);
+const ans='x = '+ns(x0);
+const o=build(ans,['x = '+ns(-x0),'x = '+ns(q),'x = '+ns(x0-q),'x = '+ns(x0+q),'x = '+ns(x0+1)]);
+if(!o)return null;
+return {q:'Solve '+FR(lin(p),lin(-q))+' = '+ns(m)+'.',opts:o,
+hint:'Multiply both sides by the denominator to clear the fraction, then solve the linear equation. Check that your answer does not make the denominator 0.',
+sol:'Multiply both sides by ('+lin(-q)+'): '+lin(p)+' = '+ns(m)+'('+lin(-q)+'). Solving for x gives <b>x = '+ns(x0)+'</b>. Check: the denominator is '+ns(x0-q)+', which is not 0, and the left side equals '+ns(m)+'.'};
+}
+
+const T=[['Mixed (all types)',null],['Undefined values',g1],['Holes and vertical asymptotes',g2],['Coordinates of a hole',g3],['Horizontal asymptotes',g4],['x-intercepts',g5],['y-intercept',g6],['Build from a description',g7],['Build from a graph',g8],['Average-cost application',g9],['Evaluate a rational function',g10],['Solve a rational equation',g11]];
+const sel=g('ppTopic');
+T.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o);});
+let cur=null,sc=0,tot=0;
+const rep=()=>{if(typeof report==='function')report();};
+const score=()=>{g('ppScore').textContent='First-try score: '+sc+' / '+tot;};
+const fb=(ok,t)=>{const f=g('ppFb');f.className='fb '+(ok?'ok':'bad');f.textContent=t;};
+function lock(){[].forEach.call(g('ppOpts').querySelectorAll('button'),b=>{b.disabled=true;});}
+function reveal(){g('ppHx').innerHTML='<b>Worked solution:</b> '+cur.sol;g('ppG').innerHTML=cur.svg||'';rep();}
+function choose(b,o){
+if(cur.done)return;
+if(cur.tries===0)tot++;
+if(o.ok){if(cur.tries===0)sc++;b.classList.add('ok');fb(true,cur.tries===0?'Correct on the first try!':'Correct. Read the worked solution below.');cur.tries++;cur.done=true;lock();reveal();}
+else{cur.tries++;b.classList.add('bad');b.disabled=true;fb(false,'Not quite. Use the hint, then try another choice.');}
+score();rep();
+}
+function next(){
+const i=+sel.value;let o=null,k=0;
+while(!o&&k++<80){const gen=i?T[i][1]:T[R(1,T.length-1)][1];o=gen();}
+if(!o)return;
+cur=o;cur.done=false;cur.tries=0;
+g('ppQ').innerHTML=cur.q;g('ppFb').textContent='';g('ppFb').className='fb';g('ppHx').innerHTML='';
+g('ppG').innerHTML=cur.grNow?cur.svg:'';
+const O=g('ppOpts');O.innerHTML='';
+SH(cur.opts).forEach(x=>{const b=document.createElement('button');b.className='opt';b.innerHTML=x.t;b.onclick=()=>choose(b,x);O.appendChild(b);});
+rep();
+}
+g('ppNext').onclick=next;
+sel.onchange=next;
+g('ppHintB').onclick=()=>{if(cur&&!cur.done){g('ppHx').innerHTML='<b>Hint:</b> '+cur.hint;rep();}};
+g('ppSolB').onclick=()=>{if(!cur)return;if(!cur.done){if(cur.tries===0)tot++;cur.tries++;cur.done=true;lock();score();fb(false,'Solution shown. This one does not count as correct.');}reveal();};
+score();next();
+})();
 </script>
 </body>
 </html>
