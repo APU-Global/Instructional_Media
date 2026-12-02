@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATH 125 Week 2 | Linear Function Practice</title>
+<style>
+:root{--red:#d34147;--dark:#a8353a;--ink:#1f2933;--mut:#52606d;--soft:#f6f7f9;--line:#dde1e6;--blue:#2a6fbb;--green:#2e7d4f;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow:hidden;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4}
+.wrap{padding:10px 12px 12px;max-width:980px;margin:0 auto}
+header{display:flex;gap:14px;align-items:center;justify-content:space-between;border-bottom:4px solid var(--red);padding-bottom:8px;margin-bottom:10px}
+header .txt{flex:1;min-width:0}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;padding:2px 10px;border-radius:999px;text-transform:uppercase}
+h1{margin:4px 0 2px;font-size:22px;line-height:1.15}
+header p{margin:0;color:var(--mut);font-size:13.5px}
+header svg{flex:0 0 auto;width:170px;height:auto;border-radius:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{font:inherit;font-weight:600;border:2px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #1b5fae;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.card h2{margin:0 0 6px;font-size:15px;color:var(--dark)}
+.plot{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.ctl{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;margin:6px 0}
+.ctl label{font-weight:600;font-size:14px}
+.ctl input{font:inherit;padding:5px 8px;border:2px solid var(--line);border-radius:8px;width:100%;max-width:150px}
+.ctl input.ok{border-color:var(--green);background:#e3f4ea}
+.ctl input.bad{border-color:var(--red);background:#fde8e9}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{font:inherit;font-weight:600;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.fb{min-height:40px;font-weight:600;font-size:14px;margin:4px 0}
+.fb.ok{color:var(--green)}.fb.bad{color:var(--dark)}
+.score{float:right;font-size:13px;color:var(--mut);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin:4px 0 0}
+.q{font-size:17px;font-weight:700;margin:2px 0 6px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}header svg{width:110px}h1{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="txt"><span class="tag">MATH 125 &middot; Week 2</span><h1>Linear Function Practice</h1><p>Practice slope, equations of lines, intercepts, parallel and perpendicular lines, and linear models.</p></div>
+<svg viewBox="0 0 170 100" role="img" aria-label="Illustration: a straight line rising across a grid with two labeled points">
+<rect width="170" height="100" fill="#f6f7f9"/>
+<path d="M0 25H170M0 50H170M0 75H170M30 0V100M60 0V100M90 0V100M120 0V100M150 0V100" stroke="#dde1e6" stroke-width="1"/>
+<line x1="10" y1="88" x2="160" y2="14" stroke="#d34147" stroke-width="4" stroke-linecap="round"/>
+<circle cx="45" cy="71" r="5" fill="#1f2933"/><circle cx="115" cy="36" r="5" fill="#1f2933"/>
+<path d="M45 71H115V36" stroke="#a8353a" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+<text x="68" y="84" font-size="9" font-weight="700" fill="#a8353a">run</text>
+<text x="119" y="58" font-size="9" font-weight="700" fill="#a8353a">rise</text>
+</svg>
+</header>
+<div class="tabs" id="tabs" role="tablist" aria-label="Problem types"></div>
+<div class="grid">
+<div class="card"><h2>Graph</h2><svg id="svg" class="plot" viewBox="0 0 560 380" role="img" aria-label="Graph for the current problem"></svg></div>
+<div class="card">
+<span class="score" id="score"></span>
+<div class="q" id="q"></div>
+<div id="fields"></div>
+<div class="row"><button class="btn" id="check">Check answer</button><button class="btn alt" id="hint">Hint</button><button class="btn alt" id="rev">Show solution</button><button class="btn alt" id="next">New problem &rarr;</button></div>
+<div class="fb" id="fb" role="status" aria-live="polite"></div>
+<p class="note" id="box"></p>
+<p class="note">Enter whole numbers, decimals, or fractions such as 3/2. Practice for Week 2: Linear Functions (Lesson 5).</p>
+</div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const MINUS='\u2212';
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function num(n){return String(n).replace('-',MINUS);}
+function par(n){return n<0?'('+num(n)+')':String(n);}
+function nz(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d);return [n/g,d/g];}
+function frac(n,d){const r=nz(n,d);return (r[0]<0?MINUS:'')+Math.abs(r[0])+(r[1]===1?'':'/'+r[1]);}
+function mx(n,d){if(d===1){if(n===1)return 'x';if(n===-1)return MINUS+'x';return num(n)+'x';}return '('+frac(n,d)+')x';}
+function eqs(n,d,b){if(n===0)return 'y = '+num(b);let s='y = '+mx(n,d);if(b!==0)s+=' '+(b<0?MINUS:'+')+' '+Math.abs(b);return s;}
+function parse(s){s=String(s).replace(/\u2212/g,'-').replace(/\s+/g,'');if(!s)return NaN;const m=s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);if(m){const d=parseFloat(m[2]);return d===0?NaN:parseFloat(m[1])/d;}return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN;}
+function nice(r){const raw=r/6,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}
+function sq(pts){let L=4;pts.forEach(p=>{L=Math.max(L,Math.abs(p[0]),Math.abs(p[1]));});L+=2;const s=nice(2*L);L=Math.ceil(L/s)*s;return {xmin:-L,xmax:L,ymin:-L,ymax:L,sx:s,sy:s};}
+function report(){const h=Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)+2;try{parent.postMessage({subject:'lti.frameResize',height:h},'*');parent.postMessage({type:'resize-iframe',height:h},'*');}catch(e){}}
+window.addEventListener('load',report);window.addEventListener('resize',report);
+function draw(o){
+const W=560,H=380,pl=46,pr=12,pt=12,pb=26,bw=W-pl-pr,bh=H-pt-pb;
+const X=x=>pl+(x-o.xmin)/(o.xmax-o.xmin)*bw;
+const Y=y=>H-pb-(y-o.ymin)/(o.ymax-o.ymin)*bh;
+let s='<defs><clipPath id="clp"><rect x="'+pl+'" y="'+pt+'" width="'+bw+'" height="'+bh+'"/></clipPath></defs><rect x="'+pl+'" y="'+pt+'" width="'+bw+'" height="'+bh+'" fill="#fbfcfd" stroke="#dde1e6"/><g font-size="11" fill="#52606d">';
+for(let i=Math.ceil(o.xmin/o.sx-1e-9);i<=Math.floor(o.xmax/o.sx+1e-9);i++){const x=i*o.sx,a=i===0;s+='<line x1="'+X(x)+'" x2="'+X(x)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+(a?'#1f2933':'#e4e7eb')+'" stroke-width="'+(a?1.8:1)+'"/>';if(!a)s+='<text x="'+X(x)+'" y="'+(H-pb+14)+'" text-anchor="middle">'+num(+x.toFixed(2))+'</text>';}
+for(let i=Math.ceil(o.ymin/o.sy-1e-9);i<=Math.floor(o.ymax/o.sy+1e-9);i++){const y=i*o.sy,a=i===0;s+='<line y1="'+Y(y)+'" y2="'+Y(y)+'" x1="'+pl+'" x2="'+(W-pr)+'" stroke="'+(a?'#1f2933':'#e4e7eb')+'" stroke-width="'+(a?1.8:1)+'"/>';if(!a)s+='<text x="'+(pl-5)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+num(+y.toFixed(2))+'</text>';}
+s+='</g>';
+(o.lines||[]).forEach(l=>{s+='<line clip-path="url(#clp)" x1="'+X(o.xmin)+'" y1="'+Y(l.m*o.xmin+l.b)+'" x2="'+X(o.xmax)+'" y2="'+Y(l.m*o.xmax+l.b)+'" stroke="'+l.c+'" stroke-width="3.5" stroke-linecap="round"'+(l.dash?' stroke-dasharray="8 6"':'')+'/>';});
+(o.pts||[]).forEach(p=>{s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="6" fill="#1f2933"/><text x="'+(X(p[0])+9)+'" y="'+(Y(p[1])-9)+'" font-size="12" font-weight="700" fill="#1f2933" paint-order="stroke" stroke="#fff" stroke-width="3">'+(p[2]||'')+'</text>';});
+if(o.xl)s+='<text x="'+(W-pr-4)+'" y="'+(H-pb-6)+'" text-anchor="end" font-size="12" font-weight="700" fill="#52606d">'+o.xl+'</text>';
+if(o.yl)s+='<text x="'+(pl+6)+'" y="'+(pt+14)+'" font-size="12" font-weight="700" fill="#52606d">'+o.yl+'</text>';
+$('svg').innerHTML=s;}
+function lab(x,y){return '('+num(x)+', '+num(y)+')';}
+const CTX=[
+{fn:'C',t:(m,b)=>'A gym charges a one-time sign-up fee of $'+b+' plus $'+m+' per month. Let C(t) be the total cost, in dollars, after t months.',s:1,M:[10,15,20,25,30],B:[20,30,40,50,60],T:[2,3,4,5,6],xl:'t (months)',yl:'C (dollars)'},
+{fn:'V',t:(m,b)=>'A pool holds '+b+' gallons of water and is drained at a constant rate of '+m+' gallons per minute. Let V(t) be the gallons left after t minutes.',s:-1,M:[10,20,25],B:[200,300,400],T:[2,3,4,5],xl:'t (minutes)',yl:'V (gallons)'},
+{fn:'F',t:(m,b)=>'A taxi charges a flat fee of $'+b+' plus $'+m+' per mile. Let F(t) be the fare, in dollars, for a trip of t miles.',s:1,M:[2,3,4],B:[3,4,5],T:[5,6,8,10],xl:'t (miles)',yl:'F (dollars)'},
+{fn:'S',t:(m,b)=>'A savings account starts with $'+b+' and you withdraw $'+m+' each week. Let S(t) be the balance, in dollars, after t weeks.',s:-1,M:[10,15,20],B:[200,300,400],T:[2,3,4,5],xl:'t (weeks)',yl:'S (dollars)'}
+];
+const GEN={
+slope(){const run=rnd(1,4),rise=pick([-4,-3,-2,-1,1,2,3,4]),x1=rnd(-6,2),y1=rnd(-4,4),x2=x1+run,y2=y1+rise,m=rise/run;
+const P=[[x1,y1,lab(x1,y1)],[x2,y2,lab(x2,y2)]];
+return {q:'Find the slope of the line through the points '+lab(x1,y1)+' and '+lab(x2,y2)+'.',f:[{l:'slope m',a:m}],
+hint:'Slope is rise over run: m = (y2 '+MINUS+' y1) / (x2 '+MINUS+' x1). Fractions such as 3/2 are fine.',
+sol:'m = ('+num(y2)+' '+MINUS+' '+par(y1)+') / ('+num(x2)+' '+MINUS+' '+par(x1)+') = '+frac(rise,run)+'. A positive slope rises from left to right; a negative slope falls.',
+g:Object.assign(sq(P),{pts:P,lines:[{m:m,b:y1-m*x1,c:'#d34147'}]})};},
+eq(){const m=pick([-3,-2,-1,1,2,3]),b=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),x1=rnd(-4,0),x2=x1+rnd(1,3),y1=m*x1+b,y2=m*x2+b;
+const P=[[x1,y1,lab(x1,y1)],[x2,y2,lab(x2,y2)]];
+return {q:'A line passes through '+lab(x1,y1)+' and '+lab(x2,y2)+'. Write its equation in slope-intercept form, y = mx + b.',f:[{l:'slope m',a:m},{l:'y-intercept b',a:b}],
+hint:'First find m = (y2 '+MINUS+' y1) / (x2 '+MINUS+' x1). Then substitute m and one of the points into y = mx + b and solve for b.',
+sol:'m = ('+num(y2)+' '+MINUS+' '+par(y1)+') / ('+num(x2)+' '+MINUS+' '+par(x1)+') = '+num(m)+'. Then b = '+num(y1)+' '+MINUS+' ('+num(m)+')('+num(x1)+') = '+num(b)+'. So '+eqs(m,1,b)+'.',
+g:Object.assign(sq(P.concat([[0,b]])),{pts:P}),sline:{m:m,b:b,c:'#2a6fbb',dash:1}};},
+inter(){const m=pick([-4,-3,-2,-1,1,2,3,4]),x0=pick([-5,-4,-3,-2,-1,1,2,3,4,5]),b=-m*x0,f=eqs(m,1,b).slice(4);
+const P=[[x0,0,lab(x0,0)],[0,b,lab(0,b)]];
+return {q:'For f(x) = '+f+', find the x-intercept and the y-intercept. Enter each as a single number.',f:[{l:'x-intercept (the x value)',a:x0},{l:'y-intercept (the y value)',a:b}],
+hint:'For the y-intercept, set x = 0. For the x-intercept, set f(x) = 0 and solve for x.',
+sol:'y-intercept: f(0) = '+num(b)+', so the point is '+lab(0,b)+'. x-intercept: solve '+f+' = 0 to get x = '+num(x0)+', so the point is '+lab(x0,0)+'.',
+g:Object.assign(sq(P),{lines:[{m:m,b:b,c:'#d34147'}]}),sp:P};},
+pp(){const base=pick([[2,1],[-2,1],[3,1],[-3,1],[1,2],[-1,2],[1,3],[-1,3]]),n=base[0],d=base[1],b=rnd(-5,5),isPar=Math.random()<0.5;
+const nm=isPar?[n,d]:nz(-d,n),L=Math.max(d,Math.abs(n)),px=pick([-2,-1,1,2])*L,py=rnd(-5,5),bb=Math.round(py-nm[0]*px/nm[1]),sv=nm[0]/nm[1];
+return {q:'Find the equation of the line through '+lab(px,py)+' that is '+(isPar?'parallel':'perpendicular')+' to '+eqs(n,d,b)+'. Write it as y = mx + b.',f:[{l:'slope m',a:sv},{l:'y-intercept b',a:bb}],
+hint:isPar?'Parallel lines have the same slope. Use the given point to find b.':'Perpendicular slopes are negative reciprocals (their product is '+MINUS+'1). Use the given point to find b.',
+sol:'The new slope is m = '+frac(nm[0],nm[1])+'. Then b = '+num(py)+' '+MINUS+' ('+frac(nm[0],nm[1])+')('+num(px)+') = '+num(bb)+'. So '+eqs(nm[0],nm[1],bb)+'.',
+g:Object.assign(sq([[px,py],[0,b],[0,bb]]),{pts:[[px,py,lab(px,py)]],lines:[{m:n/d,b:b,c:'#d34147'}]}),sline:{m:sv,b:bb,c:'#2a6fbb',dash:1}};},
+mod(){const c=pick(CTX),m=pick(c.M),b=pick(c.B),t=pick(c.T),rate=c.s*m,val=rate*t+b;
+const tmax=Math.max(10,t+2),y0=rate*tmax+b,hi=Math.max(b,y0),lo=Math.min(0,y0),sy=nice(hi-lo),sx=nice(tmax);
+return {q:c.t(m,b)+' Find the rate of change, the initial value, and '+c.fn+'('+t+').',f:[{l:'rate of change m',a:rate},{l:'initial value b',a:b},{l:c.fn+'('+t+')',a:val}],
+hint:'The rate of change is the slope; it is negative when the quantity decreases. The initial value is the output when t = 0. Then use '+c.fn+'(t) = mt + b.',
+sol:'m = '+num(rate)+' and b = '+b+', so '+c.fn+'(t) = '+eqs(rate,1,b).slice(4).replace('x','t')+'. Then '+c.fn+'('+t+') = '+num(val)+'.',
+g:{xmin:0,xmax:tmax,ymin:Math.floor(lo/sy)*sy,ymax:Math.ceil(hi/sy)*sy,sx:sx,sy:sy,lines:[{m:rate,b:b,c:'#d34147'}],xl:c.xl,yl:c.yl}};}
+};
+const TYPES=[['slope','1 \u00B7 Slope'],['eq','2 \u00B7 Write the Equation'],['inter','3 \u00B7 Intercepts'],['pp','4 \u00B7 Parallel & Perpendicular'],['mod','5 \u00B7 Linear Models']];
+let type='slope',P=null,tot=0,good=0,graded=false;
+function tabs(){const el=$('tabs');el.innerHTML='';TYPES.forEach(t=>{const b=document.createElement('button');b.textContent=t[1];b.setAttribute('role','tab');b.setAttribute('aria-selected',t[0]===type?'true':'false');b.onclick=()=>{type=t[0];tabs();newP();};el.appendChild(b);});}
+function upd(){$('score').textContent=tot?'Score: '+good+' / '+tot+' (first tries)':'';}
+function newP(){P=GEN[type]();graded=false;$('q').textContent=P.q;const F=$('fields');F.innerHTML='';
+P.f.forEach((f,i)=>{const d=document.createElement('div');d.className='ctl';d.innerHTML='<label for="f'+i+'">'+f.l+'</label><input id="f'+i+'" type="text" autocomplete="off">';F.appendChild(d);});
+$('fb').textContent='';$('fb').className='fb';$('box').textContent='';draw(P.g);report();}
+function showSol(){const g=Object.assign({},P.g);if(P.sline)g.lines=(g.lines||[]).concat([P.sline]);if(P.sp)g.pts=(g.pts||[]).concat(P.sp);draw(g);}
+function check(){let ok=0;P.f.forEach((f,i)=>{const inp=$('f'+i),v=parse(inp.value),g=!isNaN(v)&&Math.abs(v-f.a)<0.006;inp.classList.toggle('ok',g);inp.classList.toggle('bad',!g);if(g)ok++;});
+const all=ok===P.f.length;if(!graded){graded=true;tot++;if(all)good++;}upd();
+if(all){$('fb').textContent='Correct! '+P.sol;$('fb').className='fb ok';showSol();}
+else{$('fb').textContent=ok+' of '+P.f.length+' correct. Fix the red boxes and try again, or use the hint.';$('fb').className='fb bad';}
+report();}
+$('check').onclick=check;
+$('hint').onclick=()=>{$('box').textContent='Hint: '+P.hint;report();};
+$('rev').onclick=()=>{if(!graded){graded=true;tot++;upd();}$('fb').textContent='Solution: '+P.sol;$('fb').className='fb bad';showSol();report();};
+$('next').onclick=newP;
+$('fields').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+tabs();newP();
+</script>
+</body>
+</html>
