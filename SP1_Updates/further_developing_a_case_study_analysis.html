@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Further Developing a Case Study Analysis</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F6FB;
+      color: #0F172A;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .stage-enter {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ice-layer {
+      cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .ice-layer:hover {
+      filter: brightness(1.07);
+    }
+    .wave-motion {
+      animation: waveFloat 4s ease-in-out infinite alternate;
+    }
+    @keyframes waveFloat {
+      from { transform: translateX(-6px); }
+      to { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Compact Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">
+              Further Developing a Case Study Analysis
+            </h1>
+            <p class="text-[11px] font-semibold text-slate-400">Interactive Visual Guide • Sections I–XIII</p>
+          </div>
+        </div>
+
+        <!-- Steps Explored Counter & Progress Bar -->
+        <div class="flex items-center gap-2.5 bg-[#F4F6FB] px-3 py-1.5 rounded-full border border-slate-200/70">
+          <span id="explored-label" class="text-xs font-bold text-indigo-700">Step 1 of 5</span>
+          <div class="w-20 sm:w-28 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="explored-bar" class="h-full bg-gradient-to-r from-indigo-600 to-teal-500 rounded-full transition-all duration-300" style="width: 20%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Clean Pill Stage Tabs -->
+      <nav aria-label="Learning Stages" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+        <button onclick="switchStage(0)" id="pill-0" class="stage-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-xs transition">
+          <span class="w-4 h-4 rounded-full bg-white text-indigo-600 text-[10px] font-extrabold flex items-center justify-center">1</span>
+          <span>See Beneath</span>
+        </button>
+
+        <button onclick="switchStage(1)" id="pill-1" class="stage-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-bold transition">
+          <span class="w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[10px] font-extrabold flex items-center justify-center">2</span>
+          <span>Frame &amp; Filter</span>
+        </button>
+
+        <button onclick="switchStage(2)" id="pill-2" class="stage-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-bold transition">
+          <span class="w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[10px] font-extrabold flex items-center justify-center">3</span>
+          <span>Define &amp; Test</span>
+        </button>
+
+        <button onclick="switchStage(3)" id="pill-3" class="stage-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-bold transition">
+          <span class="w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[10px] font-extrabold flex items-center justify-center">4</span>
+          <span>Build &amp; Solve</span>
+        </button>
+
+        <button onclick="switchStage(4)" id="pill-4" class="stage-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-bold transition">
+          <span class="w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[10px] font-extrabold flex items-center justify-center">5</span>
+          <span>Reflect &amp; Conclude</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 1: SEE BENEATH (Sections I & II)                                -->
+    <!-- ===================================================================== -->
+    <section id="view-0" class="stage-view stage-enter space-y-6">
+      <!-- Card 1: Interactive Phase Fork SVG (Section I) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Section I • Introduction</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Decision Criteria &amp; Phase Shifts</h2>
+          </div>
+
+          <!-- Interactive Toggle Switch -->
+          <div class="inline-flex items-center bg-[#F4F6FB] p-1 rounded-xl border border-slate-200/80">
+            <button onclick="setForkMode('undesired')" id="fork-btn-red" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500 text-white shadow-2xs transition">
+              Undesired Direction
+            </button>
+            <button onclick="setForkMode('desired')" id="fork-btn-green" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Different Approach
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Custom Phase Fork SVG -->
+          <div class="lg:col-span-7 bg-[#F4F6FB] rounded-2xl p-4 border border-slate-200/70">
+            <svg viewBox="0 0 540 210" class="w-full h-auto block" role="img" aria-label="Decision Criteria Phase Fork Diagram">
+              <!-- Incoming Track -->
+              <line x1="36" y1="105" x2="215" y2="105" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" />
+
+              <!-- Upper Path: Desired Outcome (Teal/Emerald) -->
+              <path id="fork-line-green" d="M250,105 C315,105 330,45 400,45" fill="none" stroke="#CBD5E1" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" />
+              <!-- Lower Path: Undesired Outcome (Coral/Rose) -->
+              <path id="fork-line-red" d="M250,105 C315,105 330,165 400,165" fill="none" stroke="#F43F5E" stroke-width="5.5" stroke-linecap="round" />
+
+              <!-- Start Circle -->
+              <circle cx="48" cy="105" r="18" fill="#4F46E5" />
+              <text x="48" y="109" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">START</text>
+              <text x="48" y="140" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">Case Process</text>
+
+              <!-- Decision Criteria Checkpoint Diamond/Pill -->
+              <rect x="175" y="77" width="118" height="56" rx="16" fill="#0F172A" />
+              <text x="234" y="101" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="800">DECISION</text>
+              <text x="234" y="117" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">CRITERIA</text>
+              <text x="234" y="150" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700">Marks New Phase</text>
+
+              <!-- Desired Outcome Node -->
+              <rect id="fork-card-green" x="392" y="21" width="136" height="48" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+              <text id="fork-title-green" x="460" y="42" text-anchor="middle" fill="#64748B" font-size="11" font-weight="800">Desired Outcome</text>
+              <text id="fork-sub-green" x="460" y="57" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="600">Different Approach</text>
+
+              <!-- Undesired Outcome Node -->
+              <rect id="fork-card-red" x="392" y="141" width="136" height="48" rx="14" fill="#FFF1F2" stroke="#F43F5E" stroke-width="2.5" />
+              <text id="fork-title-red" x="460" y="162" text-anchor="middle" fill="#BE123C" font-size="11" font-weight="800">Undesired Outcome</text>
+              <text id="fork-sub-red" x="460" y="177" text-anchor="middle" fill="#E11D48" font-size="9.5" font-weight="600">Wrong Phase Shift</text>
+            </svg>
+          </div>
+
+          <!-- 3 Concise Visual Key Takeaways -->
+          <div class="lg:col-span-5 space-y-2.5">
+            <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="split" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-800">
+                Ask how a <strong>different approach</strong> avoids the undesired outcome.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="milestone" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-800">
+                <strong>Decision criteria</strong> show when a process enters a new phase.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="trending-down" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-800">
+                Watch for phases shifting in an <strong>undesired direction</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Interactive Illustrated Iceberg SVG (Section II) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Section II • Case Study Iceberg</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Trouble Getting Started? Explore the Iceberg</h2>
+          </div>
+          <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Tap any layer</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Illustrated Iceberg SVG with Ocean Waves -->
+          <div class="lg:col-span-6 rounded-2xl overflow-hidden border border-sky-200 shadow-inner">
+            <svg viewBox="0 0 460 350" class="w-full h-auto block select-none" role="img" aria-label="Interactive Case Study Iceberg">
+              <!-- Sky -->
+              <rect x="0" y="0" width="460" height="105" fill="#E0F2FE" />
+              <!-- Upper Ocean -->
+              <rect x="0" y="105" width="460" height="100" fill="#0284C7" />
+              <!-- Deep Ocean -->
+              <rect x="0" y="205" width="460" height="145" fill="#1E293B" />
+
+              <!-- Animated Ocean Waves -->
+              <path class="wave-motion" d="M-20,105 Q35,96 90,105 T200,105 T310,105 T420,105 T500,105" fill="none" stroke="#BAE6FD" stroke-width="3.5" />
+
+              <!-- Layer 1: Events (Tip) -->
+              <g id="svg-ice-1" class="ice-layer" onclick="selectIceLayer(1)">
+                <polygon points="230,18 175,105 285,105" fill="#FFFFFF" stroke="#0284C7" stroke-width="3" />
+                <text x="230" y="76" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">1. Events</text>
+                <text x="230" y="92" text-anchor="middle" fill="#0284C7" font-size="9.5" font-weight="700">Visible Tip</text>
+              </g>
+
+              <!-- Layer 2: Patterns of Behavior (Middle) -->
+              <g id="svg-ice-2" class="ice-layer" onclick="selectIceLayer(2)">
+                <polygon points="175,105 285,105 335,205 125,205" fill="#38BDF8" stroke="#E0F2FE" stroke-width="2.5" />
+                <text x="230" y="152" text-anchor="middle" fill="#0F172A" font-size="13.5" font-weight="800">2. Patterns of Behavior</text>
+                <text x="230" y="170" text-anchor="middle" fill="#0C4A6E" font-size="10" font-weight="700">Trends &amp; Changes</text>
+              </g>
+
+              <!-- Layer 3: Structures (Deep Base) -->
+              <g id="svg-ice-3" class="ice-layer" onclick="selectIceLayer(3)">
+                <polygon points="125,205 335,205 372,285 235,332 95,288" fill="#4F46E5" stroke="#A5B4FC" stroke-width="2.5" />
+                <text x="230" y="258" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">3. Structures</text>
+                <text x="230" y="277" text-anchor="middle" fill="#C7D2FE" font-size="10" font-weight="600">Rules • Curriculum • Relationships</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Floating Badge + 3 Clickable Layer Cards -->
+          <div class="lg:col-span-6 space-y-3">
+            <!-- Dynamic Highlight Badge -->
+            <div id="ice-floating-badge" class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-400 shadow-xs transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">Active Layer • Level 1: Events</span>
+                <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold">Above Surface</span>
+              </div>
+              <p class="text-base font-extrabold text-slate-900">What is happening?</p>
+            </div>
+
+            <!-- Layer Selector Pills -->
+            <div class="grid grid-cols-1 gap-2">
+              <button onclick="selectIceLayer(1)" id="ice-pill-1" class="text-left p-3.5 rounded-2xl bg-sky-50/80 border-2 border-sky-400 flex items-center justify-between transition">
+                <div>
+                  <div class="text-xs font-extrabold text-sky-800">Level 1 • Events</div>
+                  <div class="text-xs text-slate-600 font-medium">What is happening right now?</div>
+                </div>
+                <i data-lucide="eye" class="w-4 h-4 text-sky-600 shrink-0"></i>
+              </button>
+
+              <button onclick="selectIceLayer(2)" id="ice-pill-2" class="text-left p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 hover:border-teal-400 flex items-center justify-between transition">
+                <div>
+                  <div class="text-xs font-extrabold text-teal-800">Level 2 • Patterns of Behavior</div>
+                  <div class="text-xs text-slate-600 font-medium">What has been happening? Trends? Changes?</div>
+                </div>
+                <i data-lucide="activity" class="w-4 h-4 text-teal-600 shrink-0"></i>
+              </button>
+
+              <button onclick="selectIceLayer(3)" id="ice-pill-3" class="text-left p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 hover:border-indigo-400 flex items-center justify-between transition">
+                <div>
+                  <div class="text-xs font-extrabold text-indigo-800">Level 3 • Structures</div>
+                  <div class="text-xs text-slate-600 font-medium">Rules, lesson plans, curriculum &amp; part relationships</div>
+                </div>
+                <i data-lucide="network" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 2: FRAME & FILTER (Sections III & IV)                           -->
+    <!-- ===================================================================== -->
+    <section id="view-1" class="stage-view hidden stage-enter space-y-6">
+      <!-- Visual Target Scope SVG (Sections III & IV) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+        <div class="mb-5">
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Sections III &amp; IV • Scope Bullseye</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Immediate Issue vs. Basic Issues</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Concentric Bullseye SVG -->
+          <div class="lg:col-span-5 flex justify-center">
+            <svg viewBox="0 0 320 320" class="w-full max-w-[290px] h-auto" role="img" aria-label="Target Scope Bullseye">
+              <!-- Outer Circle: Basic Issues -->
+              <circle cx="160" cy="160" r="148" fill="#EEF2FF" stroke="#4F46E5" stroke-width="3" stroke-dasharray="7 5" />
+              <text x="160" y="42" text-anchor="middle" fill="#4338CA" font-size="12.5" font-weight="800">BASIC ISSUES (IV)</text>
+              <text x="160" y="59" text-anchor="middle" fill="#4F46E5" font-size="10.5" font-weight="600">Larger, generic &amp; related</text>
+
+              <!-- Center Bullseye: Immediate Issue -->
+              <circle cx="160" cy="182" r="92" fill="#FFF1F2" stroke="#F43F5E" stroke-width="3.5" />
+              <text x="160" y="148" text-anchor="middle" fill="#BE123C" font-size="12.5" font-weight="800">IMMEDIATE ISSUE (III)</text>
+              <text x="160" y="166" text-anchor="middle" fill="#881337" font-size="10.5" font-weight="600">Specific problem or decision</text>
+
+              <rect x="94" y="182" width="132" height="44" rx="12" fill="#F43F5E" />
+              <text x="160" y="201" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">Tuskegee Focus:</text>
+              <text x="160" y="216" text-anchor="middle" fill="#FFE4E6" font-size="9.5" font-weight="600">Ethical Care &amp; Consent</text>
+            </svg>
+          </div>
+
+          <!-- Concise Visual Breakdown -->
+          <div class="lg:col-span-7 space-y-3.5">
+            <div class="p-4 sm:p-5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[11px] font-extrabold">Section III</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">"What is the immediate issue?"</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 font-medium">A specific problem, challenge, or decision.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <div class="bg-white p-3 rounded-xl border border-rose-200 text-xs font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="heart-handshake" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                  <span>Tuskegee: Ethical treatment of participants</span>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-rose-200 text-xs font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="file-check-2" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                  <span>Tuskegee: Issue of informed consent</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold">Section IV</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Basic Issues</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 font-medium">
+                Larger and more generic than the immediate issue, but closely related to it.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive "Clear Your Lens" Filter Cards (Section III) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">Section III • Clear Your Lens</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Tap Each Foggy Filter to Clear Your View</h3>
+          </div>
+          <span id="fog-status" class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">0 of 4 cleared</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button onclick="clearLensCard(this)" class="fog-card group relative p-4 rounded-2xl bg-slate-100/90 border-2 border-slate-300 text-left transition-all hover:border-amber-400">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-2.5 shadow-2xs">
+              <i data-lucide="cloud-fog" class="w-4 h-4"></i>
+            </div>
+            <div class="font-extrabold text-sm text-slate-900">Assumptions</div>
+            <div class="fog-sub text-[11px] font-semibold text-slate-500 mt-0.5">Tap to wipe fog</div>
+          </button>
+
+          <button onclick="clearLensCard(this)" class="fog-card group relative p-4 rounded-2xl bg-slate-100/90 border-2 border-slate-300 text-left transition-all hover:border-amber-400">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-2.5 shadow-2xs">
+              <i data-lucide="glasses" class="w-4 h-4"></i>
+            </div>
+            <div class="font-extrabold text-sm text-slate-900">Biases</div>
+            <div class="fog-sub text-[11px] font-semibold text-slate-500 mt-0.5">Tap to wipe fog</div>
+          </button>
+
+          <button onclick="clearLensCard(this)" class="fog-card group relative p-4 rounded-2xl bg-slate-100/90 border-2 border-slate-300 text-left transition-all hover:border-amber-400">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-2.5 shadow-2xs">
+              <i data-lucide="history" class="w-4 h-4"></i>
+            </div>
+            <div class="font-extrabold text-sm text-slate-900">Experiences</div>
+            <div class="fog-sub text-[11px] font-semibold text-slate-500 mt-0.5">Tap to wipe fog</div>
+          </button>
+
+          <button onclick="clearLensCard(this)" class="fog-card group relative p-4 rounded-2xl bg-slate-100/90 border-2 border-slate-300 text-left transition-all hover:border-amber-400">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-2.5 shadow-2xs">
+              <i data-lucide="help-circle" class="w-4 h-4"></i>
+            </div>
+            <div class="font-extrabold text-sm text-slate-900">Unclear Facts</div>
+            <div class="fog-sub text-[11px] font-semibold text-slate-500 mt-0.5">Tap to wipe fog</div>
+          </button>
+        </div>
+
+        <!-- Reflection Prompt Revealed / Highlighted -->
+        <div id="lens-prompt-box" class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center gap-3 transition-all">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-800">
+            <strong class="text-amber-800">Stop &amp; Ask:</strong> "How have my experiences, religion, culture, ethics, and background shaped how I see this?"
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 3: DEFINE & TEST (Sections V, VI, VII, VIII)                    -->
+    <!-- ===================================================================== -->
+    <section id="view-2" class="stage-view hidden stage-enter space-y-6">
+      <!-- 5-Step Visual Metro Line (Section V) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Section V • Metro Line</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">5 Steps for Defining the Problem</h2>
+          </div>
+
+          <!-- Prominent Visual Warning Badge -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-extrabold">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+            <span>Don't rush—or you'll ask: "How did I get here?"</span>
+          </div>
+        </div>
+
+        <!-- Horizontal Connected Metro Nodes -->
+        <div class="relative pt-2">
+          <div class="hidden sm:block absolute top-8 left-10 right-10 h-1 bg-indigo-200 rounded-full"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 relative z-10">
+            <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
+              <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">1</span>
+              <span class="text-xs font-bold text-slate-900">Identify the problem</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
+              <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">2</span>
+              <span class="text-xs font-bold text-slate-900">Why it is important</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
+              <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">3</span>
+              <span class="text-xs font-bold text-slate-900">How it was identified</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
+              <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">4</span>
+              <span class="text-xs font-bold text-slate-900">Missing details &amp; context</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2">
+              <span class="w-8 h-8 rounded-full bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">5</span>
+              <span class="text-xs font-bold text-slate-900">Judge if process worked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Steps (Section VI) & 3 Risk Pillars (Section VII) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Section VI: 2 Verification Badges -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-3.5">
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Section VI • Final Steps</span>
+          <h3 class="text-lg font-extrabold text-slate-900">2 Quick Verifications</h3>
+
+          <div class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200 flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">State assumptions that came out of defining the problem.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">Ask: Is info missing? What extra risk factors face the population?</p>
+          </div>
+        </div>
+
+        <!-- Section VII: 3 Risk Pillars -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">Section VII • Risk Factors</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1">3 Risk Pillars (All 3 in Tuskegee)</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200">
+              <div class="w-9 h-9 mx-auto rounded-xl bg-teal-600 text-white flex items-center justify-center mb-1.5">
+                <i data-lucide="trees" class="w-4 h-4"></i>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Environmental</div>
+              <span class="inline-block mt-1 text-[10px] font-extrabold text-teal-700 bg-white px-2 py-0.5 rounded-full">Tuskegee ✓</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200">
+              <div class="w-9 h-9 mx-auto rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-1.5">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Social</div>
+              <span class="inline-block mt-1 text-[10px] font-extrabold text-indigo-700 bg-white px-2 py-0.5 rounded-full">Tuskegee ✓</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200">
+              <div class="w-9 h-9 mx-auto rounded-xl bg-amber-500 text-white flex items-center justify-center mb-1.5">
+                <i data-lucide="coins" class="w-4 h-4"></i>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Economic</div>
+              <span class="inline-block mt-1 text-[10px] font-extrabold text-amber-800 bg-white px-2 py-0.5 rounded-full">Tuskegee ✓</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#F4F6FB] text-center text-xs font-bold text-slate-700">
+            Always check vulnerability to other negative outcomes.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive "Fact or Assumption?" Flip Card (Section VIII) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Section VIII • Activity</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Fact or Assumption?</h3>
+          </div>
+
+          <div class="inline-flex bg-[#F4F6FB] p-1 rounded-xl border border-slate-200">
+            <button onclick="flipStatement('fact')" id="btn-stmt-fact" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition">
+              Treat as Fact
+            </button>
+            <button onclick="flipStatement('assumption')" id="btn-stmt-assump" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Test as Assumption
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+          <div class="p-4 rounded-2xl bg-[#F4F6FB] border border-slate-200 flex flex-col justify-center">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Passage (Franklin, 2013)</span>
+            <p class="text-xs sm:text-sm font-semibold italic text-slate-800">
+              "Individual autonomy is sometimes limited for the public good—for example, by smoke-free laws and vaccine mandates."
+            </p>
+          </div>
+
+          <div id="stmt-flip-panel" class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-400 flex flex-col justify-center transition-all">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">If Treated as Fact</span>
+            <p class="text-xs sm:text-sm font-bold text-slate-900">
+              You conclude participants' rights were overridden mainly because of informed consent—since participants were not informed.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 4: BUILD & SOLVE (Sections IX, X, XI)                           -->
+    <!-- ===================================================================== -->
+    <section id="view-3" class="stage-view hidden stage-enter space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Section IX: 2-Item Visual Review Checklist -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-3.5">
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Section IX • Checklist</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Case Study Review</h3>
+
+          <label class="cursor-pointer flex items-center gap-3 p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 hover:border-teal-400 transition">
+            <input type="checkbox" class="w-4 h-4 rounded text-teal-600 accent-teal-600" />
+            <span class="text-xs sm:text-sm font-bold text-slate-800">Define alternative strategies</span>
+          </label>
+
+          <label class="cursor-pointer flex items-center gap-3 p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 hover:border-teal-400 transition">
+            <input type="checkbox" class="w-4 h-4 rounded text-teal-600 accent-teal-600" />
+            <span class="text-xs sm:text-sm font-bold text-slate-800">Offer preferred alternative + rationale</span>
+          </label>
+        </div>
+
+        <!-- Section X: 4 Visual Pill Icons for Tuskegee Informed Consent -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-3.5">
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Section X • Tuskegee Brainstorming</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Informed Consent Breakdown</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+              <span class="text-xs font-bold text-slate-800">Adequate Info Provided</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <span class="text-xs font-bold text-slate-800">Understood &amp; Communicated</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+              <span class="text-xs font-bold text-slate-800">Benefits, Risks &amp; Alternatives Explained</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-100 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+              <span class="text-xs font-bold text-slate-800">Reasonable Physician Standard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3-Block Puzzle Problem Statement Builder (Section XI) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Section XI • Problem Statement Builder</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Snap Together the 3 Required Parts</h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="applyPreset('tuskegee')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition">
+              Tuskegee Preset
+            </button>
+            <button onclick="applyPreset('blank')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+              Clear Blocks
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Colorful Puzzle Blocks -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="p-4 rounded-2xl bg-rose-50/80 border-2 border-rose-300 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-rose-700">[1. ISSUE]</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            </div>
+            <textarea id="block-issue" rows="3" oninput="renderPuzzle()" placeholder="What is the core problem?" class="w-full rounded-xl border border-rose-200 bg-white p-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-rose-500">Researchers withheld informed consent and treatment from Tuskegee participants.</textarea>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50/80 border-2 border-amber-300 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-amber-800">[2. IMPACT]</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            </div>
+            <textarea id="block-impact" rows="3" oninput="renderPuzzle()" placeholder="Who was harmed and how?" class="w-full rounded-xl border border-amber-200 bg-white p-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-amber-500">This violated autonomy and harmed a vulnerable population facing social and economic risks.</textarea>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-teal-50/80 border-2 border-teal-300 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-teal-800">[3. END STATE]</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+            </div>
+            <textarea id="block-end" rows="3" oninput="renderPuzzle()" placeholder="What should happen instead?" class="w-full rounded-xl border border-teal-200 bg-white p-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-600">Human studies must guarantee clear informed consent and equitable medical care.</textarea>
+          </div>
+        </div>
+
+        <!-- Live Highlighted Statement Strip -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p id="puzzle-output" class="text-xs sm:text-sm leading-relaxed">
+            <span class="bg-rose-500/25 text-rose-200 px-1.5 py-0.5 rounded-md font-semibold">Researchers withheld informed consent and treatment from Tuskegee participants.</span>
+            <span class="bg-amber-500/25 text-amber-200 px-1.5 py-0.5 rounded-md font-semibold">This violated autonomy and harmed a vulnerable population facing social and economic risks.</span>
+            <span class="bg-teal-500/25 text-teal-200 px-1.5 py-0.5 rounded-md font-semibold">Human studies must guarantee clear informed consent and equitable medical care.</span>
+          </p>
+          <button onclick="copyPuzzle()" id="copy-puzzle-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shrink-0 transition">
+            Copy Statement
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 5: REFLECT & CONCLUDE (Sections XII & XIII)                     -->
+    <!-- ===================================================================== -->
+    <section id="view-4" class="stage-view hidden stage-enter space-y-6">
+      <!-- Interactive Reflection Check-In Tiles (Section XII) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Section XII • Final Phase</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Growth &amp; Reflection Check-In</h2>
+          </div>
+          <span id="reflect-count" class="text-xs font-extrabold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">0 / 4 Complete</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="toggleReflectTile(this)" class="reflect-tile text-left p-4 rounded-2xl bg-[#F4F6FB] border-2 border-slate-200 hover:border-teal-400 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                <i data-lucide="rocket" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs sm:text-sm font-bold text-slate-900">Action &amp; Implementation Plan</span>
+            </div>
+            <span class="tile-check w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-white shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+
+          <button onclick="toggleReflectTile(this)" class="reflect-tile text-left p-4 rounded-2xl bg-[#F4F6FB] border-2 border-slate-200 hover:border-teal-400 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="search-check" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs sm:text-sm font-bold text-slate-900">Biases &amp; Takeaways Examined</span>
+            </div>
+            <span class="tile-check w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-white shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+
+          <button onclick="toggleReflectTile(this)" class="reflect-tile text-left p-4 rounded-2xl bg-[#F4F6FB] border-2 border-slate-200 hover:border-teal-400 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs sm:text-sm font-bold text-slate-900">Background &amp; Culture Impact</span>
+            </div>
+            <span class="tile-check w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-white shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+
+          <button onclick="toggleReflectTile(this)" class="reflect-tile text-left p-4 rounded-2xl bg-[#F4F6FB] border-2 border-slate-200 hover:border-teal-400 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs sm:text-sm font-bold text-slate-900">Patterns &amp; Structures Considered</span>
+            </div>
+            <span class="tile-check w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-white shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bold Takeaway Banner (Section XIII) -->
+      <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-teal-600 rounded-2xl p-6 sm:p-8 text-white shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
+              Section XIII • Final Thoughts
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Judging Historical Cases Like Tuskegee</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+              <div class="p-3 rounded-xl bg-white/10 backdrop-blur-2xs text-xs font-semibold">
+                Evaluate actions in events like the <strong>Tuskegee Syphilis Experiment</strong>.
+              </div>
+              <div class="p-3 rounded-xl bg-rose-500/30 border border-rose-300/30 text-xs font-semibold">
+                Recognize that the study's methods were <strong>improper</strong>.
+              </div>
+              <div class="p-3 rounded-xl bg-white/10 backdrop-blur-2xs text-xs font-semibold">
+                Keep examining past cases to protect future human subjects.
+              </div>
+            </div>
+          </div>
+
+          <button onclick="switchStage(0)" class="px-5 py-3 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-extrabold uppercase tracking-wider shadow-xs shrink-0 transition">
+            Restart Guide
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Stage Navigation -->
+    <div class="mt-7 pt-4 border-t border-slate-200/80 flex items-center justify-between">
+      <button onclick="prevView()" id="nav-prev" disabled class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-extrabold disabled:opacity-40 disabled:pointer-events-none transition shadow-2xs">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Previous</span>
+      </button>
+
+      <div class="flex items-center gap-1.5">
+        <span id="step-dot-0" class="w-2.5 h-2.5 rounded-full bg-indigo-600 transition"></span>
+        <span id="step-dot-1" class="w-2 h-2 rounded-full bg-slate-300 transition"></span>
+        <span id="step-dot-2" class="w-2 h-2 rounded-full bg-slate-300 transition"></span>
+        <span id="step-dot-3" class="w-2 h-2 rounded-full bg-slate-300 transition"></span>
+        <span id="step-dot-4" class="w-2 h-2 rounded-full bg-slate-300 transition"></span>
+      </div>
+
+      <button onclick="nextView()" id="nav-next" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold disabled:opacity-40 disabled:pointer-events-none transition shadow-xs">
+        <span>Next Stage</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    let currentView = 0;
+
+    function switchStage(index) {
+      currentView = index;
+      document.querySelectorAll('.stage-view').forEach((panel, i) => {
+        panel.classList.toggle('hidden', i !== index);
+      });
+
+      document.querySelectorAll('.stage-pill').forEach((pill, i) => {
+        const badge = pill.querySelector('span:first-child');
+        if (i === index) {
+          pill.className = 'stage-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-xs transition';
+          badge.className = 'w-4 h-4 rounded-full bg-white text-indigo-600 text-[10px] font-extrabold flex items-center justify-center';
+        } else {
+          pill.className = 'stage-pill shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-bold transition';
+          badge.className = 'w-4 h-4 rounded-full bg-slate-300 text-slate-700 text-[10px] font-extrabold flex items-center justify-center';
+        }
+      });
+
+      for (let i = 0; i < 5; i++) {
+        const dot = document.getElementById(`step-dot-${i}`);
+        dot.className = i === index ? 'w-2.5 h-2.5 rounded-full bg-indigo-600 transition' : 'w-2 h-2 rounded-full bg-slate-300 transition';
+      }
+
+      document.getElementById('explored-label').textContent = `Step ${index + 1} of 5`;
+      document.getElementById('explored-bar').style.width = `${(index + 1) * 20}%`;
+      document.getElementById('nav-prev').disabled = index === 0;
+      document.getElementById('nav-next').disabled = index === 4;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevView() {
+      if (currentView > 0) switchStage(currentView - 1);
+    }
+
+    function nextView() {
+      if (currentView < 4) switchStage(currentView + 1);
+    }
+
+    // Stage 1: Phase Fork Toggle
+    function setForkMode(mode) {
+      const btnRed = document.getElementById('fork-btn-red');
+      const btnGreen = document.getElementById('fork-btn-green');
+      const lineGreen = document.getElementById('fork-line-green');
+      const lineRed = document.getElementById('fork-line-red');
+      const cardGreen = document.getElementById('fork-card-green');
+      const cardRed = document.getElementById('fork-card-red');
+      const titleGreen = document.getElementById('fork-title-green');
+      const subGreen = document.getElementById('fork-sub-green');
+      const titleRed = document.getElementById('fork-title-red');
+      const subRed = document.getElementById('fork-sub-red');
+
+      if (mode === 'desired') {
+        btnGreen.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white shadow-2xs transition';
+        btnRed.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+
+        lineGreen.setAttribute('stroke', '#0D9488');
+        lineGreen.setAttribute('stroke-width', '5.5');
+        lineGreen.removeAttribute('stroke-dasharray');
+        cardGreen.setAttribute('fill', '#CCFBF1');
+        cardGreen.setAttribute('stroke', '#0D9488');
+        titleGreen.setAttribute('fill', '#115E59');
+        subGreen.setAttribute('fill', '#0F766E');
+
+        lineRed.setAttribute('stroke', '#CBD5E1');
+        lineRed.setAttribute('stroke-width', '4');
+        lineRed.setAttribute('stroke-dasharray', '6 6');
+        cardRed.setAttribute('fill', '#FFFFFF');
+        cardRed.setAttribute('stroke', '#CBD5E1');
+        titleRed.setAttribute('fill', '#64748B');
+        subRed.setAttribute('fill', '#94A3B8');
+      } else {
+        btnRed.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500 text-white shadow-2xs transition';
+        btnGreen.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+
+        lineRed.setAttribute('stroke', '#F43F5E');
+        lineRed.setAttribute('stroke-width', '5.5');
+        lineRed.removeAttribute('stroke-dasharray');
+        cardRed.setAttribute('fill', '#FFF1F2');
+        cardRed.setAttribute('stroke', '#F43F5E');
+        titleRed.setAttribute('fill', '#BE123C');
+        subRed.setAttribute('fill', '#E11D48');
+
+        lineGreen.setAttribute('stroke', '#CBD5E1');
+        lineGreen.setAttribute('stroke-width', '4');
+        lineGreen.setAttribute('stroke-dasharray', '6 6');
+        cardGreen.setAttribute('fill', '#FFFFFF');
+        cardGreen.setAttribute('stroke', '#CBD5E1');
+        titleGreen.setAttribute('fill', '#64748B');
+        subGreen.setAttribute('fill', '#94A3B8');
+      }
+    }
+
+    // Stage 1: Iceberg Layer Selector
+    const iceLayerInfo = {
+      1: {
+        badgeClass: 'p-4 rounded-2xl bg-sky-50 border-2 border-sky-400 shadow-xs transition-all',
+        tagClass: 'text-xs font-extrabold uppercase tracking-wider text-sky-700',
+        pillClass: 'px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold',
+        label: 'Active Layer • Level 1: Events',
+        zone: 'Above Surface',
+        question: 'What is happening?'
+      },
+      2: {
+        badgeClass: 'p-4 rounded-2xl bg-teal-50 border-2 border-teal-400 shadow-xs transition-all',
+        tagClass: 'text-xs font-extrabold uppercase tracking-wider text-teal-700',
+        pillClass: 'px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold',
+        label: 'Active Layer • Level 2: Patterns of Behavior',
+        zone: 'Just Below Waterline',
+        question: 'What has been happening? What are the trends? What changes occurred?'
+      },
+      3: {
+        badgeClass: 'p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-400 shadow-xs transition-all',
+        tagClass: 'text-xs font-extrabold uppercase tracking-wider text-indigo-700',
+        pillClass: 'px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold',
+        label: 'Active Layer • Level 3: Structures',
+        zone: 'Deep Foundation',
+        question: 'What influenced patterns (rules, lesson plans, curriculum)? How are parts related?'
+      }
+    };
+
+    function selectIceLayer(lvl) {
+      const info = iceLayerInfo[lvl];
+      const badge = document.getElementById('ice-floating-badge');
+      badge.className = info.badgeClass;
+      badge.innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span class="${info.tagClass}">${info.label}</span>
+          <span class="${info.pillClass}">${info.zone}</span>
+        </div>
+        <p class="text-sm sm:text-base font-extrabold text-slate-900">${info.question}</p>
+      `;
+
+      [1, 2, 3].forEach((i) => {
+        const pill = document.getElementById(`ice-pill-${i}`);
+        if (i === lvl) {
+          pill.className = 'text-left p-3.5 rounded-2xl bg-white border-2 border-indigo-500 shadow-2xs flex items-center justify-between transition';
+        } else {
+          pill.className = 'text-left p-3.5 rounded-2xl bg-[#F4F6FB] border border-slate-200 hover:border-indigo-300 flex items-center justify-between transition';
+        }
+      });
+    }
+
+    // Stage 2: Clear Foggy Filter Cards
+    function clearLensCard(btn) {
+      const cleared = btn.classList.toggle('cleared');
+      const sub = btn.querySelector('.fog-sub');
+      if (cleared) {
+        btn.className = 'fog-card cleared group relative p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-400 text-left transition-all shadow-2xs';
+        sub.textContent = 'Lens cleared ✓';
+        sub.className = 'fog-sub text-[11px] font-extrabold text-amber-700 mt-0.5';
+      } else {
+        btn.className = 'fog-card group relative p-4 rounded-2xl bg-slate-100/90 border-2 border-slate-300 text-left transition-all hover:border-amber-400';
+        sub.textContent = 'Tap to wipe fog';
+        sub.className = 'fog-sub text-[11px] font-semibold text-slate-500 mt-0.5';
+      }
+      const totalCleared = document.querySelectorAll('.fog-card.cleared').length;
+      document.getElementById('fog-status').textContent = `${totalCleared} of 4 cleared`;
+    }
+
+    // Stage 3: Fact or Assumption Flip
+    function flipStatement(mode) {
+      const btnFact = document.getElementById('btn-stmt-fact');
+      const btnAssump = document.getElementById('btn-stmt-assump');
+      const panel = document.getElementById('stmt-flip-panel');
+
+      if (mode === 'fact') {
+        btnFact.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition';
+        btnAssump.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        panel.className = 'p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-400 flex flex-col justify-center transition-all';
+        panel.innerHTML = `
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">If Treated as Fact</span>
+          <p class="text-xs sm:text-sm font-bold text-slate-900">
+            You conclude participants' rights were overridden mainly because of informed consent—since participants were not informed.
+          </p>
+        `;
+      } else {
+        btnAssump.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-2xs transition';
+        btnFact.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        panel.className = 'p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 flex flex-col justify-center transition-all';
+        panel.innerHTML = `
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 mb-1">Test as Assumption</span>
+          <p class="text-xs sm:text-sm font-bold text-slate-900">
+            Point of the exercise: test whether a statement is an assumption or a fact before you build conclusions on it.
+          </p>
+        `;
+      }
+    }
+
+    // Stage 4: 3-Block Puzzle Builder
+    function renderPuzzle() {
+      const issue = document.getElementById('block-issue').value.trim() || '[1. Issue]';
+      const impact = document.getElementById('block-impact').value.trim() || '[2. Impact]';
+      const end = document.getElementById('block-end').value.trim() || '[3. End State]';
+
+      document.getElementById('puzzle-output').innerHTML = `
+        <span class="bg-rose-500/25 text-rose-200 px-1.5 py-0.5 rounded-md font-semibold">${issue}</span>
+        <span class="bg-amber-500/25 text-amber-200 px-1.5 py-0.5 rounded-md font-semibold">${impact}</span>
+        <span class="bg-teal-500/25 text-teal-200 px-1.5 py-0.5 rounded-md font-semibold">${end}</span>
+      `;
+    }
+
+    function applyPreset(type) {
+      if (type === 'tuskegee') {
+        document.getElementById('block-issue').value = 'Researchers withheld informed consent and treatment from Tuskegee participants.';
+        document.getElementById('block-impact').value = 'This violated autonomy and harmed a vulnerable population facing social and economic risks.';
+        document.getElementById('block-end').value = 'Human studies must guarantee clear informed consent and equitable medical care.';
+      } else {
+        document.getElementById('block-issue').value = '';
+        document.getElementById('block-impact').value = '';
+        document.getElementById('block-end').value = '';
+      }
+      renderPuzzle();
+    }
+
+    function copyPuzzle() {
+      const combined = [
+        document.getElementById('block-issue').value.trim(),
+        document.getElementById('block-impact').value.trim(),
+        document.getElementById('block-end').value.trim()
+      ].filter(Boolean).join(' ');
+
+      const ta = document.createElement('textarea');
+      ta.value = combined;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      const btn = document.getElementById('copy-puzzle-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy Statement'), 1600);
+    }
+
+    // Stage 5: Reflection Tiles
+    function toggleReflectTile(tile) {
+      const active = tile.classList.toggle('done');
+      const check = tile.querySelector('.tile-check');
+      if (active) {
+        tile.className = 'reflect-tile done text-left p-4 rounded-2xl bg-teal-50/70 border-2 border-teal-500 flex items-center justify-between gap-3 transition';
+        check.className = 'tile-check w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center shrink-0';
+      } else {
+        tile.className = 'reflect-tile text-left p-4 rounded-2xl bg-[#F4F6FB] border-2 border-slate-200 hover:border-teal-400 flex items-center justify-between gap-3 transition';
+        check.className = 'tile-check w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-white shrink-0';
+      }
+      const count = document.querySelectorAll('.reflect-tile.done').length;
+      document.getElementById('reflect-count').textContent = `${count} / 4 Complete`;
+    }
+  </script>
+</body>
+</html>
