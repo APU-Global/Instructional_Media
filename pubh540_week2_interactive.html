@@ -70,7 +70,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
 
 <section class="card"><div class="bar"></div>
 <h2>Part 1 · Same population, two measures</h2>
-<p class="lead">Each bar is one person's illness, from onset to recovery. Choose a type of condition, then move the <strong>snapshot day</strong> (for prevalence) and the <strong>observation window</strong> (for incidence). Incidence counts <em>new</em> cases over a period; prevalence counts <em>existing</em> cases at a point or over a period.</p>
+<p class="lead">Each bar is one person's condition, from onset to recovery for a short illness, or from onset onward for a chronic condition. Choose a type of condition, then move the <strong>snapshot day</strong> (for prevalence) and the <strong>observation window</strong> (for incidence). Incidence counts <em>new</em> cases over a period; prevalence counts <em>existing</em> cases at a point or over a period. The snapshot day and the observation window are adjusted independently, so you can compare prevalence on any day with incidence over any period.</p><div class="note teal"><strong>Key terms</strong><br><strong>Point prevalence:</strong> the proportion of a population with a condition on a specific date.<br><strong>Incidence proportion:</strong> the proportion of initially disease-free individuals who develop a condition during a defined period.<br><strong>Incidence rate:</strong> new cases divided by the total person-time at risk.<br><strong>Person-time:</strong> the combined time individuals contribute while at risk of the condition.</div>
 <div class="tg" role="group" aria-label="Condition type"><button id="b1" aria-pressed="true">Short illness (like influenza)</button><button id="b2" aria-pressed="false">Chronic condition (like diabetes)</button></div>
 <svg class="chart" id="ch" viewBox="0 0 760 480" role="img" aria-label="Timeline bars for 30 people with a snapshot line and an observation window"></svg>
 <div class="ctl">
@@ -78,23 +78,23 @@ input[type=range]{width:100%;accent-color:var(--red)}
 <div><label for="s">Window starts day <span id="sv">20</span></label><input type="range" id="s" min="0" max="50" value="20"></div>
 <div><label for="L">Window length (days) <span id="Lv">14</span></label><input type="range" id="L" min="7" max="30" value="14"></div></div>
 <div class="kp" aria-live="polite"><div style="background:#1f6f78"><small>Point prevalence on the snapshot day</small><b id="pv">–</b><small id="pd"></small></div><div style="background:#a8353a"><small>Incidence over the window (new cases)</small><b id="iv">–</b><small id="id"></small></div></div>
-<div class="note teal live" id="adv" aria-live="polite"></div>
+<div class="note live" id="calc" aria-live="polite"></div><div class="note teal live" id="adv" aria-live="polite"></div>
 </section>
 
 <section class="card"><div class="bar"></div>
 <h2>Part 2 · Which measure answers the question?</h2>
 <div id="qs"></div>
-<p class="live score" id="qres" aria-live="polite"></p>
+<p class="live score" id="qres" aria-live="polite"></p><div class="note gold"><strong>Counting is not the same as a rate.</strong> Counting new cases gives only a number of cases. An incidence rate also needs a denominator (the population at risk) and a time component, usually expressed as person-time.</div>
 </section>
 
 <section class="card"><div class="bar"></div>
 <h2>Part 3 · Person, place, or time?</h2>
 <p class="lead">Descriptive epidemiology asks: who is affected, where, and when? Classify each variable.</p>
 <div id="ppt"></div>
-<div class="note"><strong>Describe before you explain.</strong> Epidemic curves show how cases unfold over time; maps can reveal clusters tied to a place. Both help generate hypotheses about a source.</div>
+<div class="note"><strong>Describe before you explain.</strong> Epidemic curves show how cases unfold over time; maps can reveal clusters tied to a place. Both help generate hypotheses about a source.</div><div class="note gold"><strong>Patterns are clues, not proof.</strong> Geographic clusters and seasonal patterns help generate hypotheses, but they do not establish causation. Testing a hypothesis requires further investigation.</div>
 </section>
 </div>
-<p class="foot">Source: PUBH 540 Week 2 Deep Dive. Data are invented for practice. Incidence here is the proportion of people at risk who become new cases in the window; rates add person-time to the denominator.</p>
+<section class="card" style="margin-top:18px"><div class="bar"></div><h2>References</h2><p>Lesko, C. R., Fox, M. P., &amp; Edwards, J. K. (2022). A framework for descriptive epidemiology. <em>American Journal of Epidemiology, 191</em>(12), 2063–2070.</p><p>Fontaine, R. E. (2024). Describing epidemiologic data. In <em>The CDC Field Epidemiology Manual</em>, Chapter 6. Centers for Disease Control and Prevention.</p></section><p class="foot">Source: PUBH 540 Week 2 Deep Dive. Data are invented for practice. Incidence here is the proportion of people at risk who become new cases in the window; rates add person-time to the denominator.</p>
 </div>
 <script>
 var NS="http://www.w3.org/2000/svg";
@@ -102,7 +102,7 @@ function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttr
 var N=30,mode=0;
 var seed=7;function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
 var ON=[],R1=[],R2=[];for(var i=0;i<N;i++){ON.push(rnd());R1.push(rnd());R2.push(rnd())}
-function data(){return ON.map(function(o,i){return mode===0?{on:Math.round(8+o*50),d:Math.round(4+R1[i]*5)}:{on:Math.round(-25+o*80),d:Math.round(35+R2[i]*160)}}).sort(function(a,b){return a.on-b.on})}
+function data(){return ON.map(function(o,i){return mode===0?{on:Math.round(8+o*50),d:Math.round(4+R1[i]*5)}:{on:Math.round(-25+o*80),d:1000}}).sort(function(a,b){return a.on-b.on})}
 var ch=document.getElementById("ch");
 function X(v){return 50+(v+30)/115*690}
 function upd(){
@@ -112,17 +112,17 @@ function upd(){
  el("rect",{x:X(s),y:10,width:X(s+L)-X(s),height:420,fill:"#a8353a","fill-opacity":.1},ch);
  for(var d=-30;d<=80;d+=10){el("path",{d:"M"+X(d)+" 10V430",stroke:"#f0ece8"},ch);var l=el("text",{x:X(d),y:448,"text-anchor":"middle","font-size":"11",fill:"#5b5557"},ch);l.textContent=d}
  var xl=el("text",{x:395,y:470,"text-anchor":"middle","font-size":"12","font-weight":"700"},ch);xl.textContent="Day (0 = start of observation)";
- var prev=0,nw=0,atrisk=0,prevS=0;
- D.forEach(function(p,i){var y=14+i*13.6,end=p.on+p.d,act=(p.on<=t&&t<end),inw=(p.on>=s&&p.on<s+L),ill0=(p.on<s&&s<end);if(act)prev++;if(inw)nw++;if(ill0)prevS++;
-  el("rect",{x:X(p.on),y:y,width:Math.max(3,X(end)-X(p.on)),height:9,rx:4,fill:act?"#1f6f78":"#c9c2bc"},ch);
+ var prev=0,nw=0,atrisk=0,prevS=0,pt=0;
+ D.forEach(function(p,i){var y=14+i*13.6,end=p.on+p.d,act=(p.on<=t&&t<end),inw=(p.on>=s&&p.on<s+L),ill0=(p.on<s&&s<end);if(act)prev++;if(inw)nw++;if(ill0)prevS++;if(!ill0)pt+=inw?(p.on-s):L;
+  var xe=Math.min(X(end),X(82)),bc=act?"#1f6f78":"#c9c2bc";el("rect",{x:X(p.on),y:y,width:Math.max(3,xe-X(p.on)),height:9,rx:4,fill:bc},ch);if(mode===1)el("path",{d:"M"+xe+" "+y+"L"+(xe+8)+" "+(y+4.5)+"L"+xe+" "+(y+9)+"Z",fill:bc},ch);
   el("circle",{cx:X(p.on),cy:y+4.5,r:inw?5.5:3.5,fill:inw?"#a8353a":"#8a8286"},ch)});
  el("path",{d:"M"+X(t)+" 6V432",stroke:"#1f6f78","stroke-width":3},ch);var tl=el("text",{x:X(t)+4,y:20,"font-size":"11","font-weight":"800",fill:"#1f6f78"},ch);tl.textContent="snapshot";
  var wl=el("text",{x:X(s)+4,y:424,"font-size":"11","font-weight":"800",fill:"#a8353a"},ch);wl.textContent="window";
  atrisk=N-prevS;
  document.getElementById("pv").textContent=Math.round(prev/N*1000)/10+"%";document.getElementById("pd").textContent=prev+" of "+N+" people have the condition on day "+t;
- document.getElementById("iv").textContent=atrisk?Math.round(nw/atrisk*1000)/10+"%":"–";document.getElementById("id").textContent=nw+" new cases among "+atrisk+" people not already ill at day "+s+" ("+(atrisk?(Math.round(nw/(atrisk*L)*100000)/100):0)+" per 1,000 person-days)";
- var a=document.getElementById("adv");
- a.innerHTML=mode===0?"<strong>For a short illness, prevalence stays low even when incidence is high,</strong> because people recover quickly. Each new case leaves the prevalent pool fast. Switch to the chronic condition and compare.":"<strong>For a chronic condition, people stay in the prevalent pool for a long time,</strong> so prevalence can be high even when few new cases arise. Prevalence depends on both how many new cases occur (incidence) and how long they last (duration)."}
+ document.getElementById("iv").textContent=atrisk?Math.round(nw/atrisk*1000)/10+"%":"–";document.getElementById("id").textContent=nw+" new cases among "+atrisk+" people not already ill at day "+s+" ("+(pt?(Math.round(nw/pt*100000)/100):0)+" per 1,000 person-days)";
+ document.getElementById("calc").innerHTML="<strong>How the numbers are calculated</strong><br>Point prevalence = existing cases on day "+t+" ÷ total population = "+prev+" ÷ "+N+" = "+(Math.round(prev/N*1000)/10)+"%<br>Incidence proportion = new cases in the window ÷ people disease-free at the start of the window = "+nw+" ÷ "+atrisk+(atrisk?" = "+(Math.round(nw/atrisk*1000)/10)+"%":"")+"<br>Incidence rate = new cases ÷ person-time at risk = "+nw+" ÷ "+pt+" person-days"+(pt?" = "+(Math.round(nw/pt*100000)/100)+" per 1,000 person-days":"");var a=document.getElementById("adv");
+ a.innerHTML=mode===0?"<strong>For a short illness, prevalence may remain relatively low even when incidence is high,</strong> because people recover quickly and each case stays in the prevalent pool only briefly. Prevalence depends on both how many new cases occur and how long each case lasts. Switch to the chronic condition and compare.":"<strong>For a chronic condition such as diabetes, people generally remain in the prevalent pool for years,</strong> so prevalence can be high even when relatively few new cases arise. In this simplified model the bars do not end, because the condition is ongoing and no recovery is shown (the arrows mean the condition continues). Prevalence depends on both how many new cases occur (incidence) and how long they last (duration)."}
 function setMode(m){mode=m;document.getElementById("b1").setAttribute("aria-pressed",m===0);document.getElementById("b2").setAttribute("aria-pressed",m===1);upd()}
 document.getElementById("b1").onclick=function(){setMode(0)};document.getElementById("b2").onclick=function(){setMode(1)};
 ["t","s","L"].forEach(function(i){document.getElementById(i).oninput=upd});upd();
