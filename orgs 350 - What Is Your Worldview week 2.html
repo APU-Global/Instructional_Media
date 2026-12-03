@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Your Worldview?</title>
+<style>
+  /* Each screen fills the iframe exactly and the page itself never scrolls,
+     so Canvas only ever shows ONE scroll bar (its own). Recommended iframe height: 720px. */
+  :root{
+    --blue:#2c5b8a; --red:#b51b14; --red-dark:#8f1510;
+    /* Graphics are generated in the script at the bottom (SVG).
+       To use your own photos instead, uncomment and edit, e.g.:
+       --img-earth:url('images/earth.jpg'); */
+    --img-earth: radial-gradient(circle at 40% 45%, #5f8fc4 0%, #2f5f94 40%, #1a3a63 75%, #12284a 100%);
+    --img-person: linear-gradient(180deg,#0b1030 0%,#27337a 35%,#c9873a 62%,#f0c05a 68%,#2f4a12 74%,#10200a 100%);
+    --img-naturalism: linear-gradient(135deg,#1f4d2a,#6fae4a 60%,#dfe9d0);
+    --img-christianity: linear-gradient(180deg,#f5b45a,#a24b2a 45%,#2b2a22);
+    --img-postmodern: linear-gradient(135deg,#9fc0dc,#5b86a8 60%,#2d4d6a);
+    --img-eastern: linear-gradient(135deg,#2f5a3a,#a9c9d8 60%,#f4f9fc);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Proxima Nova","Segoe UI",Arial,sans-serif;color:#fff;background:#000}
+  .screen{display:none;position:relative;height:100%;width:100%;overflow:hidden}
+  .screen.active{display:block}
+  h1,h2{text-transform:uppercase;font-weight:800;margin:0;text-shadow:0 3px 8px rgba(0,0,0,.45)}
+  button{font-family:inherit;cursor:pointer;border:0;color:#fff;text-transform:uppercase;font-weight:700;
+         background:var(--red);box-shadow:0 3px 6px rgba(0,0,0,.4);transition:background .15s}
+  button:hover,button:focus-visible{background:var(--red-dark);outline:2px solid #fff;outline-offset:2px}
+
+  /* Intro / Get results */
+  .earth{background:var(--img-earth),#1a3a63;background-size:cover;background-position:center;
+         display:none;align-items:center;justify-content:center;flex-direction:column}
+  .screen.earth.active{display:flex}
+  .intro-wrap{width:100%;max-width:1100px;padding:0 24px}
+  .intro-wrap h1{font-size:clamp(1.8rem,6vw,3.8rem);margin-bottom:12px}
+  .band{width:100%;background:rgba(44,91,138,.78);padding:2.5vh 0;font-size:clamp(.95rem,1.9vw,1.4rem);line-height:1.5}
+  .band p{margin:0 0 14px}
+  .band p:last-child{margin:0;font-weight:700}
+  .big-btn{display:block;margin:3vh auto 0;width:min(310px,80%);padding:18px 0;font-size:1.3rem}
+
+  /* Question screens */
+  .split{display:none}
+  .screen.split.active{display:flex}
+  .split .photo{flex:0 0 38%;background:var(--img-person),#1a2a60;background-size:cover;background-position:center}
+  .split .panel{flex:1;min-width:0;background:var(--blue);padding:4vh 3vw;display:flex;flex-direction:column;justify-content:center;
+                overflow-y:auto /* fallback only if the iframe is made very short */}
+  .split h2{font-size:clamp(1.4rem,3vw,2.2rem);margin:0 0 3vh 0;max-width:22ch}
+  .answer{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:0;text-align:left;
+          background:none;box-shadow:none;text-transform:none;font-weight:400;color:#fff}
+  .answer:hover,.answer:focus-visible{background:rgba(255,255,255,.1);outline:none}
+  .answer:focus-visible .letter{outline:2px solid #fff}
+  .answer .letter{flex:0 0 72px;height:72px;display:flex;align-items:center;justify-content:center;
+          background:var(--red);font-size:2rem;font-weight:800;box-shadow:0 3px 6px rgba(0,0,0,.4);transition:background .15s}
+  .answer:hover .letter,.answer:focus-visible .letter{background:var(--red-dark)}
+  .answer .text{font-size:clamp(.85rem,1.4vw,1.1rem);line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .progress{position:absolute;top:10px;right:16px;font-size:.8rem;opacity:.8}
+
+  /* Results */
+  .result{display:none;flex-direction:column}
+  .screen.result.active{display:flex}
+  .result .top{background:var(--blue);text-align:center;padding:5vh 4vw 5vh;position:relative;flex:0 0 auto}
+  .result .top h1{font-size:clamp(1.8rem,5.5vw,3.8rem);margin-bottom:12px}
+  .result .top p{font-size:clamp(.9rem,1.6vw,1.25rem);line-height:1.55;margin:0 auto;max-width:1100px}
+  .result .menu-btn{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);padding:12px 36px;font-size:1.3rem;z-index:2}
+  .result .pic{flex:1;min-height:0;background-size:cover;background-position:center}
+
+  /* Menu */
+  .menu{display:none;background:#f0f0ee;flex-direction:column}
+  .screen.menu.active{display:flex}
+  .menu .top{background:var(--blue);text-align:center;padding:5vh 3vw 5vh;flex:0 0 auto}
+  .menu .top h1{font-size:clamp(1.8rem,5.5vw,3.8rem)}
+  .menu .top p{font-size:clamp(1rem,1.8vw,1.3rem);margin:3vh 0 0}
+  .menu .grid{display:grid;grid-template-columns:repeat(2,minmax(160px,235px));gap:20px 40px;justify-content:center;padding:4vh 3vw 2vh}
+  .menu .grid button{padding:16px 12px;font-size:1.25rem;line-height:1.25;min-height:72px}
+  .menu .exit{margin:0 auto;background:#9a9a9a;padding:12px 56px;font-size:1.3rem}
+  .menu .exit:hover{background:#7d7d7d}
+
+  @media(max-width:760px){
+    .split .photo{display:none}
+    .split .panel{padding:5vh 5vw 3vh}
+    .answer .letter{flex-basis:48px;height:48px;font-size:1.4rem}
+    .answer .text{font-size:.85rem;line-height:1.3}
+    .answer{margin-bottom:6px}
+    .menu .grid{grid-template-columns:1fr;gap:12px}
+    .menu .grid button{min-height:56px}
+    .result .top p{font-size:.9rem}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<section id="intro" class="screen earth active" aria-label="Introduction">
+  <div class="intro-wrap">
+    <h1>What is your worldview?</h1>
+  </div>
+  <div class="band">
+    <div class="intro-wrap">
+      <p>Does God Exist? How Did Everything Begin? Who Am I? Why Am I Here? What Happens After I Die? Reflecting on the big questions in life is part of what makes us human.</p>
+      <p>Everyone Has A Worldview…What’s Yours?</p>
+    </div>
+  </div>
+  <button class="big-btn" id="beginBtn">Begin</button>
+</section>
+
+<!-- QUESTION (rendered by JS) -->
+<section id="question" class="screen split" aria-live="polite">
+  <div class="photo" role="img" aria-label="Person standing in a field under the stars"></div>
+  <div class="panel">
+    <div class="progress" id="progress"></div>
+    <h2 id="qTitle" tabindex="-1"></h2>
+    <div id="answers"></div>
+  </div>
+</section>
+
+<!-- GET RESULTS -->
+<section id="getResults" class="screen earth" aria-label="Activity complete">
+  <button class="big-btn" id="resultsBtn" style="margin-top:0">Get Results</button>
+</section>
+
+<!-- RESULT (rendered by JS) -->
+<section id="result" class="screen result">
+  <div class="top">
+    <h1 id="rTitle" tabindex="-1"></h1>
+    <p id="rText"></p>
+    <button class="menu-btn" id="toMenu">Menu</button>
+  </div>
+  <div class="pic" id="rPic" role="img" aria-label=""></div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="screen menu">
+  <div class="top">
+    <h1>Worldviews</h1>
+    <p>Explore all of the worldviews covered in this activity.</p>
+  </div>
+  <div class="grid" id="menuGrid"></div>
+  <button class="exit" id="exitBtn">Exit</button>
+</section>
+
+<script>
+/* ---------- Graphics (inline SVG, no image files needed) ---------- */
+(function(){
+  function stars(n,seed,maxY){
+    let s=seed,o="";
+    const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+    for(let i=0;i<n;i++) o+='<circle cx="'+(r()*800).toFixed(0)+'" cy="'+(r()*maxY).toFixed(0)+'" r="'+(r()*1.6+.4).toFixed(1)+'" fill="#fff" opacity="'+(r()*.6+.4).toFixed(2)+'"/>';
+    return o;
+  }
+  const wrap=b=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">'+b+'</svg>';
+  const url=svg=>'url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")';
+
+  const earth=wrap(
+    '<defs><radialGradient id="sp" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#1b3f6e"/><stop offset="1" stop-color="#050b1c"/></radialGradient>'+
+    '<radialGradient id="pl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#8fc0f0"/><stop offset=".55" stop-color="#2f6aa8"/><stop offset="1" stop-color="#0d2a52"/></radialGradient></defs>'+
+    '<rect width="800" height="600" fill="url(#sp)"/>'+stars(120,7,600)+
+    '<circle cx="560" cy="470" r="330" fill="url(#pl)"/>'+
+    '<g fill="#4f9a5b" opacity=".75"><path d="M360 330c40-30 90-20 120 10s10 60-30 70-80 0-90-40z"/><path d="M560 250c40-20 90 0 100 40s-30 60-70 50-50-60-30-90z"/><path d="M470 430c30-10 70 10 70 40s-40 50-70 30-20-60 0-70z"/></g>'+
+    '<g fill="#fff" opacity=".25"><ellipse cx="450" cy="300" rx="70" ry="10"/><ellipse cx="640" cy="360" rx="80" ry="9"/></g>');
+
+  const person=wrap(
+    '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b24"/><stop offset=".45" stop-color="#27337a"/><stop offset=".72" stop-color="#c9873a"/><stop offset=".78" stop-color="#f0c05a"/></linearGradient></defs>'+
+    '<rect width="800" height="600" fill="url(#sk)"/>'+stars(150,21,330)+
+    '<path d="M0 470c120-30 260-40 400-25s280 20 400-10v165H0z" fill="#17300d"/>'+
+    '<path d="M0 520c160-25 320-20 480-5s230 5 320-10v95H0z" fill="#0c1b07"/>'+
+    '<g fill="#050805"><circle cx="300" cy="400" r="17"/><path d="M285 420h30l8 75h-12l-6-45-6 45h-12l-6-45-6 45h-12z" transform="translate(0 -6)"/><path d="M315 428l30-45 8 6-26 49z"/></g>');
+
+  const naturalism=wrap(
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173f22"/><stop offset=".6" stop-color="#5f9e45"/><stop offset="1" stop-color="#e3eed6"/></linearGradient></defs>'+
+    '<rect width="800" height="600" fill="url(#g)"/>'+
+    '<g fill="none" stroke="#fff" stroke-width="3" opacity=".8"><path d="M120 60c120 80 120 160 0 240s-120 160 0 240"/><path d="M220 60c-120 80-120 160 0 240s120 160 0 240"/></g>'+
+    '<g stroke="#fff" stroke-width="2" opacity=".6"><path d="M130 100h80M110 150h120M110 210h120M130 260h80M140 330h60M130 390h80M115 450h110M135 500h70"/></g>'+
+    '<g fill="none" stroke="#fff" stroke-width="2.5" opacity=".85" transform="translate(560 300)"><ellipse rx="150" ry="55"/><ellipse rx="150" ry="55" transform="rotate(60)"/><ellipse rx="150" ry="55" transform="rotate(120)"/><circle r="14" fill="#fff"/></g>'+
+    '<g fill="#fff"><circle cx="710" cy="300" r="7"/><circle cx="485" cy="257" r="7"/><circle cx="485" cy="343" r="7"/></g>');
+
+  const christianity=wrap(
+    '<defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a52"/><stop offset=".4" stop-color="#d9743a"/><stop offset=".62" stop-color="#f7c25f"/><stop offset="1" stop-color="#2b2a22"/></linearGradient></defs>'+
+    '<rect width="800" height="600" fill="url(#d)"/>'+
+    '<g stroke="#ffe3a0" stroke-width="3" opacity=".35">'+[...Array(13)].map((_,i)=>{const a=(-170+i*13)*Math.PI/180;return '<line x1="400" y1="400" x2="'+(400+Math.cos(a)*700).toFixed(0)+'" y2="'+(400+Math.sin(a)*700).toFixed(0)+'"/>'}).join('')+'</g>'+
+    '<circle cx="400" cy="400" r="70" fill="#fff4c4"/>'+
+    '<path d="M0 430c150-50 300-40 400-10s280 30 400-20v200H0z" fill="#241c18"/>'+
+    '<g fill="#120d0b"><rect x="388" y="250" width="24" height="190"/><rect x="345" y="285" width="110" height="22"/></g>');
+
+  const postmodern=wrap(
+    '<rect width="800" height="600" fill="#2d4d6a"/>'+
+    '<g opacity=".7"><polygon points="0,0 380,0 200,300" fill="#9fc0dc"/><polygon points="380,0 800,0 800,260 520,330" fill="#d98a6a"/><polygon points="0,600 0,250 260,420" fill="#7fa9c9"/>'+
+    '<polygon points="800,600 800,300 520,330 560,600" fill="#8fbf9f"/><polygon points="260,420 520,330 560,600 200,600" fill="#c97fa8"/><polygon points="200,300 380,0 520,330 260,420" fill="#e8d38a"/></g>'+
+    '<g fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"><circle cx="300" cy="300" r="110"/><circle cx="420" cy="300" r="110"/><circle cx="360" cy="400" r="110"/></g>');
+
+  const eastern=wrap(
+    '<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fafc"/><stop offset="1" stop-color="#a9c9d8"/></linearGradient></defs>'+
+    '<rect width="800" height="600" fill="url(#m)"/><circle cx="560" cy="170" r="70" fill="#fff" opacity=".9"/>'+
+    '<path d="M0 360l120-110 100 80 140-150 160 170 110-90 170 140v200H0z" fill="#7fa7b8" opacity=".55"/>'+
+    '<path d="M0 420l150-90 130 70 170-110 150 120 200-70v260H0z" fill="#4f7f74" opacity=".75"/>'+
+    '<rect y="470" width="800" height="130" fill="#2f5a3a"/><ellipse cx="400" cy="500" rx="360" ry="22" fill="#bcd9d0" opacity=".5"/>'+
+    '<g transform="translate(400 500)" fill="#f7c6d4" stroke="#b7567a" stroke-width="2">'+[-60,-30,0,30,60].map(a=>'<path d="M0 0c-24-30-24-70 0-100 24 30 24 70 0 100z" transform="rotate('+a+')"/>').join('')+'</g>');
+
+  const root=document.documentElement.style;
+  root.setProperty("--img-earth",url(earth));
+  root.setProperty("--img-person",url(person));
+  root.setProperty("--img-naturalism",url(naturalism));
+  root.setProperty("--img-christianity",url(christianity));
+  root.setProperty("--img-postmodern",url(postmodern));
+  root.setProperty("--img-eastern",url(eastern));
+})();
+
+/* ---------- Data ---------- */
+const WV = {
+  C:{name:"Historic Christianity", pic:"var(--img-christianity)",
+     text:"You're a \"Historic Christian.\" As a worldview, Historic Christianity affirms that God exists, is both personal and the creator of all that is, and can be known. Jesus of Nazareth was a real historical person who claimed to be and is the Son of God who was publicly crucified and raised bodily from the dead to provide forgiveness and eternal life to all who believe. The good life consists of knowing and loving God and serving others."},
+  N:{name:"Scientific Naturalism", pic:"var(--img-naturalism)",
+     text:"You're a \"Scientific Naturalist.\" As a worldview, Scientific Naturalism generally affirms that ultimate reality can be completely described in terms of physics, chemistry, biology, and genetics. God does not exist and there is no such thing as the supernatural. Science is the only (or at least best way) to arrive at genuine knowledge. Right and wrong are determined by what stage of evolutionary history humans are living through and human flourishing is connected to what we discover through our ever-expanding knowledge of the universe."},
+  P:{name:"Postmodernism", pic:"var(--img-postmodern)",
+     text:"You're a \"Postmodernist.\" As a worldview, Postmodernism is a form of cultural relativism about such things as God, reality, knowledge, objective truth, morality, meaning, beauty, and the self. While difficult to ultimately define, postmodernism generally believes that all of these are social constructions relative to social groups that share an agreed-upon narrative."},
+  E:{name:"Eastern Spirituality", pic:"var(--img-eastern)",
+     text:"You're an \"Eastern Spiritualist.\" As a worldview, forms of Eastern Spirituality (like Hinduism and Buddhism) typically affirm that all is one and all is God (if there is a God). The physical world including good and evil are ultimately an illusion. The path to enlightenment is difficult and can only be achieved by eliminating desire after many lifetimes through reincarnation."}
+};
+
+/* Each answer is [worldview key, text] in order A, B, C, D */
+const QUESTIONS = [
+ {t:"Does God exist?", a:[
+  ["N","I don't believe in fairytales anymore. For me, belief requires empirical evidence. Since there is none for God, I can't believe in him."],
+  ["C","I think there are good reasons to believe God exists and can be known."],
+  ["E","I think God is within every one of us."],
+  ["P","What you think about God is determined by where you grew up. For some of us, God is real and for others, he is not."]]},
+ {t:"How did the universe begin?", a:[
+  ["E","Because Ultimate Reality is one with the universe, it has always existed. In short, all is God and God is all."],
+  ["P","Since scientists disagree and all scientific theories must be interpreted by biased people, who knows?"],
+  ["C","An unimaginably powerful being beyond time, space, matter, and energy brought the universe into existence out of nothing."],
+  ["N","Science now teaches that the universe brought itself into existence out of nothing."]]},
+ {t:"Who am I?", a:[
+  ["N","Human beings evolved from primates purely through a process of natural selection acting on random mutations over a long period of time."],
+  ["P","There is no such thing as “human nature.” There is only who I choose to become. Who I am is constructed over time as I express my desires."],
+  ["E","Actually, this is the wrong way to look at the question because we wrongly think that we are distinct from God/Ultimate Reality."],
+  ["C","Human beings are made in the image of a loving and deeply relational God and therefore have intrinsic value and dignity."]]},
+ {t:"What’s wrong with the world?", a:[
+  ["N","Our fundamental problem as human beings is ignorance of how the universe works."],
+  ["P","Our fundamental problem as human beings is oppression, abuse of power, and intolerance."],
+  ["C","Our fundamental problem as humans is that we are all suffering from a terminal spiritual disease (sin) and are living in a state of rebellion against God."],
+  ["E","Our fundamental problem as human beings is suffering brought on by our desires."]]},
+ {t:"What is the solution?", a:[
+  ["P","To achieve equality, tolerance, and the freedom to live however we choose."],
+  ["E","To achieve enlightenment by eliminating desire / the self which will ultimately eliminate suffering."],
+  ["N","To achieve knowledge and mastery over the physical world through science and technology."],
+  ["C","To be forgiven, spiritually healed, and have our relationship with God restored through placing our trust in Jesus Christ alone."]]},
+ {t:"Why am I here?", a:[
+  ["N","To live to my highest potential, contribute to scientific understanding, contribute to human flourishing, and make the world a better place."],
+  ["C","To love and serve God, my fellow human beings, and share the good news that Jesus Christ died for our sins and has defeated death."],
+  ["E","To pursue the path to enlightenment/nirvana, overcome my own spiritual amnesia, and detach from the illusion of the world around me."],
+  ["P","Purpose and meaning are relative. In short, my purpose and meaning in life are ultimately what I say it is."]]},
+ {t:"Am I living a good life?", a:[
+  ["N","The Good Life is one that contributes to human flourishing. This is done through science and humanitarian efforts."],
+  ["E","Good and evil are actually illusory–they're not real. Once we accept this, we will be making progress toward enlightenment."],
+  ["P","The Good Life is whatever gives me fulfillment, joy, and personal peace. If I'm journeying towards these, then I'm living the Good Life."],
+  ["C","The Good Life is one that is submitted to Jesus Christ. It includes loving God and loving our neighbors as ourselves."]]},
+ {t:"What happens after I die?", a:[
+  ["E","If you haven't achieved enlightenment/nirvana in this life, reincarnation will occur based on karma and a new attempt will be made."],
+  ["C","Your spirit continues to exist. Everyone's experience is determined by their response to God's offer of eternal life in Jesus Christ."],
+  ["N","Nothing... when you die that's it. Game over."],
+  ["P","Either nothing, or you experience your own version of happiness forever. But there is no singular path to get there."]]}
+];
+
+/* ---------- Logic ---------- */
+const $ = id => document.getElementById(id);
+const screens = ["intro","question","getResults","result","menu"];
+function show(id){
+  screens.forEach(s => $(s).classList.toggle("active", s === id));
+}
+
+let qi = 0, tally = {};
+function reset(){ qi = 0; tally = {C:0,N:0,P:0,E:0}; }
+
+function renderQuestion(){
+  const q = QUESTIONS[qi];
+  $("qTitle").textContent = q.t;
+  $("progress").textContent = "Question " + String(qi+1).padStart(2,"0") + " of " + QUESTIONS.length;
+  const box = $("answers"); box.innerHTML = "";
+  q.a.forEach(([key,text],i)=>{
+    const b = document.createElement("button");
+    b.className = "answer";
+    b.innerHTML = '<span class="letter">'+"ABCD"[i]+'</span><span class="text"></span>';
+    b.querySelector(".text").textContent = text;
+    b.addEventListener("click",()=>{
+      tally[key]++;
+      qi++;
+      if(qi < QUESTIONS.length) renderQuestion(); else show("getResults");
+    });
+    box.appendChild(b);
+  });
+  show("question");
+  $("answers").parentNode.scrollTop = 0;
+  /* preventScroll stops the parent Canvas page from jumping */
+  $("qTitle").focus({preventScroll:true});
+}
+
+function showResult(key){
+  const w = WV[key];
+  $("rTitle").textContent = w.name;
+  $("rText").textContent = w.text;
+  $("rPic").style.background = w.pic;
+  $("rPic").style.backgroundSize = "cover";
+  $("rPic").style.backgroundPosition = "center";
+  $("rPic").setAttribute("aria-label", w.name);
+  show("result");
+  $("rTitle").focus({preventScroll:true});
+}
+
+$("beginBtn").onclick = () => { reset(); renderQuestion(); };
+$("resultsBtn").onclick = () => {
+  /* highest tally wins; a tie goes to the first listed (Christianity, Naturalism, Postmodernism, Eastern) */
+  const top = Object.keys(tally).reduce((a,b)=> tally[b] > tally[a] ? b : a);
+  showResult(top);
+};
+$("toMenu").onclick = () => show("menu");
+$("exitBtn").onclick = () => { reset(); show("intro"); };
+
+/* Build menu */
+["C","N","P","E"].forEach(k=>{
+  const b = document.createElement("button");
+  b.textContent = WV[k].name;
+  b.onclick = () => showResult(k);
+  $("menuGrid").appendChild(b);
+});
+reset();
+</script>
+</body>
+</html>
