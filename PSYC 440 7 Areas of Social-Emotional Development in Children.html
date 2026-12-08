@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7 Areas of Social-Emotional Development in Children</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM (UMD - Universal Module Definition for local file support) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for compiling JSX in browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .animate-in { animation-duration: 200ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+        .fade-in { animation-name: fadeIn; }
+        .zoom-in-95 { animation-name: zoomIn95; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn95 { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Destructure hooks from global React object
+        const { useState, useEffect, useRef } = React;
+
+        // --- INLINE ICONS (To avoid external dependency issues on local files) ---
+        const IconBase = ({ children, className, ...props }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width="24" 
+                height="24" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className} 
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const Thermometer = (props) => (
+            <IconBase {...props}><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><path d="M9 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" opacity="0"/></IconBase>
+        );
+        const CheckCircle = (props) => (
+            <IconBase {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></IconBase>
+        );
+        const Activity = (props) => (
+            <IconBase {...props}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></IconBase>
+        );
+        const Brain = (props) => (
+            <IconBase {...props}><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-1.4 4.5 4.5 0 0 1-3 1.4A4.5 4.5 0 0 1 15 13Z"/></IconBase>
+        );
+        const Heart = (props) => (
+            <IconBase {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></IconBase>
+        );
+        const MessageCircle = (props) => (
+            <IconBase {...props}><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></IconBase>
+        );
+        const Users = (props) => (
+            <IconBase {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></IconBase>
+        );
+        const Smile = (props) => (
+            <IconBase {...props}><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></IconBase>
+        );
+        const X = (props) => (
+            <IconBase {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></IconBase>
+        );
+        const ChevronRight = (props) => (
+            <IconBase {...props}><path d="m9 18 6-6-6-6"/></IconBase>
+        );
+        const Info = (props) => (
+            <IconBase {...props}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></IconBase>
+        );
+
+        // --- MAIN APP COMPONENT ---
+        const DevelopmentGuide = () => {
+          const [selectedArea, setSelectedArea] = useState(null);
+          const [activeTab, setActiveTab] = useState('grid');
+          
+          const modalRef = useRef(null);
+          const gridButtonRefs = useRef({});
+
+          // Handle Escape key
+          useEffect(() => {
+            const handleKeyDown = (e) => {
+              if (e.key === 'Escape' && selectedArea) {
+                handleCloseModal();
+              }
+            };
+            window.addEventListener('keydown', handleKeyDown);
+            return () => window.removeEventListener('keydown', handleKeyDown);
+          }, [selectedArea]);
+
+          // Trap focus
+          useEffect(() => {
+            if (selectedArea && modalRef.current) {
+              modalRef.current.focus();
+            }
+          }, [selectedArea]);
+
+          const handleCloseModal = () => {
+            const idToFocus = selectedArea?.id;
+            setSelectedArea(null);
+            setTimeout(() => {
+                if (gridButtonRefs.current[idToFocus]) {
+                    gridButtonRefs.current[idToFocus].focus();
+                }
+            }, 0);
+          };
+
+          const areas = [
+            {
+              id: 1,
+              title: "Self-Regulation",
+              subtitle: "The ability to adjust to the environment and manage emotions at a developmentally appropriate level.",
+              icon: <Thermometer className="w-8 h-8 text-rose-600" aria-hidden="true" />,
+              color: "bg-rose-50",
+              borderColor: "border-rose-200",
+              textColor: "text-rose-800",
+              definition: "What it is: This is the child's \"internal thermostat.\" It is their ability to settle themselves when they are upset, calm down after excitement, and adjust their energy level to fit the situation (e.g., quieting down for a nap).",
+              skills: [
+                "Self-soothing (e.g., hugging a blanket, taking a breath).",
+                "Recovering from a tantrum or disappointment within a reasonable time.",
+                "Transitioning from high-energy play to quiet time."
+              ],
+              support: [
+                { title: "Consistent routine", text: "Establishing and staying consistent with a routine helps toddlers experience security and emotional safety (Age range: 12 months +)" },
+                { title: "Co-Regulation", text: "Stay calm when they are upset; your tone of voice and body language impacts their response (Age range: 2-3 years +)" },
+                { title: "Naming Feelings", text: "Use books, colors, emoji’s, and other resources to help the child recognize and say what they are feeling (Age range 3-4 years +)" }
+              ],
+              summaryFocus: "Calming & Adjusting",
+              iAmLearning: "...calm my body down when I am excited or upset."
+            },
+            {
+              id: 2,
+              title: "Compliance",
+              subtitle: "The ability to self-regulate and cooperate with others at a developmentally appropriate level.",
+              icon: <CheckCircle className="w-8 h-8 text-emerald-600" aria-hidden="true" />,
+              color: "bg-emerald-50",
+              borderColor: "border-emerald-200",
+              textColor: "text-emerald-800",
+              definition: "What it is: Often mistaken for blind obedience, compliance is actually about cooperation. It is the process by which a child carries out a request, follows a rule, or ends/stops an unwanted behavior based on an adult’s instruction. It requires memory, impulse control, and trust in the adult. The level of compliance will vary by age and developmental appropriateness.",
+              skills: [
+                "Following simple one-or-two-step directions at a developmentally appropriate level (\"Please get your shoes\"). (Age range: 12 months +)",
+                "Respond to verbal cues rather than physical intervention (the adult taking the toy vs. the child putting the toy up when told) (Age range: 3-5 years +)",
+                "Participating in routines (like cleanup time). (Age range for mastery: 4 years +)"
+              ],
+              support: [
+                { title: "Positive Framing", text: "Tell them what to do, not what not to do (e.g., \"Walk please\" instead of \"Don't run\")." },
+                { title: "Consistency", text: "Keep routines predictable so the child knows what is expected." }
+              ],
+              summaryFocus: "Following Rules",
+              iAmLearning: "...listen to instructions and work with you."
+            },
+            {
+              id: 3,
+              title: "Adaptive Functioning",
+              subtitle: "A child's practical skills encompass their ability to independently manage Activities of Daily Living (ADLs), such as feeding, hygiene, and safety.",
+              icon: <Activity className="w-8 h-8 text-blue-600" aria-hidden="true" />,
+              color: "bg-blue-50",
+              borderColor: "border-blue-200",
+              textColor: "text-blue-800",
+              definition: "What it is: This area links the body to behavior. If a child is hungry, tired, or in pain, their behavior changes. Adaptive functioning is how well a child manages these biological needs and stays safe.",
+              skills: [
+                "Sleeping: Self-soothing behavior (e.g. sucking thumb); engaging in bedtime routine (Age range: 12 months +)",
+                "Eating: Shows preference for a variety of textures and foods; feeds self finger foods (Age range: 6-12 months +)",
+                "Safety: Knows basic safety rules (e.g., not touching a hot stove, not running into the street). (Age range: 3 years +)"
+              ],
+              support: [
+                { title: "Clues", text: "Watch for physical cues (rubbing eyes, \"hangry\" behavior) and address the physical need before addressing the behavior." }
+              ],
+              summaryFocus: "Body Needs",
+              iAmLearning: "...eat, sleep, and stay safe."
+            },
+            {
+              id: 4,
+              title: "Autonomy",
+              subtitle: "The ability to self-initiate and establish independence.",
+              icon: <Brain className="w-8 h-8 text-purple-600" aria-hidden="true" />,
+              color: "bg-purple-50",
+              borderColor: "border-purple-200",
+              textColor: "text-purple-800",
+              definition: "What it is: This is the \"I do it myself!\" stage. Autonomy is the drive to separate from the caregiver and act as an individual. It is essential for building confidence and identity.",
+              skills: [
+                "Moving away from the caregiver to explore, then checking back in. (Age range: 9 months +)",
+                "Choosing an activity without being told what to do. (Age range 18-24 months +)",
+                "Attempting self-care tasks (dressing, feeding) even if imperfect. (Age range 24-36 months +)"
+              ],
+              support: [
+                { title: "Choice", text: "Offer two acceptable choices (\"Do you want the red cup or the blue cup?\") to satisfy their need for control." },
+                { title: "Patience", text: "Allow extra time for them to struggle safely with a zipper or shoe before stepping in." }
+              ],
+              summaryFocus: "Independence",
+              iAmLearning: "...do things by myself and make choices."
+            },
+            {
+              id: 5,
+              title: "Affect and Empathy",
+              subtitle: "The ability to understand facial expressions and emotional cues of others.",
+              icon: <Heart className="w-8 h-8 text-pink-600" aria-hidden="true" />,
+              color: "bg-pink-50",
+              borderColor: "border-pink-200",
+              textColor: "text-pink-800",
+              definition: "What it is: Affect is the outward expression of emotion. It involves a child showing you how they feel and beginning to understand how others feel.",
+              skills: [
+                "Expressing a range of emotions (joy, anger, sadness, fear) appropriate to the situation. (Age range: 6-12 months for basic expression; 2-3 years more complex emotions)",
+                "Showing affection (hugs, kisses, smiling) to familiar people. (Age range: 6-18 months +)",
+                "Noticing when others are sad or hurt (early empathy). (Age range: 18-24 months +)"
+              ],
+              support: [
+                { title: "Mirroring", text: "\"You look so happy! You are smiling so big!\"" },
+                { title: "Validation", text: "\"It is okay to be sad that grandma left. I miss her too.\"" }
+              ],
+              summaryFocus: "Feelings",
+              iAmLearning: "...show you how I feel and care how you feel."
+            },
+            {
+              id: 6,
+              title: "Social-Communication",
+              subtitle: "The ability to express wants, needs, and interests.",
+              icon: <MessageCircle className="w-8 h-8 text-orange-600" aria-hidden="true" />,
+              color: "bg-orange-50",
+              borderColor: "border-orange-200",
+              textColor: "text-orange-800",
+              definition: "What it is: This is the bridge between the child and others. It includes both verbal (words) and non-verbal (pointing, gesturing, facial expressions) communication. It is how they say, \"Look at this!\" or \"I need help.\"",
+              skills: [
+                "Using gestures (pointing, waving) to share interest. (Age range: 9-12 months+)",
+                "Engaging in back-and-forth \"conversations\" (even with babbling). (Age range 8-12 months+)",
+                "Using words or signs to ask for help rather than just crying (Age range 18-24 months+)."
+              ],
+              support: [
+                { title: "Serve and Return", text: "If they make a sound or gesture, always respond to it. This teaches them that their communication has power." }
+              ],
+              summaryFocus: "Expressing",
+              iAmLearning: "...tell you what I want and show you what I like."
+            },
+            {
+              id: 7,
+              title: "Interaction with People",
+              subtitle: "The ability to respond to and initiate social contact.",
+              icon: <Users className="w-8 h-8 text-indigo-600" aria-hidden="true" />,
+              color: "bg-indigo-50",
+              borderColor: "border-indigo-200",
+              textColor: "text-indigo-800",
+              definition: "What it is: This focuses on relationships. It covers how a child connects with parents, other adults, and peers. It is the foundation for friendship and social skills.",
+              skills: [
+                "Making eye contact during interactions. (Age range 6 months+)",
+                "Responding to their name. (Age range: 5 months+)",
+                "Showing interest in other children (watching them, playing near them). (Age range 12 months+)",
+                "Seeking comfort from a caregiver when stressed. (Age range 6 months - 12 months+)"
+              ],
+              support: [
+                { title: "Play", text: "Engage in floor play without screens." },
+                { title: "Social Modeling", text: "Show them how to say \"hi\" or share a toy by doing it yourself." }
+              ],
+              summaryFocus: "Connecting",
+              iAmLearning: "...play with you and make friends."
+            }
+          ];
+
+          return (
+            <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-indigo-100">
+              
+              <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
+                <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-indigo-700 p-2 rounded-lg" aria-hidden="true">
+                      <Smile className="text-white w-6 h-6" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h1 className="text-xl font-bold text-slate-900 leading-tight">7 Areas of Social-Emotional Development in Children</h1>
+                    </div>
+                  </div>
+
+                  <div 
+                    className="flex bg-slate-100 p-1 rounded-lg"
+                    role="tablist"
+                    aria-label="Content view toggle"
+                  >
+                    <button 
+                      onClick={() => setActiveTab('grid')}
+                      className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-indigo-700 ${activeTab === 'grid' ? 'bg-white text-indigo-800 shadow-sm border border-slate-200' : 'text-slate-600 hover:text-slate-800'}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === 'grid'}
+                      aria-controls="grid-view-panel"
+                      id="tab-grid"
+                    >
+                      Explore Areas
+                    </button>
+                    <button 
+                      onClick={() => setActiveTab('table')}
+                      className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-indigo-700 ${activeTab === 'table' ? 'bg-white text-indigo-800 shadow-sm border border-slate-200' : 'text-slate-600 hover:text-slate-800'}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === 'table'}
+                      aria-controls="table-view-panel"
+                      id="tab-table"
+                    >
+                      Summary Table
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              <main className="max-w-6xl mx-auto px-4 py-8">
+                <div className="mb-10 text-center max-w-3xl mx-auto">
+                  <h2 className="text-3xl font-bold text-slate-900 mb-4">Understanding the 7 Key Areas</h2>
+                  <p className="text-slate-700 leading-relaxed text-lg">
+                    Social-emotional development is not just about "being good", “playing well with others”,or "not throwing a tantrum." It is a complex set of skills that allows children to manage their internal world and connect with the external world.
+                  </p>
+                </div>
+
+                {activeTab === 'grid' ? (
+                  <div 
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                    role="tabpanel"
+                    id="grid-view-panel"
+                    aria-labelledby="tab-grid"
+                  >
+                    {areas.map((area) => (
+                      <button
+                        key={area.id}
+                        ref={el => gridButtonRefs.current[area.id] = el}
+                        onClick={() => setSelectedArea(area)}
+                        className={`w-full text-left group relative bg-white rounded-2xl p-6 shadow-sm border hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden ${area.borderColor} hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-700`}
+                        type="button"
+                        aria-label={`View details for ${area.title}`}
+                      >
+                        <div className={`absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity`}>
+                           {React.cloneElement(area.icon, { className: `w-24 h-24 ${area.textColor}`, 'aria-hidden': 'true' })}
+                        </div>
+                        
+                        <div className="relative z-10">
+                          <div className={`inline-flex items-center justify-center p-3 rounded-xl mb-4 ${area.color}`}>
+                            {area.icon}
+                          </div>
+                          <h3 className="text-xl font-bold text-slate-900 mb-2">{area.id}. {area.title}</h3>
+                          <p className={`text-sm font-medium leading-snug ${area.textColor}`}>{area.subtitle}</p>
+                          
+                          <div className="mt-4 flex items-center text-sm font-bold text-indigo-700 group-hover:underline" aria-hidden="true">
+                            View Details <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div 
+                    className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
+                    role="tabpanel"
+                    id="table-view-panel"
+                    aria-labelledby="tab-table"
+                  >
+                     <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <caption className="sr-only">Summary table of child development areas, their focus, and learning goals</caption>
+                        <thead>
+                          <tr className="bg-slate-50 border-b border-slate-200">
+                            <th className="p-4 font-bold text-slate-800 w-1/4" scope="col">Area</th>
+                            <th className="p-4 font-bold text-slate-800 w-1/4" scope="col">Focus</th>
+                            <th className="p-4 font-bold text-slate-800 w-1/2" scope="col">"I am learning to..."</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {areas.map((area) => (
+                            <tr key={area.id} className="hover:bg-slate-50 transition-colors">
+                              <th className="p-4 font-normal text-left" scope="row">
+                                <div className="flex items-center gap-2">
+                                  <div className={`p-1.5 rounded-md ${area.color}`} aria-hidden="true">
+                                    {React.cloneElement(area.icon, { className: "w-4 h-4" })}
+                                  </div>
+                                  <span className="font-bold text-slate-900">{area.title}</span>
+                                </div>
+                              </th>
+                              <td className="p-4">
+                                <span className={`inline-block px-2 py-1 rounded-full text-xs font-bold ${area.color} ${area.textColor}`}>
+                                  {area.summaryFocus}
+                                </span>
+                              </td>
+                              <td className="p-4 text-slate-700 italic font-medium">"{area.iAmLearning}"</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="p-4 bg-slate-50 text-center text-sm text-slate-600 font-medium border-t border-slate-200">
+                      Tip: Switch to the "Explore Areas" tab for detailed strategies.
+                    </div>
+                  </div>
+                )}
+              </main>
+
+              {/* Modal Detail View */}
+              {selectedArea && (
+                <div 
+                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="modal-title"
+                >
+                  <div 
+                    ref={modalRef}
+                    className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 focus:outline-none"
+                    onClick={(e) => e.stopPropagation()}
+                    tabIndex={-1}
+                  >
+                    {/* Modal Header */}
+                    <div className={`p-6 border-b ${selectedArea.color} flex items-start justify-between flex-shrink-0`}>
+                      <div className="flex gap-4">
+                        <div className={`p-3 rounded-2xl bg-white shadow-sm flex-shrink-0`} aria-hidden="true">
+                          {selectedArea.icon}
+                        </div>
+                        <div>
+                          <h2 id="modal-title" className="text-2xl font-bold text-slate-900 leading-tight">{selectedArea.title}</h2>
+                          <p className={`font-semibold text-sm mt-1 opacity-100 ${selectedArea.textColor}`}>{selectedArea.subtitle}</p>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={handleCloseModal}
+                        className="p-2 bg-white/70 hover:bg-white rounded-full transition-colors text-slate-600 hover:text-slate-900 flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-700"
+                        type="button"
+                        aria-label="Close details"
+                      >
+                        <span className="sr-only">Close details</span>
+                        <X className="w-6 h-6" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8">
+                      <section aria-labelledby="section-overview">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Info className="w-5 h-5 text-slate-500" aria-hidden="true" />
+                          <h3 id="section-overview" className="text-sm font-bold uppercase tracking-wider text-slate-600">Overview</h3>
+                        </div>
+                        <p className="text-lg text-slate-900 leading-relaxed font-medium">
+                          {selectedArea.definition}
+                        </p>
+                      </section>
+
+                      <div className="grid md:grid-cols-2 gap-8">
+                        <section aria-labelledby="section-skills">
+                          <h3 id="section-skills" className="text-sm font-bold uppercase tracking-wider text-slate-600 mb-4 flex items-center gap-2">
+                            <Activity className="w-4 h-4" aria-hidden="true" /> Key Skills
+                          </h3>
+                          <ul className="space-y-3">
+                            {selectedArea.skills.map((skill, idx) => (
+                              <li key={idx} className="flex items-start gap-3">
+                                <div className={`mt-2 w-2 h-2 rounded-full flex-shrink-0 ${selectedArea.textColor.replace('text', 'bg')}`} aria-hidden="true" />
+                                <span className="text-slate-800 font-medium text-sm leading-relaxed">{skill}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+
+                        <section aria-labelledby="section-support">
+                          <h3 id="section-support" className="text-sm font-bold uppercase tracking-wider text-slate-600 mb-4 flex items-center gap-2">
+                            <Heart className="w-4 h-4" aria-hidden="true" /> How to Support
+                          </h3>
+                          <div className="space-y-4">
+                            {selectedArea.support.map((item, idx) => (
+                              <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 className={`font-bold text-sm mb-1 ${selectedArea.textColor}`}>{item.title}</h4>
+                                <p className="text-sm text-slate-700 font-medium leading-relaxed">{item.text}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </section>
+                      </div>
+
+                      <div className={`mt-4 p-4 rounded-xl ${selectedArea.color} bg-opacity-70 border border-slate-200 text-center`}>
+                        <p className={`italic font-bold ${selectedArea.textColor}`}>
+                          "I am learning to {selectedArea.iAmLearning.replace('...', '')}"
+                        </p>
+                      </div>
+
+                    </div>
+                  </div>
+                  
+                  <div className="absolute inset-0 -z-10" onClick={handleCloseModal} aria-hidden="true" />
+                </div>
+              )}
+
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<DevelopmentGuide />);
+    </script>
+</body>
+</html>

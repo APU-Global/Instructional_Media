@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding Parenting Styles: The 4-Quadrant Framework</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Icons (Inline SVGs) ---
+        const IconScale = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+        );
+
+        const IconUsers = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        );
+
+        const IconShieldAlert = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        );
+
+        const IconHeart = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        );
+
+        const IconGhost = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
+        );
+
+        const IconInfo = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        );
+
+        const IconBookOpen = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        );
+
+        const IconHelpCircle = ({ size = 24, className = "" }) => (
+             <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        );
+
+
+        // Data Models - Exact text mapping
+        const stylesData = {
+            authoritative: {
+                title: "Authoritative",
+                subtitle: "The Guide",
+                color: "bg-emerald-100",
+                borderColor: "border-emerald-500",
+                textColor: "text-emerald-900",
+                icon: (props) => <IconUsers {...props} className="text-emerald-700" />,
+                responsiveness: "High",
+                demandingness: "High",
+                vibe: "I love you, but you still have to follow the rules.",
+                behaviors: [
+                    "Rules are explained (\"We don't hit because it hurts people\"), not just enforced.",
+                    "Open communication is encouraged; the child has a voice, but the parent makes the final call.",
+                    "Discipline is used to teach, not to punish."
+                ],
+                outcomes: "Children tend to be happy, capable, self-confident, and have good emotional regulation.",
+                scenarioReaction: "I noticed you got a D in math. I know you're capable of better. What do you think went wrong? Let's make a plan to manage your study time better."
+            },
+            authoritarian: {
+                title: "Authoritarian",
+                subtitle: "The Drill Sergeant",
+                color: "bg-red-100",
+                borderColor: "border-red-500",
+                textColor: "text-red-900",
+                icon: (props) => <IconShieldAlert {...props} className="text-red-700" />,
+                responsiveness: "Low",
+                demandingness: "High",
+                vibe: "Because I said so.",
+                behaviors: [
+                    "Rules are non-negotiable and strictly enforced.",
+                    "Mistakes are met with punishment rather than discussion.",
+                    "Low tolerance for the child’s emotional expression (\"Stop crying or I'll give you something to cry about\")."
+                ],
+                outcomes: "Children are often obedient and proficient but may rank lower in happiness and self-esteem. They may struggle with spontaneity or become rebellious as teens.",
+                scenarioReaction: "This is unacceptable. You are grounded for a month. No phone, no friends until this is an A."
+            },
+            permissive: {
+                title: "Permissive",
+                subtitle: "The Best Friend",
+                color: "bg-amber-100",
+                borderColor: "border-amber-500",
+                textColor: "text-amber-900",
+                icon: (props) => <IconHeart {...props} className="text-amber-700" />,
+                responsiveness: "High",
+                demandingness: "Low",
+                vibe: "Whatever you want, sweetie.",
+                behaviors: [
+                    "Few rules or expectations; \"kids will be kids.\"",
+                    "Parents avoid conflict and often give in to the child's demands to stop a tantrum.",
+                    "Very nurturing but provides little structure."
+                ],
+                outcomes: "Children often struggle with self-regulation and authority. They may be impulsive and struggle academically due to a lack of discipline, though they often have high self-esteem.",
+                scenarioReaction: "Oh, don't worry about it. Math is hard! Let's go get some ice cream to cheer you up."
+            },
+            uninvolved: {
+                title: "Neglectful / Uninvolved",
+                subtitle: "The Ghost",
+                color: "bg-slate-200",
+                borderColor: "border-slate-500",
+                textColor: "text-slate-900",
+                icon: (props) => <IconGhost {...props} className="text-slate-700" />,
+                responsiveness: "Low",
+                demandingness: "Low",
+                vibe: "Figure it out yourself.",
+                behaviors: [
+                    "Little knowledge of what the child is doing or who they are with.",
+                    "Limited communication and warmth.",
+                    "The parent is often overwhelmed by their own problems or indifferent."
+                ],
+                outcomes: "Children typically struggle the most across all domains—academic, social, and emotional. They may have difficulty forming attachments.",
+                scenarioReaction: "(Barely looks up) Okay. Is dinner ready?"
+            }
+        };
+
+        const App = () => {
+            const [selectedStyle, setSelectedStyle] = useState(null);
+            const [activeScenario, setActiveScenario] = useState(null);
+
+            // Handle Escape key to close selection
+            useEffect(() => {
+                const handleEsc = (e) => {
+                    if (e.key === 'Escape') setSelectedStyle(null);
+                };
+                window.addEventListener('keydown', handleEsc);
+                return () => window.removeEventListener('keydown', handleEsc);
+            }, []);
+
+            return (
+                <div className="min-h-screen pb-12">
+                    {/* Header */}
+                    <header className="bg-white border-b shadow-sm sticky top-0 z-50">
+                        <div className="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+                            <h1 className="text-xl md:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                                Understanding Parenting Styles: The 4-Quadrant Framework
+                            </h1>
+                            <div className="text-xs md:text-sm text-slate-600 hidden sm:block text-right">
+                                Based on Baumrind & Maccoby/Martin
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-4xl mx-auto px-4 py-8 space-y-10">
+                        
+                        {/* Intro Section */}
+                        <section className="bg-blue-50 border border-blue-200 rounded-xl p-6 text-slate-800 shadow-sm" aria-labelledby="intro-heading">
+                            <h2 id="intro-heading" className="text-lg font-bold mb-2 text-slate-900">The Two Key Dimensions</h2>
+                            <p className="mb-4 text-slate-800">
+                                In psychology, parenting styles are not just about "strict" vs. "lenient." They are defined by the interaction of two specific dimensions:
+                            </p>
+                            <ul className="list-disc pl-5 space-y-2 mb-4 text-slate-800">
+                                <li><strong>Responsiveness:</strong> How supportive, accepting, and attuned the parent is to the child's emotional needs.</li>
+                                <li><strong>Demandingness:</strong> How much the parent expects from the child in terms of maturity, responsibility, and rule-following.</li>
+                            </ul>
+                            <div className="text-sm text-slate-600 italic bg-white p-3 rounded border border-blue-100 flex items-start gap-2">
+                                <IconInfo size={18} className="mt-0.5 flex-shrink-0 text-blue-500"/>
+                                <span>Context: Psychologist Diana Baumrind's initial research identified three main parenting styles. Later, researchers Eleanor Maccoby and John Martin expanded this framework to include a fourth style (Uninvolved).</span>
+                            </div>
+                        </section>
+
+                        {/* Interactive Matrix Section */}
+                        <section className="flex flex-col md:flex-row gap-8 items-start" aria-label="Interactive Parenting Styles Matrix">
+                            {/* Matrix Visual - Added padding-left/bottom to wrapper to give axis labels space */}
+                            <div className="w-full md:w-1/2 flex-shrink-0 pl-10 pb-10 md:pb-8">
+                                <div className="relative aspect-square bg-white rounded-xl shadow-lg border border-slate-200 p-8 grid grid-cols-2 gap-2" role="group" aria-label="Parenting Styles Quadrants">
+                                    
+                                    {/* Axis Labels - Shifted further out and darkened for clarity */}
+                                    <div className="absolute -left-10 top-0 bottom-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                                        <span className="-rotate-90 text-xs font-bold tracking-widest text-slate-700 whitespace-nowrap">RESPONSIVENESS</span>
+                                    </div>
+                                    <div className="absolute -bottom-10 left-0 right-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                                        <span className="text-xs font-bold tracking-widest text-slate-700 whitespace-nowrap">DEMANDINGNESS</span>
+                                    </div>
+
+                                    {/* Quadrants - Added focus styles and ARIA attributes */}
+                                    
+                                    {/* Top Left: Permissive */}
+                                    <button 
+                                        onClick={() => setSelectedStyle('permissive')}
+                                        aria-pressed={selectedStyle === 'permissive'}
+                                        aria-label="Select Permissive Parenting Style: High Warmth, Low Control"
+                                        className={`rounded-lg p-2 flex flex-col items-center justify-center text-center cursor-pointer border-2 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 hover:scale-[1.02] hover:z-10 ${selectedStyle === 'permissive' ? 'bg-amber-100 border-amber-500 shadow-md scale-105 z-10' : 'bg-slate-50 border-transparent hover:bg-slate-100'}`}
+                                    >
+                                        <IconHeart size={24} className="mb-2 text-amber-600" aria-hidden="true" />
+                                        <span className="font-bold text-sm text-slate-800">Permissive</span>
+                                        <span className="text-xs text-slate-700 mt-1">High Warmth<br/>Low Control</span>
+                                    </button>
+
+                                    {/* Top Right: Authoritative */}
+                                    <button 
+                                        onClick={() => setSelectedStyle('authoritative')}
+                                        aria-pressed={selectedStyle === 'authoritative'}
+                                        aria-label="Select Authoritative Parenting Style: High Warmth, High Control"
+                                        className={`rounded-lg p-2 flex flex-col items-center justify-center text-center cursor-pointer border-2 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 hover:scale-[1.02] hover:z-10 ${selectedStyle === 'authoritative' ? 'bg-emerald-100 border-emerald-500 shadow-md scale-105 z-10' : 'bg-slate-50 border-transparent hover:bg-slate-100'}`}
+                                    >
+                                        <IconUsers size={24} className="mb-2 text-emerald-600" aria-hidden="true" />
+                                        <span className="font-bold text-sm text-slate-800">Authoritative</span>
+                                        <span className="text-xs text-slate-700 mt-1">High Warmth<br/>High Control</span>
+                                    </button>
+
+                                    {/* Bottom Left: Uninvolved */}
+                                    <button 
+                                        onClick={() => setSelectedStyle('uninvolved')}
+                                        aria-pressed={selectedStyle === 'uninvolved'}
+                                        aria-label="Select Uninvolved Parenting Style: Low Warmth, Low Control"
+                                        className={`rounded-lg p-2 flex flex-col items-center justify-center text-center cursor-pointer border-2 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 hover:scale-[1.02] hover:z-10 ${selectedStyle === 'uninvolved' ? 'bg-slate-200 border-slate-500 shadow-md scale-105 z-10' : 'bg-slate-50 border-transparent hover:bg-slate-100'}`}
+                                    >
+                                        <IconGhost size={24} className="mb-2 text-slate-600" aria-hidden="true" />
+                                        <span className="font-bold text-sm text-slate-800">Uninvolved</span>
+                                        <span className="text-xs text-slate-700 mt-1">Low Warmth<br/>Low Control</span>
+                                    </button>
+
+                                    {/* Bottom Right: Authoritarian */}
+                                    <button 
+                                        onClick={() => setSelectedStyle('authoritarian')}
+                                        aria-pressed={selectedStyle === 'authoritarian'}
+                                        aria-label="Select Authoritarian Parenting Style: Low Warmth, High Control"
+                                        className={`rounded-lg p-2 flex flex-col items-center justify-center text-center cursor-pointer border-2 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 hover:scale-[1.02] hover:z-10 ${selectedStyle === 'authoritarian' ? 'bg-red-100 border-red-500 shadow-md scale-105 z-10' : 'bg-slate-50 border-transparent hover:bg-slate-100'}`}
+                                    >
+                                        <IconShieldAlert size={24} className="mb-2 text-red-600" aria-hidden="true" />
+                                        <span className="font-bold text-sm text-slate-800">Authoritarian</span>
+                                        <span className="text-xs text-slate-700 mt-1">Low Warmth<br/>High Control</span>
+                                    </button>
+
+                                    {/* Central Label (Optional overlay) */}
+                                    <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-10" aria-hidden="true">
+                                        <div className="w-full h-[1px] bg-slate-900 absolute"></div>
+                                        <div className="h-full w-[1px] bg-slate-900 absolute"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Detail View Panel - Live Region for Screen Readers */}
+                            <div className="w-full md:w-1/2 min-h-[400px]" aria-live="polite">
+                                {selectedStyle ? (
+                                    <div className={`h-full rounded-xl p-6 border-2 fade-in ${stylesData[selectedStyle].borderColor} ${stylesData[selectedStyle].color} bg-opacity-30 flex flex-col focus:outline-none`} tabIndex="-1" id="detail-panel">
+                                        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-black/10">
+                                            <div className="bg-white p-2 rounded-full shadow-sm">
+                                                {stylesData[selectedStyle].icon({ size: 32 })}
+                                            </div>
+                                            <div>
+                                                <h2 className="text-2xl font-bold text-slate-900">{stylesData[selectedStyle].title}</h2>
+                                                <p className="text-sm font-bold opacity-75 text-slate-800">{stylesData[selectedStyle].subtitle}</p>
+                                            </div>
+                                            <button 
+                                                onClick={() => setSelectedStyle(null)}
+                                                className="ml-auto text-xs bg-white/50 hover:bg-white p-2 rounded border border-black/5 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-slate-500"
+                                                aria-label="Close details"
+                                            >
+                                                Close
+                                            </button>
+                                        </div>
+
+                                        <div className="space-y-6 flex-grow">
+                                            <div>
+                                                <h3 className="text-xs uppercase tracking-wider font-bold opacity-70 mb-2 text-slate-800">The Vibe</h3>
+                                                <p className="text-xl italic font-serif leading-relaxed text-slate-900">"{stylesData[selectedStyle].vibe}"</p>
+                                            </div>
+
+                                            <div>
+                                                <h3 className="text-xs uppercase tracking-wider font-bold opacity-70 mb-2 text-slate-800">Key Behaviors</h3>
+                                                <ul className="list-disc pl-5 space-y-2 text-sm text-slate-800">
+                                                    {stylesData[selectedStyle].behaviors.map((b, i) => (
+                                                        <li key={i} className="leading-snug">{b}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+
+                                            <div>
+                                                <h3 className="text-xs uppercase tracking-wider font-bold opacity-70 mb-2 text-slate-800">Common Outcome</h3>
+                                                <p className="text-sm leading-relaxed text-slate-800">{stylesData[selectedStyle].outcomes}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="h-full flex flex-col items-center justify-center text-slate-500 border-2 border-dashed border-slate-300 rounded-xl p-8 bg-slate-100/50">
+                                        <IconInfo size={48} className="mb-4 opacity-50 text-slate-400" />
+                                        <h3 className="text-lg font-semibold text-slate-700 mb-2">Detailed Breakdown</h3>
+                                        <p className="text-center text-sm max-w-xs text-slate-600">Select a parenting style from the matrix on the left to learn about its vibe, behaviors, and outcomes.</p>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
+
+                        {/* Interactive Scenario Section (Updated) */}
+                        <section className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden" aria-labelledby="scenario-heading">
+                            <div className="bg-slate-800 text-white p-6 border-b border-slate-700">
+                                <h2 id="scenario-heading" className="text-xl font-bold mb-2">Comparison: The "Bad Grade" Scenario</h2>
+                                <p className="text-slate-300 text-sm">To see how these differ in action, imagine a teenager comes home with a <strong className="text-white bg-red-600 px-1 rounded mx-1">D</strong> on their report card.</p>
+                                <p className="text-slate-400 text-xs mt-2 uppercase tracking-wider font-semibold">Select a style below to see the reaction:</p>
+                            </div>
+                            
+                            <div className="p-6">
+                                {/* Selection Buttons */}
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                                    {Object.keys(stylesData).map((key) => (
+                                        <button
+                                            key={key}
+                                            onClick={() => setActiveScenario(key)}
+                                            aria-pressed={activeScenario === key}
+                                            className={`p-3 rounded-lg border-2 flex flex-col items-center gap-2 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
+                                                activeScenario === key 
+                                                ? `${stylesData[key].borderColor} ${stylesData[key].color} shadow-sm`
+                                                : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-slate-300 text-slate-500 hover:text-slate-700'
+                                            }`}
+                                        >
+                                            {stylesData[key].icon({ size: 24 })}
+                                            <span className={`text-xs font-bold ${activeScenario === key ? stylesData[key].textColor : ''}`}>{stylesData[key].title}</span>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {/* Dynamic Reaction Display */}
+                                <div className="bg-slate-50 rounded-xl p-6 min-h-[160px] flex items-center justify-center border border-slate-100 relative transition-all" aria-live="polite">
+                                    {activeScenario ? (
+                                        <div className="w-full fade-in max-w-2xl mx-auto">
+                                            <div className="flex items-center gap-2 mb-3 justify-center md:justify-start">
+                                                <div className="bg-white p-1.5 rounded-full shadow-sm">
+                                                    {stylesData[activeScenario].icon({ size: 20 })}
+                                                </div>
+                                                <span className={`text-sm font-bold ${stylesData[activeScenario].textColor}`}>
+                                                    {stylesData[activeScenario].title} Parent says:
+                                                </span>
+                                            </div>
+                                            <div className="relative">
+                                                <div className="absolute -top-4 -left-2 text-6xl text-slate-200 font-serif leading-none select-none">“</div>
+                                                <p className="text-lg italic text-slate-700 font-serif leading-relaxed bg-white p-6 rounded-lg shadow-sm border border-slate-200 relative z-10 mx-2">
+                                                    {stylesData[activeScenario].scenarioReaction}
+                                                </p>
+                                                <div className="absolute -bottom-8 -right-2 text-6xl text-slate-200 font-serif leading-none select-none">”</div>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="text-slate-400 italic text-sm flex flex-col items-center gap-3 animate-pulse">
+                                            <IconInfo size={24} className="opacity-50" />
+                                            <p>Select a parenting style above to reveal the parent's reaction.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Nuances & Reflection Section */}
+                        <section className="grid md:grid-cols-3 gap-6" aria-label="Nuances and Reflection">
+                            <div className="md:col-span-2">
+                                <div className="border-t border-slate-200 pt-6">
+                                    <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                        <IconBookOpen size={20} className="text-blue-700" aria-hidden="true" />
+                                        Important Nuances & Critique
+                                    </h3>
+                                    <p className="mb-6 text-sm text-slate-700">Psychology is rarely black and white. It is important to note:</p>
+                                    <div className="grid sm:grid-cols-2 gap-4">
+                                        <div className="bg-white p-4 rounded-lg shadow-sm border border-slate-100 text-sm text-slate-700">
+                                            <strong className="block text-slate-900 mb-2">Cultural Context</strong>
+                                            The "Authoritarian" style (high control) has been shown to have different (and often more positive) outcomes in certain Asian and African-American communities, where it is often interpreted as "protective" rather than "hostile."
+                                        </div>
+                                        <div className="bg-white p-4 rounded-lg shadow-sm border border-slate-100 text-sm text-slate-700">
+                                            <strong className="block text-slate-900 mb-2">Fluidity</strong>
+                                            Most parents don't fit 100% into one box. A parent might be Authoritative about school but Permissive about food.
+                                        </div>
+                                        <div className="bg-white p-4 rounded-lg shadow-sm border border-slate-100 text-sm text-slate-700 sm:col-span-2">
+                                            <strong className="block text-slate-900 mb-2">Child Temperament</strong>
+                                            A strong-willed child might elicit more authoritarian reactions from a parent who is usually authoritative.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Reflection Section */}
+                            <div className="md:col-span-1 border-t border-slate-200 pt-6">
+                                <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-6 h-full flex flex-col justify-center">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <IconHelpCircle className="text-indigo-700" size={20} aria-hidden="true" />
+                                        <h3 className="font-bold text-indigo-900">Quick Reflection</h3>
+                                    </div>
+                                    <p className="text-indigo-900 text-sm mb-4">
+                                        Which style did your parents use? Which style do you naturally gravitate toward? 
+                                    </p>
+                                    <p className="text-xs text-indigo-800 italic border-t border-indigo-200 pt-3">
+                                        (Note: It is common for people to swing to the opposite extreme of how they were raised!)
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                    </main>
+
+                    <footer className="text-center text-slate-600 text-xs py-8">
+                        <p>Based on the work of Diana Baumrind, Eleanor Maccoby, and John Martin.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
