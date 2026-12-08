@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build a Safe Space for Adolescents</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- FIX: Map global React for UMD libraries that expect it lowercase -->
+    <script>window.react = window.React;</script>
+    
+    <!-- Babel standalone to compile JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons for React -->
+    <script src="https://unpkg.com/lucide-react@0.292.0/dist/umd/lucide-react.min.js"></script>
+</head>
+<body>
+    <!-- The app will render inside this div -->
+    <div id="root"></div>
+
+    <!-- Application Code -->
+    <script type="text/babel">
+        // Destructure necessary hooks from the global React object
+        const { useState, useEffect } = React;
+        
+        // FIX: The UMD build of lucide-react exports to window.LucideReact (PascalCase)
+        const LucideIcons = window.LucideReact || window.lucideReact || window.lucide;
+        
+        // Destructure icons from the correct global object
+        const { 
+          Layers, DoorOpen, Sofa, Utensils, Palette, BookOpen, 
+          Sparkles, Sun, Leaf, Users, Shield, CheckCircle2, X, Heart, Flower2,
+          MessageCircle, User, Calendar, Music, TreePine, Lamp, Coffee, RefreshCw
+        } = LucideIcons;
+
+        const HOUSE_DATA = [
+          {
+            id: 'roof',
+            title: 'Patience',
+            category: 'Roof',
+            icon: <Shield className="w-5 h-5" />,
+            visualDesc: 'Large protective roof covering the home.',
+            illustration: () => (
+              <div className="w-full h-full flex flex-col justify-end opacity-90 pb-1">
+                <div className="w-full h-16 bg-amber-800 rounded-t-[80px] border-t-[12px] border-amber-950 flex justify-center items-end shadow-lg relative overflow-hidden">
+                   <div className="absolute inset-0 flex flex-wrap gap-2 p-2 opacity-20">
+                     {[...Array(15)].map((_, i) => <div key={i} className="w-16 h-4 bg-black rounded-full rotate-[-10deg]" />)}
+                   </div>
+                   <Shield className="w-10 h-10 text-amber-300 mb-2 relative z-10 drop-shadow-md" />
+                </div>
+              </div>
+            ),
+            revealTitle: 'Practice Patience and Long-Term Support',
+            revealText: [
+              'Healing is not linear.',
+              'Expect setbacks.',
+              'Remain consistent.',
+              'Celebrate small victories.',
+              'Reliability communicates safety.'
+            ],
+            takeaway: 'The relationship often heals more than the intervention.',
+            colorClass: 'bg-gradient-to-b from-amber-600 to-amber-800 text-amber-50',
+            gridArea: 'col-span-1 md:col-span-3 min-h-[140px] rounded-t-[80px]'
+          },
+          {
+            id: 'bedroom',
+            title: 'Identity',
+            category: 'Bedroom',
+            icon: <Sparkles className="w-5 h-5" />,
+            visualDesc: 'Mirror with encouraging sticky notes.',
+            illustration: () => (
+              <div className="flex items-end justify-center gap-6 w-full h-full pb-4 opacity-90">
+                <div className="relative w-16 h-24 bg-sky-200 border-4 border-amber-800 rounded-sm shadow-xl">
+                  <div className="absolute top-2 left-1 w-5 h-5 bg-pink-400 rotate-12 shadow-md flex items-center justify-center text-[10px]">✨</div>
+                  <div className="absolute top-8 right-[-8px] w-5 h-5 bg-yellow-400 -rotate-6 shadow-md flex items-center justify-center text-[10px]">⭐</div>
+                  <div className="absolute bottom-4 left-2 w-4 h-4 bg-green-400 shadow-md" />
+                </div>
+                <div className="w-32 h-16 bg-indigo-500 rounded-t-xl border-b-[10px] border-indigo-700 shadow-xl relative flex items-end p-2">
+                  <div className="w-10 h-6 bg-white rounded-full shadow-md z-10" />
+                  <div className="w-10 h-6 bg-slate-100 rounded-full shadow-md -ml-4 z-0" />
+                </div>
+              </div>
+            ),
+            revealTitle: 'Strengthen Positive Self-Identity',
+            revealText: [
+              'Recognize strengths.',
+              'Celebrate progress.',
+              'Support identity development and personal values.',
+              'Help adolescents build confidence despite past experiences.'
+            ],
+            takeaway: 'Healing includes rebuilding identity.',
+            colorClass: 'bg-gradient-to-br from-blue-100 to-indigo-200 text-indigo-900',
+            gridArea: 'col-span-1 min-h-[200px] rounded-2xl'
+          },
+          {
+            id: 'window',
+            title: 'Communication',
+            category: 'Window',
+            icon: <Sun className="w-5 h-5" />,
+            visualDesc: 'Open window with sunlight entering.',
+            illustration: () => (
+              <div className="flex items-center justify-center w-full h-full relative overflow-hidden">
+                <div className="absolute right-0 top-0 w-full h-full bg-gradient-to-bl from-yellow-200/80 to-transparent rotate-12 scale-150 blur-lg pointer-events-none" />
+                <div className="w-24 h-32 border-[10px] border-sky-800 bg-sky-300 grid grid-cols-2 grid-rows-2 gap-1.5 p-1.5 shadow-2xl z-10">
+                  <div className="bg-white/80" /><div className="bg-white/80" />
+                  <div className="bg-white/80" /><div className="bg-white/80" />
+                </div>
+                <Sun className="absolute top-4 right-8 w-12 h-12 text-yellow-500 animate-pulse z-10 drop-shadow-md" />
+              </div>
+            ),
+            revealTitle: 'Encourage Open Communication',
+            revealText: [
+              'Ask open-ended questions.',
+              'Listen without interrupting.',
+              'Respect silence.',
+              'Avoid pressure.',
+              'Create psychological safety.'
+            ],
+            takeaway: 'Listening often matters more than talking.',
+            colorClass: 'bg-gradient-to-br from-cyan-100 to-sky-200 text-sky-900',
+            gridArea: 'col-span-1 min-h-[200px] rounded-2xl'
+          },
+          {
+            id: 'readingCorner',
+            title: 'Coping Skills',
+            category: 'Reading Corner',
+            icon: <BookOpen className="w-5 h-5" />,
+            visualDesc: 'Comfortable chair with soft lighting.',
+            illustration: () => (
+              <div className="flex items-end justify-center gap-6 w-full h-full pb-4 opacity-90">
+                <div className="flex flex-col items-center relative h-32 justify-end">
+                  <Lamp className="w-12 h-12 text-teal-800 z-10 drop-shadow-md" />
+                  <div className="w-2.5 h-20 bg-teal-900 shadow-md" />
+                  <div className="absolute top-8 w-32 h-32 bg-yellow-300/60 rounded-full blur-2xl z-0" />
+                </div>
+                <div className="w-24 h-24 bg-emerald-700 rounded-t-3xl rounded-bl-3xl border-b-[10px] border-emerald-900 flex items-center justify-center shadow-2xl z-10 relative">
+                  <BookOpen className="w-10 h-10 text-emerald-100 drop-shadow-md" />
+                </div>
+              </div>
+            ),
+            revealTitle: 'Teach Practical Regulation Skills',
+            revealText: [
+              'Deep breathing',
+              'Grounding',
+              'Sensory awareness',
+              'Stretching',
+              'Mindfulness'
+            ],
+            revealPrefix: 'Examples:',
+            revealSuffix: 'Present these as tools adolescents can choose—not requirements.',
+            takeaway: 'Empower rather than control.',
+            colorClass: 'bg-gradient-to-br from-teal-100 to-emerald-200 text-teal-900',
+            gridArea: 'col-span-1 min-h-[200px] rounded-2xl'
+          },
+          {
+            id: 'frontDoor',
+            title: 'Boundaries',
+            category: 'Front Door',
+            icon: <DoorOpen className="w-5 h-5" />,
+            visualDesc: 'Strong welcoming front door.',
+            illustration: () => (
+              <div className="flex flex-col items-center justify-end w-full h-full opacity-90">
+                <div className="w-28 h-40 bg-amber-800 border-[6px] border-amber-950 rounded-t-lg relative shadow-2xl">
+                  <div className="absolute right-3 top-1/2 w-4 h-4 bg-yellow-500 rounded-full shadow-md" />
+                  <div className="grid grid-cols-2 grid-rows-3 gap-3 p-4 h-full opacity-60">
+                    <div className="bg-black/50 rounded-sm" /><div className="bg-black/50 rounded-sm" />
+                    <div className="bg-black/50 rounded-sm" /><div className="bg-black/50 rounded-sm" />
+                    <div className="bg-black/50 rounded-sm" /><div className="bg-black/50 rounded-sm" />
+                  </div>
+                </div>
+                <div className="w-40 h-4 bg-stone-400 rounded-t-full mt-1 shadow-md" />
+                <div className="w-52 h-4 bg-stone-500 rounded-t-full shadow-md" />
+              </div>
+            ),
+            revealTitle: 'Establish Clear and Respectful Boundaries',
+            revealText: [
+              'Healthy boundaries help adolescents know what to expect.',
+              'Consistency creates safety.',
+              'Professionals should clearly explain confidentiality and its limits.'
+            ],
+            takeaway: 'Clear boundaries strengthen trust.',
+            colorClass: 'bg-gradient-to-br from-orange-100 to-amber-200 text-amber-900',
+            gridArea: 'col-span-1 min-h-[240px] rounded-2xl'
+          },
+          {
+            id: 'livingRoom',
+            title: 'Connection',
+            category: 'Living Room',
+            icon: <Sofa className="w-5 h-5" />,
+            visualDesc: 'Teen talking comfortably with a trusted adult.',
+            illustration: () => (
+              <div className="flex items-end justify-center w-full h-full pb-6 opacity-90">
+                <div className="w-52 h-24 bg-rose-700 rounded-t-2xl border-b-[8px] border-rose-900 flex justify-between px-6 items-end pb-2 shadow-2xl relative">
+                   <User className="w-12 h-12 text-rose-200 drop-shadow-md" />
+                   <div className="absolute -top-10 left-[40%] flex flex-col items-center animate-bounce">
+                      <MessageCircle className="w-10 h-10 text-white fill-white drop-shadow-md" />
+                   </div>
+                   <User className="w-14 h-14 text-rose-300 drop-shadow-md" />
+                </div>
+              </div>
+            ),
+            revealTitle: 'Support Connection and Belonging',
+            revealText: [
+              'Positive relationships reduce isolation.',
+              'Encourage healthy peer relationships, mentoring, clubs, youth groups, and supportive adults.'
+            ],
+            takeaway: 'Connection is one of the strongest protective factors.',
+            colorClass: 'bg-gradient-to-br from-rose-100 to-pink-200 text-rose-900',
+            gridArea: 'col-span-1 min-h-[240px] rounded-2xl'
+          },
+          {
+            id: 'kitchen',
+            title: 'Stability',
+            category: 'Kitchen',
+            icon: <Utensils className="w-5 h-5" />,
+            visualDesc: 'Family eating dinner together. Calendar on refrigerator.',
+            illustration: () => (
+              <div className="flex items-end justify-center gap-6 w-full h-full pb-4 opacity-90">
+                <div className="w-20 h-36 bg-slate-300 rounded-md relative border-4 border-slate-500 shadow-2xl">
+                   <div className="absolute top-4 right-2 w-6 h-6 bg-white rounded shadow-md flex items-center justify-center">
+                     <Calendar className="w-4 h-4 text-rose-600" />
+                   </div>
+                   <div className="absolute left-2 top-1/2 w-2 h-10 bg-slate-600 rounded-full shadow-sm" />
+                </div>
+                <div className="flex flex-col items-center">
+                   <div className="flex gap-3 mb-2 items-end">
+                     <User className="w-10 h-10 text-slate-700 drop-shadow-md" />
+                     <User className="w-8 h-8 text-slate-600 drop-shadow-md" />
+                     <User className="w-10 h-10 text-slate-700 drop-shadow-md" />
+                   </div>
+                   <div className="w-40 h-16 bg-stone-600 rounded-t-lg border-b-[8px] border-stone-800 flex justify-center pt-3 gap-6 shadow-2xl">
+                     <Utensils className="w-6 h-6 text-stone-200 drop-shadow-md" />
+                     <Coffee className="w-6 h-6 text-stone-200 drop-shadow-md" />
+                   </div>
+                </div>
+              </div>
+            ),
+            revealTitle: 'Provide Structure That Supports Stability',
+            revealText: [
+              'Predictable routines reduce uncertainty.',
+              'Include regular meals, sleep, school, and downtime.',
+              'Offer choices whenever possible to encourage autonomy.'
+            ],
+            takeaway: 'Structure provides security.',
+            colorClass: 'bg-gradient-to-br from-slate-100 to-gray-300 text-slate-800',
+            gridArea: 'col-span-1 min-h-[240px] rounded-2xl'
+          },
+          {
+            id: 'creativeStudio',
+            title: 'Emotional Exp.',
+            category: 'Creative Studio',
+            icon: <Palette className="w-5 h-5" />,
+            visualDesc: 'Art supplies, guitar, journal, painting.',
+            illustration: () => (
+              <div className="flex items-end justify-center gap-10 w-full h-full pb-6 opacity-90">
+                <div className="relative">
+                  <div className="w-20 h-28 bg-white border-[6px] border-amber-800 rotate-[-8deg] flex items-center justify-center shadow-2xl z-10 relative">
+                     <Palette className="w-12 h-12 text-purple-600 drop-shadow-md" />
+                  </div>
+                  <div className="absolute -bottom-8 left-4 w-3 h-28 bg-amber-900 -z-10 rotate-[20deg]" />
+                  <div className="absolute -bottom-8 right-4 w-3 h-28 bg-amber-900 -z-10 rotate-[-20deg]" />
+                </div>
+                <div className="flex flex-col gap-6">
+                   <Music className="w-14 h-14 text-fuchsia-700 rotate-12 drop-shadow-lg" />
+                   <BookOpen className="w-10 h-10 text-purple-900 -rotate-12 drop-shadow-lg" />
+                </div>
+              </div>
+            ),
+            revealTitle: 'Support Healthy Emotional Expression',
+            revealText: [
+              'Journaling',
+              'Art',
+              'Music',
+              'Sports',
+              'Conversation',
+              'Movement'
+            ],
+            revealPrefix: 'Encourage:',
+            revealSuffix: 'Creative activities help adolescents process difficult emotions.',
+            takeaway: 'There is no single "right" way to express emotions.',
+            colorClass: 'bg-gradient-to-br from-purple-100 to-fuchsia-200 text-fuchsia-900',
+            gridArea: 'col-span-1 min-h-[200px] rounded-2xl'
+          },
+          {
+            id: 'familyRoom',
+            title: 'Collaboration',
+            category: 'Family Room',
+            icon: <Users className="w-5 h-5" />,
+            visualDesc: 'Teacher, caregiver, counselor, and youth pastor around a table.',
+            illustration: () => (
+              <div className="flex items-center justify-center w-full h-full mt-6 opacity-90">
+                <div className="relative w-48 h-24 bg-orange-700 rounded-[100%] border-[8px] border-orange-900 flex items-center justify-center shadow-2xl">
+                  <User className="absolute -top-12 left-8 w-14 h-14 text-orange-950 drop-shadow-md" />
+                  <User className="absolute -top-12 right-8 w-14 h-14 text-orange-950 drop-shadow-md" />
+                  <User className="absolute -bottom-10 left-8 w-14 h-14 text-orange-950 drop-shadow-md" />
+                  <User className="absolute -bottom-10 right-8 w-14 h-14 text-orange-950 drop-shadow-md" />
+                  <div className="w-20 h-10 bg-orange-800/50 rounded-full" />
+                </div>
+              </div>
+            ),
+            revealTitle: 'Strengthen Collaboration',
+            revealText: [
+              'Healing is strongest when adults work together.',
+              'Consistency across home, school, church, counseling, and community creates stability.'
+            ],
+            takeaway: 'Adolescents thrive when support systems communicate.',
+            colorClass: 'bg-gradient-to-br from-yellow-100 to-orange-200 text-orange-900',
+            gridArea: 'col-span-1 md:col-span-2 min-h-[200px] rounded-2xl'
+          },
+          {
+            id: 'foundation',
+            title: 'Understanding Trauma',
+            category: 'Foundation',
+            icon: <Layers className="w-5 h-5" />,
+            visualDesc: 'A solid concrete foundation supporting the home.',
+            illustration: () => (
+              <div className="flex flex-wrap gap-2.5 p-4 justify-center items-end w-full h-full rounded-b-3xl opacity-90 relative overflow-hidden">
+                {[...Array(18)].map((_, i) => (
+                  <div key={i} className="w-24 h-10 bg-stone-500 border-b-4 border-r-4 border-stone-600 rounded-sm shadow-inner" />
+                ))}
+              </div>
+            ),
+            revealTitle: 'Understanding How Trauma Affects Adolescents',
+            revealText: [
+              'Trauma influences emotional regulation, relationships, learning, behavior, concentration, and trust.',
+              'Some adolescents withdraw.',
+              'Others become reactive.',
+              'Many behaviors represent coping rather than intentional defiance.'
+            ],
+            takeaway: 'Start with curiosity before judgment.',
+            colorClass: 'bg-gradient-to-b from-stone-400 to-stone-500 text-stone-900',
+            gridArea: 'col-span-1 md:col-span-3 min-h-[140px] rounded-b-[24px] rounded-t-sm'
+          }
+        ];
+
+        const BACKYARD_DATA = {
+          id: 'backyard',
+          title: 'Autonomy',
+          category: 'Backyard',
+          icon: <Leaf className="w-5 h-5" />,
+          visualDesc: 'Teen planting a tree in the yard.',
+          illustration: () => (
+            <div className="flex flex-row items-end justify-center w-full h-full pb-8 gap-12 md:gap-32 opacity-90">
+              <User className="w-16 h-16 md:w-20 md:h-20 text-emerald-800 drop-shadow-xl" />
+              <div className="flex flex-col items-center">
+                <TreePine className="w-24 h-24 md:w-32 md:h-32 text-emerald-800 drop-shadow-2xl" />
+                <div className="w-16 h-5 md:w-20 md:h-6 bg-stone-600 rounded-[100%] -mt-3 -z-10 shadow-inner" />
+              </div>
+            </div>
+          ),
+          revealTitle: 'Provide Choice and Independence',
+          revealText: [
+            'Environment',
+            'Activities',
+            'Organization',
+            'Decision-making'
+          ],
+          revealPrefix: 'Allow adolescents appropriate control over:',
+          revealSuffix: 'Choice builds confidence.',
+          takeaway: 'Support independence while maintaining safety.',
+          colorClass: 'bg-gradient-to-b from-green-100 to-emerald-300 text-emerald-900',
+          gridArea: 'w-full min-h-[160px] md:min-h-[200px] rounded-3xl'
+        };
+
+        const ALL_ROOMS = [...HOUSE_DATA, BACKYARD_DATA];
+
+        // --- Web Audio API Sound Engine ---
+        let audioCtx = null;
+
+        const initAudio = () => {
+          if (typeof window === 'undefined') return;
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) audioCtx = new AudioContext();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        };
+
+        const playSound = (type) => {
+          try {
+            initAudio();
+            if (!audioCtx) return;
+
+            if (type === 'click') {
+              const osc = audioCtx.createOscillator();
+              const gainNode = audioCtx.createGain();
+              osc.connect(gainNode);
+              gainNode.connect(audioCtx.destination);
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+              osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+              gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+              gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+              osc.start(audioCtx.currentTime);
+              osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'close') {
+              const osc = audioCtx.createOscillator();
+              const gainNode = audioCtx.createGain();
+              osc.connect(gainNode);
+              gainNode.connect(audioCtx.destination);
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+              osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
+              gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+              gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+              osc.start(audioCtx.currentTime);
+              osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'success') {
+              // Play a happy 4-note celebration chime (C5 - E5 - G5 - C6)
+              const notes = [523.25, 659.25, 783.99, 1046.50]; 
+              notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                const startTime = audioCtx.currentTime + i * 0.12;
+                gainNode.gain.setValueAtTime(0, startTime);
+                gainNode.gain.linearRampToValueAtTime(0.15, startTime + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.6);
+                osc.start(startTime);
+                osc.stop(startTime + 0.6);
+              });
+            }
+          } catch (e) {
+            console.log('Audio not supported or blocked');
+          }
+        };
+
+        function App() {
+          const [visitedRooms, setVisitedRooms] = useState(new Set());
+          const [activeRoom, setActiveRoom] = useState(null);
+          const [isComplete, setIsComplete] = useState(false);
+          const [showFinalModal, setShowFinalModal] = useState(false);
+          const [hasSeenFinalModal, setHasSeenFinalModal] = useState(false); 
+
+          useEffect(() => {
+            if (visitedRooms.size === ALL_ROOMS.length) {
+              setIsComplete(true);
+            }
+          }, [visitedRooms.size]);
+
+          useEffect(() => {
+            if (isComplete && !activeRoom && !showFinalModal && !hasSeenFinalModal) {
+              const timer = setTimeout(() => {
+                playSound('success'); 
+                setShowFinalModal(true);
+                setHasSeenFinalModal(true); 
+              }, 800); 
+              return () => clearTimeout(timer);
+            }
+          }, [isComplete, activeRoom, showFinalModal, hasSeenFinalModal]);
+
+          const handleRoomClick = (room) => {
+            playSound('click'); 
+            setVisitedRooms((prev) => {
+              const next = new Set(prev);
+              next.add(room.id);
+              return next;
+            });
+            setActiveRoom(room);
+          };
+
+          const closeModal = () => {
+            playSound('close'); 
+            setActiveRoom(null);
+          };
+
+          const handleRestart = () => {
+            playSound('click');
+            setVisitedRooms(new Set());
+            setActiveRoom(null);
+            setIsComplete(false);
+            setShowFinalModal(false);
+            setHasSeenFinalModal(false);
+          };
+
+          const progress = Math.round((visitedRooms.size / ALL_ROOMS.length) * 100);
+
+          return (
+            <div className={`min-h-screen font-sans transition-all duration-1000 ease-in-out pb-20 overflow-x-hidden ${isComplete ? 'bg-gradient-to-b from-sky-200 via-blue-100 to-emerald-100' : 'bg-gradient-to-b from-slate-100 to-stone-100'}`}>
+              
+              {/* Background Anime-style Sun/Lighting */}
+              <div className={`fixed top-[-10%] left-[-10%] w-[120%] h-[120%] pointer-events-none transition-opacity duration-[2000ms] ease-in-out mix-blend-overlay ${isComplete ? 'opacity-60' : 'opacity-0'}`}
+                   style={{ background: 'radial-gradient(circle at 70% 30%, rgba(255,250,200,0.8) 0%, transparent 60%)' }}>
+              </div>
+
+              {/* Floating Flowers (when complete) */}
+              {isComplete && (
+                <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+                  {[...Array(15)].map((_, i) => (
+                    <Flower2 
+                      key={i} 
+                      className="absolute text-pink-400 opacity-70 animate-bounce" 
+                      style={{
+                        left: `${Math.random() * 100}%`,
+                        bottom: `${Math.random() * 30}%`,
+                        animationDuration: `${2 + Math.random() * 2}s`,
+                        animationDelay: `${Math.random() * 2}s`,
+                        width: `${20 + Math.random() * 20}px`,
+                        height: `${20 + Math.random() * 20}px`
+                      }} 
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Header */}
+              <header className="relative z-10 w-full max-w-5xl mx-auto pt-10 pb-6 px-6 text-center">
+                <h2 className="text-3xl md:text-5xl font-bold text-slate-800 mb-4 tracking-tight drop-shadow-sm">
+                  <span className="inline-block hover:scale-110 transition-transform cursor-pointer mr-3">🏡</span> 
+                  Build a Safe Space for Adolescents
+                </h2>
+                <p className="text-slate-600 max-w-2xl mx-auto text-lg mb-8">
+                  Explore the cross-section of this home. Each room represents a foundational trauma-informed practice that helps adolescents feel emotionally and psychologically safe.
+                </p>
+
+                {/* Progress Tracker */}
+                <div className="max-w-md mx-auto bg-white/60 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-white">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-sm font-semibold text-slate-700">Construction Progress</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold text-teal-600">{visitedRooms.size} of {ALL_ROOMS.length} rooms explored</span>
+                      {visitedRooms.size > 0 && (
+                        <button 
+                          onClick={handleRestart}
+                          className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors bg-white/50 px-2 py-1 rounded-lg border border-slate-200 hover:bg-white shadow-sm hover:shadow"
+                        >
+                          <RefreshCw className="w-3 h-3" /> Restart
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                    <div 
+                      className="bg-teal-500 h-3 rounded-full transition-all duration-700 ease-out"
+                      style={{ width: `${progress}%` }}
+                    ></div>
+                  </div>
+                </div>
+              </header>
+
+              {/* Main Interactive Dollhouse Area */}
+              <main className="relative z-10 w-full max-w-4xl mx-auto px-4 md:px-8 flex flex-col items-stretch justify-center gap-6 mt-4 pb-12">
+                
+                {/* The House */}
+                <div className={`w-full bg-amber-900/10 p-3 md:p-4 rounded-t-[120px] rounded-b-[40px] shadow-2xl backdrop-blur-sm border-[12px] border-amber-900/20 transition-all duration-1000 flex flex-col ${isComplete ? 'shadow-amber-500/30 ring-4 ring-amber-100/50' : 'shadow-slate-900/10'}`}>
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-3 bg-amber-950/20 gap-3 p-3 rounded-t-[100px] rounded-b-3xl shadow-inner border-[8px] border-amber-900/30">
+                    {HOUSE_DATA.map((room) => (
+                      <button
+                        key={room.id}
+                        onClick={() => handleRoomClick(room)}
+                        className={`
+                          relative flex flex-col items-start justify-between p-4 group cursor-pointer overflow-hidden
+                          transition-all duration-300 hover:scale-[1.02] hover:z-10 focus:outline-none focus:ring-4 focus:ring-amber-400
+                          ${room.gridArea} ${room.colorClass} 
+                          ${visitedRooms.has(room.id) ? 'opacity-100 shadow-xl border-2 border-white/20 grayscale-0' : 'opacity-60 grayscale hover:grayscale-[50%] hover:opacity-90 shadow-sm border border-transparent'}
+                          ${isComplete ? 'brightness-110 saturate-110' : ''}
+                        `}
+                      >
+                        {/* Room Background / Scene */}
+                        <div className="absolute inset-0 flex items-center justify-center z-0 pointer-events-none">
+                          {room.illustration && room.illustration()}
+                        </div>
+                        
+                        {/* Top Label */}
+                        <div className="relative z-20 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm text-left border border-white/50 group-hover:bg-white transition-colors">
+                          <h3 className="font-extrabold text-sm md:text-base text-slate-800 leading-tight drop-shadow-sm">{room.category}</h3>
+                          <p className="text-[11px] md:text-xs font-bold text-slate-500 mt-0.5">{room.title}</p>
+                        </div>
+                        
+                        {/* Bottom Indicators */}
+                        <div className="relative z-20 w-full flex justify-between items-end mt-auto pt-16">
+                          {/* Visual Description Tooltip on Hover */}
+                          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/70 text-white text-[11px] px-2.5 py-1.5 rounded-lg backdrop-blur-sm max-w-[65%] text-left shadow-lg font-medium">
+                            {room.visualDesc}
+                          </div>
+                          
+                          <div>
+                            {visitedRooms.has(room.id) ? (
+                              <div className="bg-white p-2 rounded-full shadow-lg text-teal-600 animate-in zoom-in duration-300">
+                                <CheckCircle2 className="w-6 h-6 md:w-7 md:h-7" />
+                              </div>
+                            ) : (
+                              <div className="bg-black/10 p-2 rounded-full backdrop-blur-sm text-black/40 group-hover:bg-white/70 group-hover:text-black/70 transition-all shadow-sm">
+                                {room.icon}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* The Backyard */}
+                <div className={`relative transition-all duration-1000 transform flex flex-col w-full ${isComplete ? 'translate-y-0 scale-100' : 'translate-y-2'}`}>
+                  <button
+                    onClick={() => handleRoomClick(BACKYARD_DATA)}
+                    className={`
+                      relative flex flex-col items-start justify-between p-4 md:p-6 group cursor-pointer overflow-hidden
+                      transition-all duration-300 hover:scale-[1.02] hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-emerald-400
+                      ${BACKYARD_DATA.gridArea} ${BACKYARD_DATA.colorClass} 
+                      ${visitedRooms.has(BACKYARD_DATA.id) ? 'opacity-100 shadow-xl border-2 border-white/20 grayscale-0' : 'opacity-60 grayscale hover:grayscale-[50%] hover:opacity-90 shadow-md border border-transparent'}
+                      ${isComplete ? 'brightness-110 saturate-125' : ''}
+                    `}
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center z-0 pointer-events-none">
+                      {BACKYARD_DATA.illustration && BACKYARD_DATA.illustration()}
+                    </div>
+
+                    <div className="relative z-20 bg-white/90 backdrop-blur-md px-4 py-2.5 rounded-xl shadow-sm text-left border border-white/50 group-hover:bg-white transition-colors">
+                      <h3 className="font-extrabold text-lg text-slate-800 leading-tight drop-shadow-sm">{BACKYARD_DATA.category}</h3>
+                      <p className="text-sm font-bold text-slate-500 mt-0.5">{BACKYARD_DATA.title}</p>
+                    </div>
+
+                    <div className="relative z-20 w-full flex justify-between items-end mt-auto pt-16">
+                       <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/70 text-white text-xs px-3 py-2 rounded-lg backdrop-blur-sm max-w-[65%] text-left shadow-lg font-medium">
+                          {BACKYARD_DATA.visualDesc}
+                       </div>
+                       
+                       <div>
+                          {visitedRooms.has(BACKYARD_DATA.id) ? (
+                            <div className="bg-white p-2.5 rounded-full shadow-lg text-emerald-600 animate-in zoom-in duration-300">
+                              <CheckCircle2 className="w-7 h-7 md:w-8 md:h-8" />
+                            </div>
+                          ) : (
+                            <div className="bg-black/10 p-2.5 rounded-full backdrop-blur-sm text-black/40 group-hover:bg-white/70 group-hover:text-black/70 transition-all shadow-sm">
+                              {BACKYARD_DATA.icon}
+                            </div>
+                          )}
+                       </div>
+                    </div>
+
+                    {/* A growing tree indicator for backyard base */}
+                    <div className="absolute bottom-0 left-0 w-full h-6 md:h-8 bg-emerald-900/10 rounded-b-3xl pointer-events-none" />
+                  </button>
+                </div>
+
+              </main>
+
+              {/* Room Detail Modal (Information Card) */}
+              {activeRoom && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+                  <div 
+                    className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-8 relative animate-in zoom-in-95 duration-300 border-t-8"
+                    style={{ borderTopColor: 'var(--tw-prose-links)' }} 
+                  >
+                    <button 
+                      onClick={closeModal}
+                      className="absolute top-4 right-4 p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors"
+                      aria-label="Close"
+                    >
+                      <X className="w-5 h-5 text-slate-600" />
+                    </button>
+                    
+                    <div className="flex items-center gap-4 mb-6">
+                      <div className={`p-4 rounded-2xl ${activeRoom.colorClass} shadow-inner`}>
+                        {activeRoom.icon}
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-slate-400 uppercase tracking-wider">{activeRoom.category}</p>
+                        <h2 className="text-2xl font-extrabold text-slate-800 leading-tight">{activeRoom.revealTitle}</h2>
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-50 p-6 rounded-2xl mb-6 border border-slate-100 text-slate-700 space-y-3 shadow-sm">
+                      {activeRoom.revealPrefix && (
+                        <p className="font-semibold text-slate-800">{activeRoom.revealPrefix}</p>
+                      )}
+                      
+                      <ul className="space-y-2">
+                        {activeRoom.revealText.map((text, idx) => (
+                          <li key={idx} className="flex items-start gap-3">
+                            <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0" />
+                            <span className="leading-relaxed">{text}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {activeRoom.revealSuffix && (
+                        <p className="font-medium text-slate-800 mt-4 pt-2 border-t border-slate-200">{activeRoom.revealSuffix}</p>
+                      )}
+                    </div>
+
+                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 p-5 rounded-2xl border border-amber-100 flex gap-4 items-start shadow-sm">
+                      <div className="mt-1">
+                        <Heart className="w-5 h-5 text-orange-400 fill-orange-400/20" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-orange-800/60 uppercase tracking-widest mb-1">Key Takeaway</p>
+                        <p className="font-semibold text-orange-900 text-lg leading-snug">{activeRoom.takeaway}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-8 text-center">
+                      <button 
+                        onClick={closeModal}
+                        className="w-full py-3 px-6 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition-colors shadow-md"
+                      >
+                        Return to House
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Final Celebration Modal */}
+              {showFinalModal && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-sky-900/60 backdrop-blur-md animate-in fade-in duration-500">
+                  <div className="bg-white rounded-[2rem] shadow-2xl max-w-2xl w-full p-10 md:p-12 relative text-center animate-in zoom-in-90 slide-in-from-bottom-8 duration-700 border border-white/50">
+                    
+                    <button 
+                      onClick={() => {
+                        playSound('close');
+                        setShowFinalModal(false);
+                      }}
+                      className="absolute top-6 right-6 p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors"
+                    >
+                      <X className="w-6 h-6 text-slate-600" />
+                    </button>
+
+                    <div className="w-24 h-24 bg-gradient-to-br from-yellow-300 to-amber-500 rounded-full mx-auto mb-8 flex items-center justify-center shadow-lg shadow-amber-500/30 border-4 border-white animate-pulse">
+                      <Sun className="w-12 h-12 text-white" />
+                    </div>
+                    
+                    <h2 className="text-3xl md:text-4xl font-extrabold text-slate-800 mb-6 leading-tight">
+                      A Safe Space Is Built One Relationship at a Time
+                    </h2>
+                    
+                    <p className="text-lg md:text-xl text-slate-600 mb-8 leading-relaxed">
+                      Supporting adolescents is not about one perfect intervention. 
+                      It is about creating an environment where <span className="font-bold text-teal-600">safety</span>, <span className="font-bold text-blue-600">trust</span>, <span className="font-bold text-rose-600">belonging</span>, <span className="font-bold text-amber-600">structure</span>, and <span className="font-bold text-indigo-600">hope</span> work together to promote healing and resilience.
+                    </p>
+
+                    <button 
+                      onClick={handleRestart}
+                      className="inline-flex items-center justify-center gap-2 py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-full transition-all shadow-sm hover:shadow hover:scale-105"
+                    >
+                      <RefreshCw className="w-5 h-5" /> Restart Experience
+                    </button>
+
+                  </div>
+                </div>
+              )}
+
+            </div>
+          );
+        }
+
+        // Initialize and render the React application
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
