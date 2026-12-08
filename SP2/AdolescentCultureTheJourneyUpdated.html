@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adolescent Culture - The Journey</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+slate: { 850: '#151f32', 900: '#0f172a' },
+teal: { 600: '#0d9488', 700: '#0f766e', 800: '#115e59' },
+amber: { 400: '#fbbf24' }
+},
+fontFamily: {
+sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+serif: ['"Playfair Display"', 'Georgia', 'serif'],
+}
+}
+}
+}
+</script>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+<!-- React & ReactDOM -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<!-- Babel for in-browser JSX compilation -->
+<script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<!-- Lucide Icons -->
+<script crossorigin src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-teal-600 selection:text-white">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// --- Data Extraction ---
+const journeyData = [
+{
+id: "identity",
+hero: {
+title: "Who Am I?",
+quote: "\"Who am I becoming?\"",
+description: "Identity formation is the central task of adolescence. Through exploring interests, values, beliefs, and self-perception, young people begin to answer the question of who they are. This journey takes them through private reflection, physical awareness, moral reasoning, and ultimately toward an integrated sense of self.",
+image: "https://images.pexels.com/photos/33720554/pexels-photo-33720554.jpeg?auto=compress&cs=tinysrgb&w=1920"
+},
+stops: [
+{
+title: "The Bedroom — Personal Identity", image: "https://images.pexels.com/photos/19277907/pexels-photo-19277907.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how personal identity develops:", takeaway: "Identity exploration begins in private spaces where adolescents can experiment without social pressure.",
+factors: [
+{ id: 'privacy', icon: '🚪', label: 'Privacy Need', text: 'Provides a safe space away from family and peer gaze to try on new aesthetics, thoughts, and ideas without external judgment.' },
+{ id: 'personalization', icon: '🎨', label: 'Personalization', text: 'Decor, music choices, and possessions in their personal space reflect their emerging values and internal interests.' },
+{ id: 'solitude', icon: '🎧', label: 'Solitude', text: 'Essential downtime for self-reflection. Quiet moments allow the brain to process the intense social interactions of the day.' }
+]
+},
+{
+title: "The Mirror — Self-Perception", image: "https://images.pexels.com/photos/7699485/pexels-photo-7699485.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how adolescents perceive themselves:", takeaway: "Self-perception during adolescence is shaped by cognitive changes including the imaginary audience and personal fable.",
+factors: [
+{ id: 'physical', icon: '🧬', label: 'Physical Changes', text: 'Rapid biological changes force a constant renegotiation of body image and how they physically present themselves to the world.' },
+{ id: 'audience', icon: '🎭', label: 'Imaginary Audience', text: 'A common cognitive distortion where adolescents feel that everyone is constantly watching, judging, and analyzing their every move.' },
+{ id: 'ideals', icon: '📸', label: 'Media Ideals', text: 'Constant comparison to curated, often unrealistic online standards of beauty, success, and lifestyle.' }
+]
+},
+{
+title: "The Pathway — Values & Beliefs", image: "https://images.pexels.com/photos/2801126/pexels-photo-2801126.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how values and beliefs develop:", takeaway: "Questioning beliefs is a healthy part of identity formation — not a sign of rebellion.",
+factors: [
+{ id: 'reasoning', icon: '⚖️', label: 'Moral Reasoning', text: 'Moving from black-and-white rules to complex, abstract ethical thinking and understanding the nuances of right and wrong.' },
+{ id: 'models', icon: '🌟', label: 'Role Models', text: 'Seeking figures—such as teachers, activists, or celebrities—who embody the values and traits they wish to adopt.' },
+{ id: 'dissonance', icon: '⚡', label: 'Value Dissonance', text: 'Experiencing internal conflict when personal, newly formed beliefs clash with established family or societal norms.' }
+]
+},
+{
+title: "The Windows — Perspective & Empathy", image: "https://images.pexels.com/photos/37911512/pexels-photo-37911512.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how perspective develops:", takeaway: "Cognitive development enables increasingly complex understanding of self and others.",
+factors: [
+{ id: 'cognition', icon: '🧠', label: 'Social Cognition', text: 'Developing the brain capacity to step outside oneself and truly understand another person’s viewpoint and emotional state.' },
+{ id: 'exposure', icon: '🌍', label: 'Diverse Exposure', text: 'Interacting with different cultures, backgrounds, and opinions broadens worldview and deepens empathetic capacity.' },
+{ id: 'volatility', icon: '🎢', label: 'Emotional Volatility', text: 'Intense personal feelings can sometimes block or overwhelm empathetic responses, causing temporary self-centeredness.' }
+]
+},
+{
+title: "The Puzzle — Identity Integration", image: "https://images.pexels.com/photos/6224371/pexels-photo-6224371.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how identity comes together:", takeaway: "Identity is multifaceted — healthy development integrates different aspects into a coherent whole.",
+factors: [
+{ id: 'switching', icon: '🔄', label: 'Code-Switching', text: 'Navigating different personas and behaviors seamlessly at home, at school, and online depending on the audience.' },
+{ id: 'cohesion', icon: '🧩', label: 'Cohesion', text: 'The challenging, ongoing task of merging contradictory traits and past experiences into one stable self-concept.' },
+{ id: 'validation', icon: '✅', label: 'Adult Validation', text: 'Needing external affirmation and acceptance from trusted adults to solidify their integrated, authentic identity.' }
+]
+},
+{
+title: "The Bicycle — Self-Development", image: "https://images.pexels.com/photos/35502271/pexels-photo-35502271.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how self-development unfolds:", takeaway: "Self-development requires both challenge and support — failure is a necessary teacher.",
+factors: [
+{ id: 'autonomy', icon: '🛤️', label: 'Autonomy Drive', text: 'The powerful internal drive to steer one’s own course and make independent choices, even if it risks stumbling.' },
+{ id: 'resilience', icon: '🛡️', label: 'Resilience', text: 'Building the emotional muscle to recover from inevitable failures, rejections, and setbacks during exploration.' },
+{ id: 'scaffolding', icon: '🏗️', label: 'Scaffolding', text: 'The crucial background support from adults that provides a safety net, allowing safe experimentation.' }
+]
+}
+],
+conclusion: {
+title: "Identity Is a Journey, Not a Destination",
+body: "Adolescents are actively constructing their identity through exploration, reflection, and experimentation. Understanding these processes helps professionals provide appropriate support, patience, and guidance during this transformative period.",
+image: "https://images.pexels.com/photos/35283674/pexels-photo-35283674.jpeg?auto=compress&cs=tinysrgb&w=1280"
+}
+},
+{
+id: "belonging",
+hero: {
+title: "Where Do I Belong?",
+quote: "\"Where do I belong?\"",
+description: "Belonging is not simply a social preference—it is a fundamental developmental need. Identity, emotional well-being, and behavior are shaped by relationships with peers, families, culture, schools, and digital communities. Understanding these influences helps professionals better interpret adolescent experiences and provide meaningful support.",
+image: "https://images.pexels.com/photos/5366406/pexels-photo-5366406.jpeg?auto=compress&cs=tinysrgb&w=1920"
+},
+stops: [
+{
+title: "Friend Group — Peer Influence", image: "https://images.pexels.com/photos/8457287/pexels-photo-8457287.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how peers shape adolescent development:", takeaway: "Peer influence can encourage healthy behaviors or increase pressure to conform.",
+factors: [
+{ id: 'microcultures', icon: '🤝', label: 'Micro-Cultures', text: 'Cliques create their own distinct language, fashion norms, and behavioral expectations that dictate belonging.' },
+{ id: 'loyalty', icon: '🛡️', label: 'Fierce Loyalty', text: 'Intense bonds provide a surrogate family and primary support system during the psychological transition away from parents.' },
+{ id: 'pressure', icon: '🌪️', label: 'Peer Pressure', text: 'The powerful, often subconscious drive to conform to group behaviors, which can push toward either positive or risky choices.' }
+]
+},
+{
+title: "School Courtyard — Culture & Conformity", image: "https://images.pexels.com/photos/6224375/pexels-photo-6224375.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how school culture shapes belonging:", takeaway: "Conformity can strengthen belonging but may also create pressure to hide one's authentic identity.",
+factors: [
+{ id: 'hierarchy', icon: '👑', label: 'Social Hierarchy', text: 'Navigating the complex, often rigid ladder of popularity, social status, and perceived value within the school ecosystem.' },
+{ id: 'extracurriculars', icon: '⚽', label: 'Shared Interests', text: 'Clubs, sports, and arts provide structured, safe spaces for shared identity and clear pathways to belonging.' },
+{ id: 'tracking', icon: '📚', label: 'Academic Tracking', text: 'How institutional school structures (like honors vs. remedial classes) subtly dictate and restrict social groupings.' }
+]
+},
+{
+title: "Digital World — Social Media & FOMO", image: "https://images.pexels.com/photos/9785017/pexels-photo-9785017.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore the impacts of digital life:", takeaway: "Online identity often becomes intertwined with adolescent identity development.",
+factors: [
+{ id: 'connectivity', icon: '🌐', label: 'Hyper-Connectivity', text: 'The ability to stay in touch 24/7 blurs the boundaries between public and private life, leaving no true downtime.' },
+{ id: 'curation', icon: '✨', label: 'Curated Lives', text: 'The immense pressure to present a perfect, successful, and aesthetically pleasing image to a massive online audience.' },
+{ id: 'cyber', icon: '⚠️', label: 'Digital Permanence', text: 'The reality that online mistakes, social exclusion, and cyberbullying follow the adolescent directly into their bedroom.' }
+]
+},
+{
+title: "Home — Family Systems", image: "https://images.pexels.com/photos/6305718/pexels-photo-6305718.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how families shape development:", takeaway: "Family influence evolves but remains foundational throughout adolescence.",
+factors: [
+{ id: 'roles', icon: '🔄', label: 'Changing Roles', text: 'The friction of shifting from a child-parent dynamic to a more egalitarian, mutually respectful relationship.' },
+{ id: 'roots', icon: '🌳', label: 'Cultural Roots', text: 'Family traditions, meals, and rituals provide a stabilizing, grounding sense of historical and unconditional belonging.' },
+{ id: 'conflict', icon: '⚡', label: 'Healthy Conflict', text: 'Arguments and pushing boundaries are necessary tools for the adolescent to establish independence while testing unconditional love.' }
+]
+},
+{
+title: "Community & Culture — Influence", image: "https://images.pexels.com/photos/16013337/pexels-photo-16013337.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how culture and community shape identity:", takeaway: "Healthy development involves integrating personal values with cultural identity.",
+factors: [
+{ id: 'mentorship', icon: '🧑‍🏫', label: 'Mentorship', text: 'Guidance and validation from non-parent adults (coaches, extended family, community leaders) is highly impactful.' },
+{ id: 'heritage', icon: '🏮', label: 'Cultural Heritage', text: 'Connecting with ethnic, religious, or cultural groups fosters a sense of pride and a larger collective identity.' },
+{ id: 'civic', icon: '🤝', label: 'Civic Engagement', text: 'Volunteering, activism, or community service connects youth to a larger societal purpose beyond themselves.' }
+]
+},
+{
+title: "Performance Arena — Pressure", image: "https://images.pexels.com/photos/3853300/pexels-photo-3853300.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore performance demands on adolescents:", takeaway: "Pressure can motivate achievement when balanced with support — but unchecked, it leads to burnout.",
+factors: [
+{ id: 'expectations', icon: '📈', label: 'Expectations', text: 'Carrying the heavy weight of parental, academic, or societal demands for future success and college readiness.' },
+{ id: 'burnout', icon: '🔥', label: 'Burnout', text: 'The physical and emotional exhaustion resulting from constant, high-stakes performance with inadequate rest.' },
+{ id: 'intrinsic', icon: '🌱', label: 'Intrinsic Motivation', text: 'The challenge of finding what they actually love doing, rather than just doing what gets them praised by others.' }
+]
+}
+],
+conclusion: {
+title: "Belonging Is Built Across Many Communities",
+body: "Adolescents constantly ask: \"Where do I fit, and who accepts me?\" Identity develops through interactions with peers, families, schools, culture, community, and digital environments. These systems work together to influence emotional well-being, behavior, and development.",
+body2: "For professionals, understanding these interconnected influences helps explain adolescent experiences and supports more effective engagement, communication, and care.",
+image: "https://images.pexels.com/photos/7822978/pexels-photo-7822978.jpeg?auto=compress&cs=tinysrgb&w=1280"
+}
+},
+{
+id: "independence",
+hero: {
+title: "Where Am I Going?",
+quote: "\"How do I function independently?\"",
+description: "Adolescence involves the gradual development of judgment, responsibility, and independence. Decision-making skills are still developing, meaning adolescents are capable of understanding consequences but may apply that understanding inconsistently in real-time situations.",
+image: "https://images.pexels.com/photos/9487797/pexels-photo-9487797.jpeg?auto=compress&cs=tinysrgb&w=1920"
+},
+stops: [
+{
+title: "Executive Functioning", image: "https://images.pexels.com/photos/17484975/pexels-photo-17484975.png?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how executive functioning develops:", takeaway: "Adolescents may understand consequences but not always apply them in real time — this is a brain development issue, not a character flaw.",
+factors: [
+{ id: 'pfc', icon: '🧠', label: 'Prefrontal Cortex', text: 'The brain region responsible for long-term planning and impulse control is still actively under construction until the mid-20s.' },
+{ id: 'memory', icon: '📝', label: 'Working Memory', text: 'The challenge of holding multiple instructions, variables, and future consequences in mind simultaneously.' },
+{ id: 'override', icon: '🔥', label: 'Emotional Override', text: 'In moments of high stress or strong emotion, the mature logic center is easily hijacked by the emotionally reactive amygdala.' }
+]
+},
+{
+title: "Risk Taking & Exploration", image: "https://images.pexels.com/photos/1578750/pexels-photo-1578750.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore risky behaviors and positive risks:", takeaway: "The goal is not to eliminate risk — but to learn how to evaluate and manage it.",
+factors: [
+{ id: 'dopamine', icon: '🎢', label: 'Dopamine Drive', text: 'The adolescent brain is highly sensitized to dopamine, making the rewards of novel, thrilling experiences feel massive.' },
+{ id: 'positive', icon: '🌟', label: 'Positive Risks', text: 'Healthy risk-taking, like trying out for a play or joining a new club, is essential for building confidence and identity.' },
+{ id: 'vulnerability', icon: '⚠️', label: 'Social Vulnerability', text: 'Increased susceptibility to dangerous choices (like substance use or reckless driving) specifically when peers are present.' }
+]
+},
+{
+title: "Consequences & Learning", image: "https://images.pexels.com/photos/14706062/pexels-photo-14706062.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how adolescents learn through experience:", takeaway: "Decision-making develops through lived experience, not instruction alone.",
+factors: [
+{ id: 'experiential', icon: '🛠️', label: 'Lived Experience', text: 'The deepest, most permanent lessons come from directly facing the natural outcomes of their own choices.' },
+{ id: 'safetynets', icon: '🛟', label: 'Safety Nets', text: 'Adults provide the critical difference between allowing a productive learning failure and allowing a catastrophic one.' },
+{ id: 'reflection', icon: '🪞', label: 'Guided Reflection', text: 'The need for adults to help them process *why* things went wrong with curiosity, rather than shaming them.' }
+]
+},
+{
+title: "Independence & Responsibility", image: "https://images.pexels.com/photos/6009074/pexels-photo-6009074.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore how independence develops:", takeaway: "Independence develops gradually, not all at once — scaffolding is essential.",
+factors: [
+{ id: 'financial', icon: '💵', label: 'Financial Literacy', text: 'Managing money, part-time jobs, and basic budgeting acts as a highly concrete step into adult responsibility.' },
+{ id: 'advocacy', icon: '🗣️', label: 'Self-Advocacy', text: 'Learning how to speak up for their own needs in school, healthcare settings, and interpersonal relationships.' },
+{ id: 'time', icon: '⏰', label: 'Time Management', text: 'The difficult transition from parent-and-school-managed schedules to completely self-directed time.' }
+]
+},
+{
+title: "Transition to Adulthood", image: "https://images.pexels.com/photos/29208353/pexels-photo-29208353.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore what shapes the transition to adulthood:", takeaway: "Becoming an adult takes time, support, and opportunity — there is no single timeline.",
+factors: [
+{ id: 'systemic', icon: '🚧', label: 'Systemic Barriers', text: 'Acknowledging how modern economy, housing costs, and education debt naturally delay traditional milestones of independence.' },
+{ id: 'capital', icon: '💼', label: 'Identity Capital', text: 'Gathering the skills, varied experiences, and social networks that build a solid foundation for future adult roles.' },
+{ id: 'extended', icon: '🤝', label: 'Extended Support', text: 'The modern reality that parents and systems often need to provide structural support well into the mid-20s.' }
+]
+},
+{
+title: "Readiness for Adulthood", image: "https://images.pexels.com/photos/6593988/pexels-photo-6593988.jpeg?auto=compress&cs=tinysrgb&w=800", instruction: "Click to explore what prepares adolescents for adult life:", takeaway: "Readiness is not perfection — it is ongoing development with continued support.",
+factors: [
+{ id: 'regulation', icon: '🧘', label: 'Emotional Regulation', text: 'The mature ability to manage severe stress, soothe oneself, and delay gratification without adult intervention.' },
+{ id: 'adaptability', icon: '🌊', label: 'Adaptability', text: 'The cognitive flexibility to pivot gracefully when plans fail or adult life presents unexpected, complex challenges.' },
+{ id: 'interdependence', icon: '🕸️', label: 'Interdependence', text: 'Realizing true maturity isn’t total isolation, but knowing how and when to rely on a healthy, supportive community.' }
+]
+}
+],
+conclusion: {
+title: "Emerging Adulthood",
+body: "Decision-making and independence develop through a combination of brain development, lived experience, social context, and support systems. Adolescents are actively learning how to function independently while still needing guidance and structure.",
+body2: "Identity → Belonging → Independence. This is the journey of adolescent development.",
+image: "https://images.pexels.com/photos/37913935/pexels-photo-37913935.jpeg?auto=compress&cs=tinysrgb&w=1280",
+contextTitle: "Context: \"Failure to Launch\"",
+contextBody: "Delayed independence is influenced by systemic factors — not individual failure. Understanding context prevents judgment and supports empathy:",
+contextKey: "Delayed independence should be understood in context, not as individual failure."
+}
+}
+];
+
+// --- Components ---
+
+const Nav = ({ phases, activeIndex, setActiveIndex }) => (
+<nav className="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div className="flex justify-between items-center h-16">
+<div className="flex-shrink-0 flex items-center">
+<span className="font-serif font-bold text-xl text-teal-400">Adolescent Culture</span>
+</div>
+<div className="hidden md:flex space-x-8">
+{phases.map((phase, idx) => (
+<button
+key={phase.id}
+onClick={() => { setActiveIndex(idx); window.scrollTo({top: 0, behavior: 'smooth'}); }}
+className={`text-sm font-medium transition-colors ${activeIndex === idx ? 'text-teal-400 border-b-2 border-teal-400 pb-1' : 'text-slate-300 hover:text-teal-400'}`}
+>
+{phase.hero.title}
+</button>
+))}
+</div>
+</div>
+</div>
+</nav>
+);
+
+const ProgressBar = ({ phases, activeIndex, setActiveIndex }) => {
+return (
+<div className="w-full bg-slate-900/95 backdrop-blur-md border-b border-slate-800 py-4 sticky top-16 z-40 shadow-lg hidden sm:block">
+<div className="max-w-3xl mx-auto px-8 relative">
+{/* Background Line */}
+<div className="absolute top-4 left-12 right-12 h-1 bg-slate-800 -translate-y-1/2 z-0 rounded-full"></div>
+{/* Active Line */}
+<div
+className="absolute top-4 left-12 h-1 bg-teal-500 -translate-y-1/2 z-0 rounded-full transition-all duration-700 ease-in-out"
+style={{ width: `calc((100% - 6rem) * ${activeIndex / (phases.length - 1)})` }}
+></div>
+
+<div className="flex justify-between relative z-10">
+{phases.map((phase, idx) => {
+const isActive = idx === activeIndex;
+const isPast = idx < activeIndex;
+const title = phase.id.charAt(0).toUpperCase() + phase.id.slice(1);
+
+return (
+<button
+key={phase.id}
+onClick={() => { setActiveIndex(idx); window.scrollTo({top: 0, behavior: 'smooth'}); }}
+className="flex flex-col items-center group bg-slate-900/50 px-2 rounded-full"
+>
+<div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-all duration-500 ${isActive ? 'bg-teal-600 border-teal-400 text-white shadow-[0_0_15px_rgba(13,148,136,0.6)] scale-110' : isPast ? 'bg-teal-900 border-teal-600 text-teal-300 hover:bg-teal-800' : 'bg-slate-800 border-slate-600 text-slate-400 group-hover:border-slate-400'}`}>
+{isPast ? <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg> : idx + 1}
+</div>
+<span className={`mt-2 text-xs sm:text-sm font-medium transition-colors duration-300 ${isActive ? 'text-teal-400' : isPast ? 'text-teal-300' : 'text-slate-500 group-hover:text-slate-300'}`}>
+{title}
+</span>
+</button>
+)
+})}
+</div>
+</div>
+</div>
+)
+};
+
+const Hero = ({ data }) => (
+<section className="relative w-full min-h-[90vh] flex items-center justify-center pt-16">
+<div className="absolute inset-0 z-0">
+<img src={data.image} alt={data.title} className="w-full h-full object-cover object-center" />
+<div className="absolute inset-0 bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-900"></div>
+</div>
+
+<div className="relative z-10 max-w-5xl mx-auto px-6 lg:px-8 text-center flex flex-col items-center">
+<span className="text-sky-300 font-medium tracking-wide text-lg sm:text-xl mb-4 block">
+{data.subtitle}
+</span>
+<h2 className="text-5xl sm:text-7xl font-serif font-bold text-white mb-6 drop-shadow-lg">
+{data.title}
+</h2>
+<div className="text-amber-400 font-serif italic text-3xl sm:text-4xl mb-8">
+{data.quote}
+</div>
+<p className="text-slate-200 text-lg sm:text-xl max-w-3xl leading-relaxed bg-slate-900/40 p-6 rounded-2xl backdrop-blur-sm border border-slate-700/50 shadow-xl">
+{data.description}
+</p>
+</div>
+</section>
+);
+
+const InteractiveModal = ({ data, onClose }) => {
+const [activeFactor, setActiveFactor] = useState(null);
+
+// Prevent background scrolling when modal is open
+useEffect(() => {
+if (data) {
+document.body.style.overflow = 'hidden';
+setActiveFactor(null); // Reset factor on new open
+} else {
+document.body.style.overflow = 'unset';
+}
+return () => { document.body.style.overflow = 'unset'; };
+}, [data]);
+
+if (!data) return null;
+const { stop } = data; // Only need the stop data now
+const currentFactors = stop.factors || [];
+
+return (
+<div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+<div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity" onClick={onClose}></div>
+<div className="relative bg-slate-800 w-full max-w-4xl rounded-2xl shadow-[0_0_50px_rgba(13,148,136,0.15)] border border-slate-700 overflow-hidden flex flex-col md:flex-row animate-fade-in z-10 max-h-[90vh]">
+<button onClick={onClose} className="absolute top-4 right-4 z-20 bg-slate-900/60 hover:bg-teal-600 text-white p-2 rounded-full transition-colors backdrop-blur-sm">
+<svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+</button>
+
+<div className="w-full md:w-1/2 h-48 md:h-auto relative shrink-0">
+<img src={stop.image} alt={stop.title} className="w-full h-full object-cover" />
+<div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-slate-800 to-transparent"></div>
+
+<div className="absolute bottom-4 left-6 bg-slate-900/80 backdrop-blur-md px-4 py-1.5 rounded-full border border-slate-700/50 flex items-center gap-2">
+<span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+<span className="text-slate-200 text-xs font-bold uppercase tracking-wider">Interactive Stop</span>
+</div>
+</div>
+
+<div className="w-full md:w-1/2 p-6 md:p-8 flex flex-col overflow-y-auto">
+<h3 className="text-2xl sm:text-3xl font-serif font-bold text-white mb-2">{stop.title}</h3>
+<p className="text-teal-400 font-medium mb-6 text-base md:text-lg">{stop.instruction}</p>
+
+<div className="mb-8 p-5 bg-teal-900/30 border border-teal-700/50 rounded-xl shadow-inner">
+<p className="text-amber-200 text-base leading-relaxed font-medium">
+<span className="mr-2 text-xl">💡</span>
+{stop.takeaway.replace('💡 Key Takeaway: ', '')}
+</p>
+</div>
+
+<div className="mt-auto pt-6 border-t border-slate-700">
+<label className="block text-sm font-bold text-slate-300 mb-4 flex items-center gap-2">
+<svg className="w-4 h-4 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+Explore Influencing Factors
+</label>
+
+<div className="grid grid-cols-3 gap-3 mb-4">
+{currentFactors.map(factor => (
+<button
+key={factor.id}
+onClick={() => setActiveFactor(factor.id)}
+className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-300 ${
+activeFactor === factor.id
+? 'bg-teal-600 border-teal-500 shadow-[0_0_15px_rgba(13,148,136,0.4)] transform scale-[1.02]'
+: 'bg-slate-900/50 border-slate-600 hover:bg-slate-700 hover:border-slate-500'
+}`}
+>
+<span className="text-2xl mb-2">{factor.icon}</span>
+<span className="text-xs font-semibold text-slate-200 text-center leading-tight">{factor.label}</span>
+</button>
+))}
+</div>
+
+{activeFactor ? (
+<div className="p-4 bg-slate-900/80 rounded-xl border border-teal-800/50 animate-fade-in shadow-inner min-h-[5rem] flex items-center">
+<p className="text-sm text-teal-50 leading-relaxed font-medium">
+{currentFactors.find(f => f.id === activeFactor)?.text}
+</p>
+</div>
+) : (
+<div className="p-4 bg-slate-900/30 rounded-xl border border-slate-700/50 border-dashed text-center min-h-[5rem] flex items-center justify-center">
+<p className="text-sm text-slate-500 italic">
+Select a factor above to explore its impact on the adolescent.
+</p>
+</div>
+)}
+</div>
+</div>
+</div>
+</div>
+);
+};
+
+const InteractiveCard = ({ stop, align, onOpen }) => {
+return (
+<div
+className="group relative bg-slate-800 rounded-2xl shadow-2xl cursor-pointer transform transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(13,148,136,0.3)] border border-slate-700 flex flex-col h-full"
+onClick={() => onOpen(stop)}
+>
+{/* Desktop Arrow pointing to timeline */}
+<div className={`hidden md:block absolute top-1/2 -translate-y-1/2 w-6 h-6 bg-slate-800 border-slate-700 transform rotate-45 z-0 ${
+align === 'left' ? '-right-3 border-t border-r' : '-left-3 border-b border-l'
+}`}></div>
+
+{/* Mobile Arrow pointing to timeline (always left side) */}
+<div className="md:hidden absolute top-1/2 -translate-y-1/2 -left-3 w-6 h-6 bg-slate-800 border-slate-700 border-b border-l transform rotate-45 z-0"></div>
+
+<div className="relative h-56 sm:h-64 overflow-hidden rounded-t-2xl z-10 shrink-0">
+<img
+src={stop.image}
+alt={stop.title}
+className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+/>
+<div className="absolute inset-0 bg-slate-900/40 group-hover:bg-slate-900/20 transition-colors duration-300"></div>
+</div>
+
+<div className="p-6 relative z-10 bg-slate-800 rounded-b-2xl flex flex-col flex-grow">
+<h3 className="text-xl font-serif font-bold text-white mb-2">{stop.title}</h3>
+<p className="text-teal-400 text-sm font-medium mb-4">{stop.instruction}</p>
+
+<div className="mt-auto p-4 bg-teal-900/30 border border-teal-700/50 rounded-xl shadow-inner">
+<p className="text-amber-200 text-sm leading-relaxed font-medium">
+<span className="mr-2">💡</span>
+{stop.takeaway.replace('💡 Key Takeaway: ', '')}
+</p>
+</div>
+</div>
+</div>
+);
+};
+
+const Conclusion = ({ data, onNext, onPrev, hasNext, hasPrev, nextTitle }) => (
+<section className="py-24 bg-slate-900 border-t border-slate-800">
+<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div className="flex flex-col lg:flex-row items-center gap-12">
+<div className="w-full lg:w-1/2 rounded-2xl overflow-hidden shadow-2xl relative">
+<img src={data.image} alt="Conclusion" className="w-full h-auto object-cover" />
+<div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl"></div>
+</div>
+<div className="w-full lg:w-1/2 space-y-6">
+<h2 className="text-3xl sm:text-4xl font-serif font-bold text-white mb-6">
+{data.title}
+</h2>
+<p className="text-slate-300 text-lg leading-relaxed">
+{data.body}
+</p>
+{data.body2 && (
+<p className="text-amber-400 font-medium text-lg italic bg-slate-800/50 p-4 rounded-xl border-l-4 border-amber-400">
+{data.body2}
+</p>
+)}
+
+{data.contextTitle && (
+<div className="mt-8 p-6 bg-slate-800 rounded-2xl border border-slate-700 shadow-lg">
+<h3 className="text-xl font-bold text-teal-400 mb-3">{data.contextTitle}</h3>
+<p className="text-slate-300 mb-4">{data.contextBody}</p>
+<div className="p-4 bg-teal-900/30 rounded-lg border border-teal-800">
+<p className="text-teal-200 text-sm font-medium">
+{data.contextKey}
+</p>
+</div>
+</div>
+)}
+</div>
+</div>
+
+{/* Pagination Buttons */}
+<div className="mt-20 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-6">
+{hasPrev ? (
+<button onClick={() => { onPrev(); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="flex items-center gap-2 text-slate-400 hover:text-teal-400 transition-colors font-medium">
+<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+Previous Journey
+</button>
+) : <div></div>}
+
+{hasNext ? (
+<button onClick={() => { onNext(); window.scrollTo({top: 0, behavior: 'smooth'}); }} className="flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white px-6 py-3 rounded-full font-bold transition-all shadow-lg shadow-teal-900/30 hover:-translate-y-1">
+Continue to {nextTitle}
+<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+</button>
+) : <div></div>}
+</div>
+</div>
+</section>
+);
+
+const JourneyPhase = ({ phase, onOpenModal, onNext, onPrev, hasNext, hasPrev, nextTitle }) => {
+return (
+<div id={phase.id} className="animate-fade-in">
+<Hero data={phase.hero} />
+
+<section className="py-24 bg-slate-850 relative overflow-hidden">
+<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+
+<div className="text-center mb-20 relative z-10">
+<h2 className="text-sm font-bold text-teal-500 uppercase tracking-widest mb-4 flex items-center justify-center gap-2">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/>
+<path d="M15 5.764v15"/><path d="M9 3.236v15"/>
+</svg>
+Explore the Journey Map
+</h2>
+<p className="text-3xl sm:text-4xl font-serif text-white">The Path of {phase.hero.title.replace('?', '')}</p>
+</div>
+
+<div className="relative z-10 max-w-5xl mx-auto">
+{/* The Continuous Journey Line */}
+<div className="absolute left-8 md:left-1/2 top-4 bottom-4 w-1 bg-gradient-to-b from-teal-900 via-teal-500 to-teal-900 transform md:-translate-x-1/2 rounded-full shadow-[0_0_15px_rgba(13,148,136,0.2)]"></div>
+
+<div className="space-y-16 md:space-y-24 py-8">
+{phase.stops.map((stop, index) => {
+const isEven = index % 2 === 0;
+const align = isEven ? 'left' : 'right';
+
+return (
+<div key={index} className="relative flex items-center w-full group">
+
+{/* Journey Marker / Map Node */}
+<div className="absolute left-8 md:left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 md:w-14 md:h-14 rounded-full bg-slate-900 border-4 border-teal-500 flex items-center justify-center z-20 group-hover:scale-110 group-hover:border-teal-400 group-hover:shadow-[0_0_25px_rgba(13,148,136,0.6)] transition-all duration-300 shadow-[0_0_15px_rgba(13,148,136,0.3)]">
+<span className="text-teal-400 font-bold text-sm md:text-xl font-serif">{index + 1}</span>
+</div>
+
+{/* Card Wrapper (Alternates sides on Desktop, always right on Mobile) */}
+<div className={`w-full pl-20 md:pl-0 md:w-5/12 ${isEven ? 'md:pr-12 md:mr-auto' : 'md:pl-12 md:ml-auto'}`}>
+<InteractiveCard stop={stop} align={align} onOpen={onOpenModal} />
+</div>
+</div>
+);
+})}
+</div>
+</div>
+
+</div>
+</section>
+
+<Conclusion
+data={phase.conclusion}
+onNext={onNext}
+onPrev={onPrev}
+hasNext={hasNext}
+hasPrev={hasPrev}
+nextTitle={nextTitle}
+/>
+</div>
+);
+};
+
+const Footer = () => (
+<footer className="bg-slate-950 py-12 border-t border-slate-800">
+<div className="max-w-7xl mx-auto px-4 text-center">
+<h3 className="text-2xl font-serif text-teal-500 mb-4">Adolescent Culture Journey</h3>
+<p className="text-slate-400 text-sm max-w-2xl mx-auto mb-8">
+Identity → Belonging → Independence — the three developmental questions that shape adolescence.
+</p>
+<div className="text-slate-600 text-xs">
+&copy; {new Date().getFullYear()} Images via Pexels.
+</div>
+</div>
+</footer>
+);
+
+const App = () => {
+const [modalData, setModalData] = useState(null);
+const [activeIndex, setActiveIndex] = useState(0);
+
+const activePhase = journeyData[activeIndex];
+const nextTitle = activeIndex < journeyData.length - 1 ? journeyData[activeIndex + 1].id.charAt(0).toUpperCase() + journeyData[activeIndex + 1].id.slice(1) : '';
+
+// Setup Lucide icons after render
+useEffect(() => {
+if (window.lucide) {
+window.lucide.createIcons();
+}
+}, []);
+
+return (
+<div className="min-h-screen bg-slate-900">
+<style>{`
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+animation: fadeIn 0.4s ease-out forwards;
+}
+`}</style>
+<Nav phases={journeyData} activeIndex={activeIndex} setActiveIndex={setActiveIndex} />
+<ProgressBar phases={journeyData} activeIndex={activeIndex} setActiveIndex={setActiveIndex} />
+
+<main>
+<JourneyPhase
+key={activePhase.id} // Forces re-render animation on phase change
+phase={activePhase}
+onOpenModal={(stop) => setModalData({ stop, phaseId: activePhase.id })}
+onNext={() => setActiveIndex(i => i + 1)}
+onPrev={() => setActiveIndex(i => i - 1)}
+hasNext={activeIndex < journeyData.length - 1}
+hasPrev={activeIndex > 0}
+nextTitle={nextTitle}
+/>
+</main>
+<Footer />
+
+<InteractiveModal data={modalData} onClose={() => setModalData(null)} />
+</div>
+);
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
+
+
