@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veridia Blue: The Fiscal Line</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        .progress-bar-bg {
+            background-color: #374151; /* bg-gray-700 */
+        }
+        .progress-bar {
+            transition: width 0.5s ease-in-out, background-color 0.5s ease-in-out;
+        }
+        .email-item.unread {
+            background-color: #374151; /* bg-gray-700 */
+            border-left: 4px solid #3b82f6; /* border-blue-500 */
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.75);
+        }
+        /* Custom scrollbar for a more modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937; /* bg-gray-800 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563; /* bg-gray-600 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; /* bg-gray-500 */
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Instruction Modal -->
+    <div id="instruction-modal" role="dialog" aria-modal="true" aria-labelledby="instruction-title" aria-describedby="instruction-desc" class="fixed inset-0 z-50 items-center justify-center p-4 flex">
+        <div class="modal-backdrop fixed inset-0" style="background-color: rgba(0, 0, 0, 0.85);"></div>
+        <div class="bg-gray-800 border border-gray-600 rounded-lg shadow-2xl w-full max-w-2xl relative text-center p-8">
+            <h2 id="instruction-title" class="text-3xl font-bold mb-4 text-white">Welcome, Deputy Chief Serrano</h2>
+            <div id="instruction-desc" class="text-gray-300 mb-6 text-left space-y-4 text-base">
+                <p>Your goal is to successfully manage the Veridia Police Department's budget for one fiscal year. The city is in crisis, and the budget has been cut by 15%.</p>
+                <p>You will face tough decisions that impact four key areas: <strong class="text-blue-400">Public Safety</strong>, <strong class="text-green-400">Officer Morale</strong>, <strong class="text-yellow-400">Public Trust</strong>, and <strong class="text-red-400">Fiscal Responsibility</strong>.</p>
+                <p>The key to success isn't achieving 100% in every category—that's impossible. Instead, your goal is to <strong>balance</strong> the competing needs of the department and the city. A high <em>average</em> score across all four metrics is what constitutes a 'pass' and will earn you the promotion.</p>
+                <p>Read your emails carefully and choose wisely. Your performance will determine if you become the next Chief of Police. Good luck.</p>
+            </div>
+            <button id="start-game-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-colors text-lg">Begin Your Watch</button>
+        </div>
+    </div>
+
+    <div id="simulation-container" class="max-w-7xl mx-auto p-4 md:p-6 lg:p-8" style="visibility: hidden;">
+        
+        <!-- Header -->
+        <header class="bg-gray-800 rounded-lg p-4 mb-6 shadow-lg">
+            <div class="flex justify-between items-center mb-3">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold text-white">Veridia Blue: The Fiscal Line</h2>
+                    <p class="text-sm text-gray-400">Player: Deputy Chief Alex Serrano</p>
+                </div>
+                <div class="text-right">
+                    <h2 id="quarter-display" class="text-lg md:text-xl font-semibold text-white">Quarter 1</h2>
+                    <p id="date-display" class="text-sm text-gray-400">January 1, 2024</p>
+                </div>
+            </div>
+            <div aria-label="Fiscal Year Progress">
+                <p class="text-xs text-gray-400 text-right mb-1">Fiscal Year Progress</p>
+                <div class="w-full progress-bar-bg rounded-full h-2.5">
+                     <div id="year-progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="progress-bar bg-blue-600 h-2.5 rounded-full" style="width: 0%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left Column: Metrics & Budget -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Stakeholder Panel -->
+                <div class="bg-gray-800 rounded-lg p-4 shadow-lg">
+                    <h3 class="text-lg font-semibold border-b border-gray-700 pb-2 mb-4 text-white">Leadership Score</h3>
+                    <div id="metrics-container" class="space-y-4">
+                        <!-- Metrics will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Budget Dashboard -->
+                <div class="bg-gray-800 rounded-lg p-4 shadow-lg">
+                    <h3 class="text-lg font-semibold border-b border-gray-700 pb-2 mb-4 text-white">Budget Dashboard</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-400">Total Annual Budget:</span>
+                                <span id="total-budget" class="font-mono text-white">$25,000,000</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-400">Expenditures:</span>
+                                <span id="spent-budget" class="font-mono text-red-400">$0</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-400">Contingency Fund:</span>
+                                <span id="contingency-fund" class="font-mono text-green-400">$500,000</span>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                             <div class="flex justify-between text-lg font-bold mb-1">
+                                <span class="text-white">Remaining Funds:</span>
+                                <span id="remaining-budget" class="font-mono text-green-400">$24,500,000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Inbox & News -->
+            <div class="lg:col-span-2 bg-gray-800 rounded-lg shadow-lg min-h-[60vh] flex flex-col">
+                <div class="flex border-b border-gray-700" role="tablist" aria-label="Information Panels">
+                    <button id="tab-inbox" role="tab" aria-selected="true" aria-controls="inbox-panel" class="flex-1 p-3 font-semibold bg-gray-700 text-white">Email Inbox</button>
+                    <button id="tab-news" role="tab" aria-selected="false" aria-controls="news-panel" class="flex-1 p-3 font-semibold text-gray-400">City News Portal</button>
+                </div>
+
+                <!-- Email Inbox -->
+                <div id="inbox-panel" role="tabpanel" aria-labelledby="tab-inbox" class="p-4 space-y-2 overflow-y-auto flex-grow h-96">
+                    <!-- Emails will be injected here -->
+                </div>
+
+                <!-- News Portal -->
+                <div id="news-panel" role="tabpanel" aria-labelledby="tab-news" class="p-4 space-y-3 overflow-y-auto hidden flex-grow h-96" aria-live="polite">
+                     <!-- News items will be injected here -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Decision Modal -->
+    <div id="decision-modal" role="dialog" aria-modal="true" aria-labelledby="modal-email-title" class="fixed inset-0 z-50 items-center justify-center p-4 hidden">
+        <div class="modal-backdrop fixed inset-0"></div>
+        <div class="bg-gray-800 border border-gray-600 rounded-lg shadow-2xl w-full max-w-2xl relative max-h-[90vh] flex flex-col">
+            <div id="modal-email-content" class="p-6 border-b border-gray-700 overflow-y-auto">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="font-bold text-lg text-white" id="modal-email-title"></p>
+                        <p class="text-sm text-gray-400" id="modal-email-sender"></p>
+                    </div>
+                    <p class="text-sm text-gray-500" id="modal-email-date"></p>
+                </div>
+                <div class="text-gray-300 whitespace-pre-wrap" id="modal-email-body"></div>
+            </div>
+            <div class="p-4 bg-gray-800 flex-shrink-0">
+                <h3 class="text-lg font-semibold text-center text-white mb-3" id="decision-prompt"></h3>
+                <div id="decision-options" class="grid grid-cols-1 gap-2">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Outcome Story Modal -->
+    <div id="outcome-modal" role="dialog" aria-modal="true" aria-labelledby="outcome-title" aria-describedby="outcome-story" class="fixed inset-0 z-50 items-center justify-center p-4 hidden">
+        <div class="modal-backdrop fixed inset-0"></div>
+        <div class="bg-gray-800 border border-gray-600 rounded-lg shadow-2xl w-full max-w-2xl relative text-center p-8">
+            <h2 id="outcome-title" class="text-2xl font-bold mb-4 text-white">The Consequences</h2>
+            <p id="outcome-story" class="text-gray-300 mb-6 text-left"></p>
+            <button id="outcome-continue-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Continue</button>
+        </div>
+    </div>
+
+    <!-- End Game Modal -->
+    <div id="end-game-modal" role="dialog" aria-modal="true" aria-labelledby="end-game-title" aria-describedby="end-game-message" class="fixed inset-0 z-50 items-center justify-center p-4 hidden">
+         <div class="modal-backdrop fixed inset-0"></div>
+         <div class="bg-gray-800 border border-gray-600 rounded-lg shadow-2xl w-full max-w-2xl relative text-center p-8 max-h-[90vh] overflow-y-auto">
+            <h2 id="end-game-title" class="text-3xl font-bold mb-4 text-white"></h2>
+            <p id="end-game-message" class="text-gray-300 mb-6"></p>
+            
+            <h3 class="text-xl font-semibold mb-2 text-white">Performance Review</h3>
+            <ul id="end-game-summary" class="text-left text-sm text-gray-300 space-y-2 mb-6 list-disc list-inside bg-gray-900/50 p-4 rounded-lg">
+                <!-- Summary points will be injected here -->
+            </ul>
+
+            <h3 class="text-xl font-semibold mb-4 text-white">Final Leadership Score</h3>
+            <div id="end-game-metrics" class="space-y-2 mb-8 text-left max-w-sm mx-auto"></div>
+            <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Play Again</button>
+         </div>
+    </div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+    // --- GAME STATE ---
+    let gameState = {
+        currentQuarter: 1,
+        currentDate: new Date(2024, 0, 1),
+        currentEventId: 'Q1_START',
+        budget: {
+            total: 25000000,
+            spent: 0,
+            contingency: 500000,
+            get remaining() {
+                return this.total - this.spent - this.contingency
+            }
+        },
+        metrics: {
+            publicSafety: 60,
+            officerMorale: 55,
+            publicTrust: 50,
+            fiscalResponsibility: 70
+        },
+        emails: [],
+        news: [],
+        keyDecisions: [],
+        flags: {
+            unionAngry: false,
+            grantApplied: false,
+            camerasPurchased: false,
+        }
+    };
+
+    // --- UI ELEMENTS ---
+    const quarterDisplay = document.getElementById('quarter-display');
+    const dateDisplay = document.getElementById('date-display');
+    const totalBudgetEl = document.getElementById('total-budget');
+    const spentBudgetEl = document.getElementById('spent-budget');
+    const remainingBudgetEl = document.getElementById('remaining-budget');
+    const contingencyFundEl = document.getElementById('contingency-fund');
+    const yearProgressBar = document.getElementById('year-progress-bar');
+    const metricsContainer = document.getElementById('metrics-container');
+    const inboxPanel = document.getElementById('inbox-panel');
+    const newsPanel = document.getElementById('news-panel');
+    const tabInbox = document.getElementById('tab-inbox');
+    const tabNews = document.getElementById('tab-news');
+    const announcer = document.getElementById('announcer');
+    
+    // Modal Elements
+    const decisionModal = document.getElementById('decision-modal');
+    const modalEmailTitle = document.getElementById('modal-email-title');
+    const modalEmailSender = document.getElementById('modal-email-sender');
+    const modalEmailDate = document.getElementById('modal-email-date');
+    const modalEmailBody = document.getElementById('modal-email-body');
+    const decisionPrompt = document.getElementById('decision-prompt');
+    const decisionOptions = document.getElementById('decision-options');
+
+    // Outcome Modal Elements
+    const outcomeModal = document.getElementById('outcome-modal');
+    const outcomeStory = document.getElementById('outcome-story');
+    const outcomeContinueBtn = document.getElementById('outcome-continue-btn');
+
+    // End Game Modal Elements
+    const endGameModal = document.getElementById('end-game-modal');
+    const endGameTitle = document.getElementById('end-game-title');
+    const endGameMessage = document.getElementById('end-game-message');
+    const endGameMetrics = document.getElementById('end-game-metrics');
+    const endGameSummary = document.getElementById('end-game-summary');
+
+    // Instruction Modal Elements
+    const instructionModal = document.getElementById('instruction-modal');
+    const startGameBtn = document.getElementById('start-game-btn');
+    const simulationContainer = document.getElementById('simulation-container');
+
+    // --- STORY DATA ---
+    // This object contains the entire story, decisions, and consequences.
+    const storyEvents = {
+        'Q1_START': {
+            type: 'decision',
+            email: {
+                sender: 'Chief Miller (Retiring)',
+                title: 'The Keys to the Kingdom',
+                body: "Alex,\n\nThe City Manager has officially handed you the reins for the budget this year. It's your final test before I hang up my hat. Remember, the 15% cut is real and it's going to hurt.\n\nYou can't please everyone. Pick your priorities, and stick to them. Your first big decision is already on your desk: the initial departmental requests.\n\nGood luck. Don't screw it up.\n\n- Miller"
+            },
+            prompt: 'How will you handle the initial budget requests from your department heads?',
+            options: [
+                { 
+                    text: 'Fund new patrol cars & forensics software. Deny pay raises.',
+                    cost: 450000,
+                    outcomeStory: "You sign the purchase orders for the new vehicles and software. The Patrol Captain is relieved, noting that response times should improve. However, a chill runs through the department as news of the pay freeze spreads. You've prioritized equipment over people, a choice that won't be forgotten.",
+                    consequence: () => {
+                        gameState.budget.spent += 450000;
+                        updateMetric('publicSafety', 15);
+                        updateMetric('officerMorale', -20, 'Drastic pay freeze impacts morale.');
+                        updateMetric('fiscalResponsibility', 5);
+                        gameState.flags.unionAngry = true;
+                        gameState.keyDecisions.push("You prioritized new equipment over officer pay, which boosted public safety but severely damaged morale.");
+                        return 'Q1_UNION_ANGRY';
+                    }
+                },
+                {
+                    text: 'Approve the mandatory pay raise. Defer vehicle & software purchases.',
+                    cost: 300000,
+                    outcomeStory: "The news of the pay raise approval spreads quickly, and you receive several informal messages of thanks from officers. But the Head of Investigations warns you that without the forensics software update, high-profile cases will continue to be backlogged, potentially angering the public.",
+                     consequence: () => {
+                        gameState.budget.spent += 300000;
+                        updateMetric('officerMorale', 10, 'Officers appreciate the pay raise.');
+                        updateMetric('publicSafety', -15, 'Aging equipment and slow forensics backlog cases.');
+                        addNews("VPD Patrol Fleet Ages, Raising Maintenance Concerns.");
+                        gameState.keyDecisions.push("You prioritized officer morale by approving pay raises, but this left the department with aging equipment.");
+                        return 'Q1_BUSINESS_COMPLAINT';
+                    }
+                },
+                {
+                    text: 'Attempt a compromise: Half the vehicle fleet, partial pay raise.',
+                    cost: 375000,
+                    outcomeStory: "Your attempt to please everyone seems to have pleased no one. The union considers a partial raise an insult, and the Patrol Captain is frustrated that the fleet issues are only halfway solved. You've spent a significant amount of capital for minimal goodwill.",
+                     consequence: () => {
+                        gameState.budget.spent += 375000;
+                        updateMetric('officerMorale', -5, "A partial raise is seen as an insult.");
+                        updateMetric('publicSafety', -5, "Some new cars help, but the fleet is still strained.");
+                        updateMetric('fiscalResponsibility', -5);
+                        gameState.flags.unionAngry = true;
+                        gameState.keyDecisions.push("Your attempt at a compromise left both sides unhappy and proved to be a fiscally inefficient choice.");
+                        return 'Q1_UNION_ANGRY';
+                    }
+                }
+            ]
+        },
+        'Q1_UNION_ANGRY': {
+            type: 'event',
+            email: {
+                sender: 'Sgt. O\'Malley, Police Union Rep',
+                title: 'FORMAL GRIEVANCE - Contract Violation',
+                body: "Deputy Chief,\n\nDenying the contracted 2% pay raise is a slap in the face to every officer putting their life on the line. Morale is at an all-time low. We are filing a formal grievance with the city. Expect to hear from our lawyers.\n\nThis is not how you build trust with your people."
+            },
+            nextEventId: 'Q1_BUSINESS_COMPLAINT'
+        },
+        'Q1_BUSINESS_COMPLAINT': {
+            type: 'event',
+            nextEventId: 'Q2_START',
+            email: {
+                sender: 'Downtown Business Association',
+                title: 'URGENT: Rise in Property Crime',
+                body: 'Deputy Chief Serrano,\n\nThe recent string of burglaries in the downtown district is unacceptable. Our members are losing thousands and customers are afraid. We are paying taxes for protection, and we are not receiving it. What is the VPD doing to address this? We need more patrols, now.'
+            },
+            onLoad: () => { advanceQuarter(); }
+        },
+        'Q2_START': {
+            type: 'decision',
+            email: {
+                sender: 'City Grants Coordinator',
+                title: 'FW: Federal Grant Opportunity - Tech & Policing',
+                body: "Alex,\n\nSharing this opportunity. It's a long shot, and the application is a beast, but the 'Safer Streets' federal grant could bring in serious money for technology upgrades. It might be exactly what we need for that predictive policing software you mentioned.\n\nTo apply, you'd need to dedicate significant staff hours, probably pulling a skilled Lieutenant off active cases for a couple of weeks to write the proposal. Let me know if you want to pursue it. Deadline is next month."
+            },
+            prompt: 'A federal grant could solve your tech problems, but the application requires pulling a lieutenant off active cases during a crime wave. What do you do?',
+            options: [
+                {
+                    text: 'Pursue the grant. The potential reward is worth the short-term risk.',
+                    cost: 0,
+                    outcomeStory: "You assign Lt. Miller to the grant proposal. He's one of your best investigators, and his absence is immediately felt in the daily crime briefings. The Head of Investigations is stressed, but understands the long-term play. Now, you can only wait and hope the gamble pays off.",
+                    consequence: () => {
+                        gameState.flags.grantApplied = true;
+                        updateMetric('publicSafety', -5, 'Investigations are strained by pulling a lieutenant.');
+                        updateMetric('fiscalResponsibility', 5);
+                        addNews("VPD Seeks Federal Grant to Combat Crime Wave.");
+                        // 60% chance of success
+                        if(Math.random() < 0.6) {
+                            gameState.keyDecisions.push("You took a calculated risk to secure a federal grant, successfully bringing in crucial external funding.");
+                            return 'Q2_GRANT_SUCCESS';
+                        } else {
+                            gameState.keyDecisions.push("Your gamble on a federal grant failed, wasting valuable staff hours during a crime wave.");
+                            return 'Q2_GRANT_FAIL';
+                        }
+                    }
+                },
+                {
+                    text: 'Ignore the grant. Focus all resources on the current crime wave.',
+                    cost: 0,
+                    outcomeStory: "You decide against the grant, keeping all personnel focused on active cases. The crime wave is your priority, and the decision boosts the morale of the overworked investigations division. The City's grant coordinator sends a terse email noting the missed opportunity.",
+                    consequence: () => {
+                        updateMetric('publicSafety', 5, 'All hands on deck helps manage the current crisis.');
+                        updateMetric('fiscalResponsibility', -10, 'Missed opportunity for external funding.');
+                        gameState.keyDecisions.push("You chose to ignore a potential source of funding, which was seen as fiscally short-sighted.");
+                        return 'Q3_START';
+                    }
+                }
+            ]
+        },
+        'Q2_GRANT_SUCCESS': {
+            type: 'event',
+            email: {
+                sender: 'U.S. Department of Justice',
+                title: 'Congratulations: Safer Streets Grant Awarded',
+                body: 'Dear Deputy Chief Serrano,\n\nWe are pleased to inform you that the Veridia Police Department has been awarded a grant of $750,000 for the implementation of new policing technologies. Funds will be disbursed next quarter.'
+            },
+            onLoad: () => {
+                gameState.budget.total += 750000;
+                updateMetric('fiscalResponsibility', 20, "Secured significant external funding.");
+                updateMetric('officerMorale', 10, "New tech improves officer effectiveness and safety.");
+                advanceQuarter();
+            },
+            nextEventId: 'Q3_START'
+        },
+        'Q2_GRANT_FAIL': {
+            type: 'event',
+            email: {
+                sender: 'U.S. Department of Justice',
+                title: 'Update: Safer Streets Grant Application',
+                body: 'Dear Deputy Chief Serrano,\n\nThank you for your application. Due to the high volume of qualified applicants, we regret to inform you that your proposal was not selected for funding at this time.'
+            },
+            onLoad: () => {
+                updateMetric('fiscalResponsibility', -5, "Wasted resources on a failed grant application.");
+                updateMetric('officerMorale', -5, "Officers are frustrated by the lack of new tools.");
+                advanceQuarter();
+            },
+            nextEventId: 'Q3_START'
+        },
+        'Q3_START': {
+             type: 'decision',
+             email: {
+                sender: 'City Manager Thompson',
+                title: 'URGENT: Public Unrest',
+                body: "Alex,\n\nThe officer-involved incident last night has the city on a knife's edge. The body camera footage is all over the news and people are demanding action. The Veridia Community Action group is calling for a full, department-wide purchase of new advanced body-cams and mandatory expanded de-escalation training.\n\nThis is a massive unbudgeted expense, but we are in a powder keg situation. We have to show we are listening. Find the money. Fix this."
+             },
+             prompt: 'Public outcry over a critical incident demands an immediate, expensive response. How do you fund it?',
+             options: [
+                 {
+                    text: 'Fund new cameras AND training. Liquidate the entire contingency fund.',
+                    cost: 800000,
+                    outcomeStory: "You drain the contingency fund to purchase the new equipment and schedule the training. The move is praised by community leaders and makes the front page of the Veridia Times. In a private call, the City Manager commends your decisiveness but warns you, 'You're flying without a net now, Alex. Don't let anything else go wrong.'",
+                    consequence: () => {
+                        let cost = 800000;
+                        if (gameState.budget.contingency < cost) {
+                            gameState.budget.spent += (cost - gameState.budget.contingency);
+                            gameState.budget.contingency = 0;
+                        } else {
+                            gameState.budget.contingency -= cost;
+                        }
+                        updateMetric('publicTrust', 25, "Decisive action reassures the public.");
+                        updateMetric('fiscalResponsibility', -30, "Wiping out the contingency fund is a massive risk.");
+                        gameState.flags.camerasPurchased = true;
+                        gameState.keyDecisions.push("During a crisis, you took decisive action to improve public trust, but at the cost of your entire contingency fund—a major fiscal risk.");
+                        return 'Q3_TRUST_RESPONSE';
+                    }
+                 },
+                 {
+                    text: 'Fund only the expanded training. It\'s cheaper and still shows action.',
+                    cost: 200000,
+                    outcomeStory: "You approve the funding for de-escalation training but hold off on the expensive camera systems. While the officers appreciate the investment in their skills, community activists are furious, accusing the VPD of making superficial gestures instead of meaningful change. The media portrays your response as weak.",
+                    consequence: () => {
+                        gameState.budget.spent += 200000;
+                        updateMetric('publicTrust', -10, "The public sees this as a half-measure.");
+                        updateMetric('officerMorale', 5, 'Officers welcome more training.');
+                        addNews("VPD Opts for Half-Measures in Face of Crisis, Activists Say.");
+                        gameState.keyDecisions.push("Your 'half-measure' response to a public trust crisis failed to satisfy community leaders and damaged the department's reputation.");
+                        return 'Q4_START';
+                    }
+                 },
+                 {
+                    text: 'Petition the City Council for emergency funds. It\'s a political gamble.',
+                    cost: 0,
+                    outcomeStory: "You draft a formal request to the City Council, laying out the situation and the need for emergency funding. This shifts the immediate pressure from your budget to the politicians. Some council members see it as strong leadership, while others view it as a failure to manage your own department. Your fate is in their hands.",
+                    consequence: () => {
+                        // 50% chance of success
+                        if(Math.random() < 0.5) {
+                            gameState.keyDecisions.push("You successfully navigated city politics to secure emergency funding, though it came with future budget cuts.");
+                            return 'Q3_COUNCIL_YES';
+                        } else {
+                            gameState.keyDecisions.push("Your attempt to get emergency funds from the City Council failed, making the department look ineffective.");
+                            return 'Q3_COUNCIL_NO';
+                        }
+                    }
+                 }
+             ]
+        },
+        'Q3_TRUST_RESPONSE': {
+            type: 'event',
+            email: {
+                sender: 'Veridia Community Action',
+                title: 'A Step in the Right Direction',
+                body: 'Deputy Chief Serrano,\n\nWe are pleased to see the department take our concerns seriously with the purchase of new body cameras and commitment to training. This is a crucial first step towards transparency and accountability. We will be watching closely to ensure these promises are kept.'
+            },
+            onLoad: () => { advanceQuarter(); },
+            nextEventId: 'Q4_START'
+        },
+        'Q3_COUNCIL_YES': {
+            type: 'event',
+            email: {
+                sender: 'City Council Clerk',
+                title: 'Emergency Funding Approved with Conditions',
+                body: 'Deputy Chief Serrano, The City Council has approved your request for $800,000 in emergency funding. However, this approval is conditional on an additional 5% budget cut for the VPD in the next fiscal year to replenish city reserves.'
+            },
+            onLoad: () => {
+                gameState.budget.total += 800000; // a wash, since we spend it immediately
+                gameState.budget.spent += 800000;
+                updateMetric('publicTrust', 15);
+                updateMetric('fiscalResponsibility', -15, "Secured funds, but at a high future cost.");
+                gameState.flags.camerasPurchased = true;
+                advanceQuarter();
+            },
+            nextEventId: 'Q4_START'
+        },
+        'Q3_COUNCIL_NO': {
+            type: 'event',
+            email: {
+                sender: 'City Council Clerk',
+                title: 'Emergency Funding Request Denied',
+                body: 'Deputy Chief Serrano, The City Council has denied your request for emergency funding. The official statement cited the city\'s current fiscal crisis and the need for all departments to manage their allocated budgets.'
+            },
+            onLoad: () => {
+                updateMetric('publicTrust', -20, 'The inability to act decisively erodes public confidence.');
+                addNews("City Council Denies VPD Emergency Funding, Public Anger Grows.");
+                advanceQuarter();
+            },
+            nextEventId: 'Q4_START'
+        },
+        'Q4_START': {
+            type: 'decision',
+            email: {
+                sender: 'City Manager Thompson',
+                title: 'Next Year\'s Budget Proposal',
+                body: "Alex,\n\nIt's been a tough year. Now for the final piece: your budget proposal for next year. This is your chance to set the strategic direction for the department. Your vision for the future of the VPD.\n\nThis proposal, along with your performance this year, will be the deciding factors in whether you get the Chief's badge. Make it count."
+            },
+            prompt: 'This is your final test. What is your strategic vision for next year\'s budget?',
+            options: [
+                {
+                    text: 'Propose a lean, austerity budget, proving fiscal discipline.',
+                    cost: 0,
+                    outcomeStory: "Your proposal is a masterclass in fiscal restraint. You highlight efficiencies and make further cuts, showing the City Manager you can lead in lean times. However, the proposal offers no relief for your officers, and the union privately calls your leadership 'unsustainable'.",
+                    consequence: () => {
+                        updateMetric('fiscalResponsibility', 20);
+                        updateMetric('officerMorale', -10);
+                        gameState.keyDecisions.push("Your final proposal demonstrated strong fiscal discipline, which was valued by city leadership.");
+                        return 'END_GAME';
+                    }
+                },
+                {
+                    text: 'Argue for a budget increase, using this year\'s data to show the cuts were unsustainable.',
+                    cost: 0,
+                    outcomeStory: "You build a compelling case, using this year's crime statistics and morale surveys to argue that the 15% cut was detrimental to public safety. Your department heads rally behind you. The City Manager is skeptical, seeing it as a request for more money in a city that has none.",
+                     consequence: () => {
+                        updateMetric('fiscalResponsibility', -15);
+                        updateMetric('publicSafety', 10);
+                        updateMetric('officerMorale', 10);
+                        gameState.keyDecisions.push("You advocated for your officers and public safety by requesting a budget increase, but it was seen as fiscally irresponsible.");
+                        return 'END_GAME';
+                    }
+                },
+                {
+                    text: 'Request a significant investment in a new data analysis unit for long-term efficiency.',
+                    cost: 0,
+                    outcomeStory: "You propose a bold, forward-thinking initiative. A new data analysis unit would be expensive upfront, but you argue it will lead to more effective policing and long-term cost savings. The City Manager is intrigued by your innovative approach, seeing a potential leader with a real vision.",
+                    consequence: () => {
+                        updateMetric('fiscalResponsibility', 5);
+                        updateMetric('publicSafety', 15, 'Long-term strategic thinking is valued.');
+                        gameState.keyDecisions.push("Your forward-thinking proposal for a long-term strategic investment showed true leadership vision.");
+                        return 'END_GAME';
+                    }
+                }
+            ]
+        },
+        'END_GAME': {
+            type: 'end',
+            onLoad: () => { showEndGame(); }
+        }
+    };
+
+    // --- ACCESSIBILITY & MODAL LOGIC ---
+    let lastFocusedElement;
+
+    function openModal(modal) {
+        lastFocusedElement = document.activeElement;
+        modal.style.display = 'flex';
+        document.body.classList.add('overflow-hidden');
+        
+        const focusableElements = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (focusableElements.length === 0) return;
+        
+        const firstFocusableElement = focusableElements[0];
+        const lastFocusableElement = focusableElements[focusableElements.length - 1];
+
+        firstFocusableElement.focus();
+
+        const trapFocus = (e) => {
+            if (e.key !== 'Tab') return;
+            if (e.shiftKey) { // Shift + Tab
+                if (document.activeElement === firstFocusableElement) {
+                    lastFocusableElement.focus();
+                    e.preventDefault();
+                }
+            } else { // Tab
+                if (document.activeElement === lastFocusableElement) {
+                    firstFocusableElement.focus();
+                    e.preventDefault();
+                }
+            }
+        };
+        modal.addEventListener('keydown', trapFocus);
+
+        // Store the listener directly on the element, not in the dataset
+        modal.trapFocusListener = trapFocus;
+    }
+
+    function closeModal(modal) {
+        const trapFocusListener = modal.trapFocusListener;
+        if (trapFocusListener) {
+            modal.removeEventListener('keydown', trapFocusListener);
+        }
+        modal.style.display = 'none';
+        document.body.classList.remove('overflow-hidden');
+        lastFocusedElement?.focus();
+    }
+
+    function announce(message) {
+        announcer.textContent = message;
+        // Clear it after a moment so it can be re-announced later if the same message needs to be read
+        setTimeout(() => {
+            announcer.textContent = '';
+        }, 1000);
+    }
+    
+    // Global escape key listener
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const openDialog = document.querySelector('[role="dialog"][style*="display: flex"]');
+            if (openDialog) {
+                // Critical path modals should not be escapable
+                if (openDialog.id === 'outcome-modal' || openDialog.id === 'end-game-modal') {
+                    return; 
+                }
+                closeModal(openDialog);
+            }
+        }
+    });
+
+    // --- GAME LOGIC ---
+
+    function init() {
+        // The instruction modal is already open on page load.
+        // This function sets up the first email/decision for when the game starts.
+        const startEvent = storyEvents[gameState.currentEventId];
+        addEmail(startEvent.email, true);
+        renderAll();
+    }
+
+    function renderAll() {
+        renderDateAndQuarter();
+        renderBudget();
+        renderMetrics();
+        renderInbox();
+        renderNews();
+        renderYearProgress();
+    }
+    
+    function formatDate(date) {
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function renderDateAndQuarter() {
+        quarterDisplay.textContent = `Quarter ${gameState.currentQuarter}`;
+        dateDisplay.textContent = formatDate(gameState.currentDate);
+    }
+
+    function renderYearProgress() {
+        // Progress is based on the start of the current quarter.
+        // Q1 starts at 0%, Q2 at 25%, Q3 at 50%, Q4 at 75%.
+        // We'll set it to 100% at the end game screen.
+        const progress = (gameState.currentQuarter - 1) * 25;
+        yearProgressBar.style.width = `${progress}%`;
+        yearProgressBar.setAttribute('aria-valuenow', progress);
+    }
+
+    function renderBudget() {
+        totalBudgetEl.textContent = formatCurrency(gameState.budget.total);
+        spentBudgetEl.textContent = formatCurrency(gameState.budget.spent);
+        contingencyFundEl.textContent = formatCurrency(gameState.budget.contingency);
+        remainingBudgetEl.textContent = formatCurrency(gameState.budget.remaining);
+    }
+    
+    const metricConfig = {
+        publicSafety: { label: 'Public Safety', icon: '🛡️' },
+        officerMorale: { label: 'Officer Morale', icon: '😊' },
+        publicTrust: { label: 'Public Trust', icon: '🤝' },
+        fiscalResponsibility: { label: 'Fiscal Responsibility', icon: '💰' }
+    };
+    
+    function renderMetrics() {
+        metricsContainer.innerHTML = '';
+        for (const key in gameState.metrics) {
+            const value = gameState.metrics[key];
+            const config = metricConfig[key];
+            let colorClass = 'bg-yellow-500';
+            if (value >= 75) colorClass = 'bg-green-500';
+            else if (value < 40) colorClass = 'bg-red-500';
+            
+            const metricEl = document.createElement('div');
+            metricEl.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span id="metric-label-${key}" class="text-sm font-medium text-gray-300">${config.icon} ${config.label}</span>
+                    <span class="text-sm font-bold text-white">${value}%</span>
+                </div>
+                <div class="w-full progress-bar-bg rounded-full h-2.5">
+                    <div class="progress-bar h-2.5 rounded-full ${colorClass}" role="progressbar" aria-labelledby="metric-label-${key}" aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="100" style="width: ${value}%"></div>
+                </div>
+            `;
+            metricsContainer.appendChild(metricEl);
+        }
+    }
+
+    function renderInbox() {
+        inboxPanel.innerHTML = '';
+        let hasVisibleEmails = false;
+        [...gameState.emails].reverse().forEach((email, reversedIndex) => {
+            const originalEmailId = gameState.emails.length - 1 - reversedIndex;
+
+            // Only show emails that are decisions for the player.
+            if (!email.isDecision) {
+                return; // Skip non-actionable info emails
+            }
+            hasVisibleEmails = true;
+
+            const emailEl = document.createElement('div');
+            emailEl.dataset.emailId = originalEmailId;
+
+            if (email.actioned) {
+                emailEl.className = `p-3 rounded-lg bg-gray-800 opacity-70`;
+                emailEl.innerHTML = `
+                    <div class="flex justify-between text-sm">
+                        <p class="font-semibold text-gray-400 truncate flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M7.707 3.293a1 1 0 010 1.414L5.414 7H11a7 7 0 017 7v2a1 1 0 11-2 0v-2a5 5 0 00-5-5H5.414l2.293 2.293a1 1 0 11-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            ${email.sender}
+                        </p>
+                        <p class="text-gray-500 flex-shrink-0 ml-2">${formatDate(email.date)}</p>
+                    </div>
+                    <p class="text-sm text-gray-500 truncate pl-7">${email.title}</p>
+                `;
+            } else {
+                emailEl.className = `email-item p-3 rounded-lg cursor-pointer hover:bg-gray-700/50 ${email.unread ? 'unread' : 'bg-gray-800'}`;
+                emailEl.innerHTML = `
+                    <div class="flex justify-between text-sm">
+                        <p class="font-semibold text-white truncate">${email.sender}</p>
+                        <p class="text-gray-500 flex-shrink-0 ml-2">${formatDate(email.date)}</p>
+                    </div>
+                    <p class="text-sm text-gray-400 truncate">${email.title}</p>
+                `;
+                if (email.isDecision) {
+                    emailEl.addEventListener('click', () => openEmail(originalEmailId));
+                }
+            }
+            inboxPanel.appendChild(emailEl);
+        });
+        if (!hasVisibleEmails) {
+            inboxPanel.innerHTML = `<p class="text-center text-gray-500 mt-8">Your inbox is empty.</p>`;
+        }
+    }
+    
+    function renderNews() {
+        newsPanel.innerHTML = '';
+        [...gameState.news].reverse().forEach(newsItem => {
+            const newsEl = document.createElement('div');
+            newsEl.className = 'bg-gray-700/50 p-3 rounded-lg';
+            newsEl.innerHTML = `
+                <p class="font-semibold text-blue-400">Veridia Times</p>
+                <h4 class="font-bold text-white">${newsItem.headline}</h4>
+                <p class="text-xs text-gray-500">${formatDate(newsItem.date)}</p>
+            `;
+            newsPanel.appendChild(newsEl);
+        });
+         if (gameState.news.length === 0) {
+            newsPanel.innerHTML = `<p class="text-center text-gray-500 mt-8">No breaking news.</p>`;
+        }
+    }
+
+    function openEmail(emailId) {
+        const email = gameState.emails[emailId];
+        if (!email || !email.isDecision) return;
+
+        email.unread = false;
+        const event = storyEvents[email.eventId];
+
+        modalEmailTitle.textContent = email.title;
+        modalEmailSender.textContent = `From: ${email.sender}`;
+        modalEmailDate.textContent = formatDate(email.date);
+        modalEmailBody.textContent = email.body;
+        
+        decisionPrompt.textContent = event.prompt;
+        decisionOptions.innerHTML = '';
+        event.options.forEach(option => {
+            const button = document.createElement('button');
+            button.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors text-sm text-left';
+            
+            let buttonText = option.text;
+            if (option.cost > 0) {
+                 buttonText += ` <span class="block text-xs font-mono text-yellow-200 mt-1">Cost: ${formatCurrency(option.cost)}</span>`;
+            } else {
+                 buttonText += ` <span class="block text-xs font-mono text-gray-400 mt-1">Cost: $0</span>`;
+            }
+
+            button.innerHTML = buttonText;
+            button.onclick = () => {
+                closeModal(decisionModal);
+                showOutcomeModal(option.outcomeStory, option.consequence, emailId);
+            };
+            decisionOptions.appendChild(button);
+        });
+        
+        openModal(decisionModal);
+        renderInbox();
+    }
+    
+    function showOutcomeModal(story, consequenceCallback, emailId) {
+        outcomeStory.textContent = story;
+        openModal(outcomeModal);
+
+        outcomeContinueBtn.onclick = () => {
+            closeModal(outcomeModal);
+            if (emailId != null && gameState.emails[emailId]) {
+                gameState.emails[emailId].actioned = true;
+            }
+            const nextEventId = consequenceCallback();
+            advanceStory(nextEventId);
+        };
+    }
+
+    function advanceStory(eventId) {
+        gameState.currentEventId = eventId;
+        const event = storyEvents[eventId];
+        
+        if (event.onLoad) {
+            event.onLoad();
+        }
+
+        renderAll();
+
+        if (event.type === 'event') {
+            addEmail(event.email);
+            if(event.nextEventId) {
+                // Automatically move to the next event in the chain
+                setTimeout(() => advanceStory(event.nextEventId), 1000); 
+            }
+        } else if (event.type === 'decision') {
+            addEmail(event.email, true, eventId);
+        } else if (event.type === 'end') {
+            // End game modal is shown by its own logic
+        }
+    }
+
+    function addEmail(emailData, isDecision = false, eventId = null) {
+        advanceTime(7); // Advance time by 7 days for each new email
+        const newEmail = {
+            ...emailData,
+            date: new Date(gameState.currentDate),
+            unread: true,
+            isDecision,
+            actioned: false,
+            eventId: eventId || gameState.currentEventId,
+        };
+        gameState.emails.push(newEmail);
+        if (isDecision) {
+            announce(`New decision email received from ${emailData.sender}. Subject: ${emailData.title}`);
+        }
+        renderInbox();
+    }
+    
+    function addNews(headline) {
+        gameState.news.push({ headline, date: new Date(gameState.currentDate) });
+        renderNews();
+    }
+    
+    function advanceTime(days) {
+        gameState.currentDate.setDate(gameState.currentDate.getDate() + days);
+    }
+    
+    function advanceQuarter() {
+        gameState.currentQuarter++;
+        gameState.currentDate = new Date(2024, (gameState.currentQuarter - 1) * 3, 1);
+        const newsHeadline = `New Quarter Begins: Economic Outlook Remains Challenging for Veridia`;
+        addNews(newsHeadline);
+        announce(`Fiscal Year Progress: Quarter ${gameState.currentQuarter} has begun.`);
+    }
+
+    function updateMetric(metric, change, reason = '') {
+        const oldValue = gameState.metrics[metric];
+        let newValue = oldValue + change;
+        newValue = Math.max(0, Math.min(100, newValue));
+        gameState.metrics[metric] = newValue;
+        announce(`${metricConfig[metric].label} changed to ${newValue} percent.`);
+    }
+    
+    function showEndGame() {
+        yearProgressBar.style.width = '100%';
+        yearProgressBar.setAttribute('aria-valuenow', 100);
+        const leadershipScore = Math.round((gameState.metrics.publicSafety + gameState.metrics.officerMorale + gameState.metrics.publicTrust + gameState.metrics.fiscalResponsibility) / 4);
+        
+        // Populate the performance review
+        endGameSummary.innerHTML = '';
+        gameState.keyDecisions.forEach(decision => {
+            const li = document.createElement('li');
+            li.textContent = decision;
+            endGameSummary.appendChild(li);
+        });
+
+        if (leadershipScore >= 65) {
+            endGameTitle.textContent = "Congratulations, Chief Serrano!";
+            endGameTitle.classList.add('text-green-400');
+            endGameMessage.textContent = "Your steady leadership and strategic financial management through a difficult year have proven your capability. The City Manager has officially offered you the position of Chief of the Veridia Police Department. The city is in good hands.";
+            const finalLi = document.createElement('li');
+            finalLi.innerHTML = `<strong>Ultimately, your balanced approach led to a successful year and earned you the promotion.</strong>`;
+            endGameSummary.appendChild(finalLi);
+        } else {
+            endGameTitle.textContent = "A Difficult Decision";
+            endGameTitle.classList.add('text-yellow-400');
+            endGameMessage.textContent = "While your efforts during a trying year are appreciated, the City Manager has decided to look for an external candidate for the Chief position. Your tenure as Deputy Chief will continue, but this was a missed opportunity. The lessons learned will undoubtedly shape your future.";
+            const finalLi = document.createElement('li');
+            finalLi.innerHTML = `<strong>Ultimately, the combination of these factors led to the City Manager seeking other candidates for the Chief position.</strong>`;
+            endGameSummary.appendChild(finalLi);
+        }
+        
+        endGameMetrics.innerHTML = '';
+        for (const key in gameState.metrics) {
+            const value = gameState.metrics[key];
+            const config = metricConfig[key];
+            const metricEl = document.createElement('div');
+            metricEl.className = 'flex justify-between items-center bg-gray-700 p-2 rounded';
+            metricEl.innerHTML = `
+                <span>${config.icon} ${config.label}</span>
+                <span class="font-bold">${value}%</span>
+            `;
+            endGameMetrics.appendChild(metricEl);
+        }
+        
+        openModal(endGameModal);
+    }
+    
+    function formatCurrency(num) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(num);
+    }
+
+    // --- TAB SWITCHING ---
+    const tabs = document.querySelectorAll('[role="tab"]');
+    const tabPanels = document.querySelectorAll('[role="tabpanel"]');
+
+    const switchTab = (newTab) => {
+        tabs.forEach(tab => {
+            tab.setAttribute('aria-selected', 'false');
+            tab.classList.remove('bg-gray-700', 'text-white');
+            tab.classList.add('text-gray-400');
+        });
+        tabPanels.forEach(panel => {
+            panel.classList.add('hidden');
+        });
+
+        newTab.setAttribute('aria-selected', 'true');
+        newTab.classList.add('bg-gray-700', 'text-white');
+        newTab.classList.remove('text-gray-400');
+        const controlledPanel = document.getElementById(newTab.getAttribute('aria-controls'));
+        controlledPanel.classList.remove('hidden');
+        controlledPanel.focus();
+    };
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => switchTab(tab));
+        tab.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                const currentIndex = Array.from(tabs).indexOf(e.target);
+                const nextIndex = e.key === 'ArrowRight' 
+                    ? (currentIndex + 1) % tabs.length 
+                    : (currentIndex - 1 + tabs.length) % tabs.length;
+                tabs[nextIndex].focus();
+                switchTab(tabs[nextIndex]);
+            }
+        });
+    });
+
+    // --- INITIALIZE GAME ---
+    startGameBtn.addEventListener('click', () => {
+        closeModal(instructionModal);
+        simulationContainer.style.visibility = 'visible';
+        init();
+    });
+
+    // Manually display the instruction modal without starting game logic yet.
+    // The init() function will be called only when the start button is clicked.
+    openModal(instructionModal);
+
+});
+</script>
+
+</body>
+</html>
+
+
+
