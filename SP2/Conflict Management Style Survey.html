@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conflict Management Style Survey</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone@7.23.9/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Input number hide arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="react">
+        const questionsData = [
+            {
+                id: 1,
+                situation: "Upon experiencing strong feelings in a conflict situation, you would:",
+                options: {
+                    A: "Enjoy the emotional release and sense of exhilaration and accomplishment.",
+                    B: "Enjoy the strategizing involved and the challenge of the conflict.",
+                    C: "Become serious about how others are feeling and thinking.",
+                    D: "Find it frightening because you do not accept that differences can be discussed without someone's getting hurt.",
+                    E: "Become convinced that there is nothing you can do to resolve the issue."
+                }
+            },
+            {
+                id: 2,
+                situation: "Consider the following statements and rate them in terms of how characteristic they are of your personal beliefs:",
+                options: {
+                    A: "Life is conquered by those who believe in winning.",
+                    B: "Winning is rarely possible in conflict.",
+                    C: "No one has the final answer to anything, but each has a piece to contribute.",
+                    D: "In the last analysis, it is wise to turn the other cheek.",
+                    E: "It is useless to attempt to change a person who seems locked into an opposing view."
+                }
+            },
+            {
+                id: 3,
+                situation: "What is the best result that you expect from conflict?",
+                options: {
+                    A: "Conflict helps people face the fact that one answer is better than others.",
+                    B: "Conflict results in canceling out extremes of thinking so that a strong middle ground can be reached.",
+                    C: "Conflict clears the air and enhances commitment and results.",
+                    D: "Conflict demonstrates the absurdity of self-centeredness and draws people closer together in their commitment to each other.",
+                    E: "Conflict lessens complacency and assigns blame where it belongs."
+                }
+            },
+            {
+                id: 4,
+                situation: "When you are the person with the greater authority in a conflict situation, you would:",
+                options: {
+                    A: "Put it straight, letting the other know your view.",
+                    B: "Try to negotiate the best settlement you can get.",
+                    C: "Ask to hear the other's feelings and suggest that a position be found that both might be willing to try.",
+                    D: "Go along with the other, providing support where you can.",
+                    E: "Keep the encounter impersonal, citing rules if they apply."
+                }
+            },
+            {
+                id: 5,
+                situation: "When someone you care for takes an unreasonable position, you would:",
+                options: {
+                    A: "Lay it on the line, telling him or her that you don't like it.",
+                    B: "Let him or her know in casual, subtle ways that you are not pleased; possibly distract with humor; and avoid a direct confrontation.",
+                    C: "Call attention to the conflict and explore a mutually acceptable solution.",
+                    D: "Try to keep your misgivings to yourself.",
+                    E: "Let your actions speak for you by indicating depression or lack of interest."
+                }
+            },
+            {
+                id: 6,
+                situation: "When you become angry at a friend or colleague, you would:",
+                options: {
+                    A: "Just explode without giving it much thought.",
+                    B: "Try to smooth things over with a good story.",
+                    C: "Express your anger and invite him or her to respond.",
+                    D: "Try to compensate for your anger by acting the opposite of what you are feeling.",
+                    E: "Remove yourself from the situation."
+                }
+            },
+            {
+                id: 7,
+                situation: "When you find yourself disagreeing with other members of a group on an important issue, you would:",
+                options: {
+                    A: "Stand by your convictions and defend your position.",
+                    B: "Appeal to the logic of the group in the hope of convincing at least a majority that you are right.",
+                    C: "Explore points of agreement and disagreement and the feelings of the group's members, and then search for alternatives that take everyone's views into account.",
+                    D: "Go along with the rest of the group.",
+                    E: "Not participate in the discussion and not feel bound by any decision reached."
+                }
+            },
+            {
+                id: 8,
+                situation: "When a single group member takes a position in opposition to the rest of the group, you would:",
+                options: {
+                    A: "Point out publicly that the dissenting member is blocking the group and suggest that the group move on without him or her if necessary.",
+                    B: "Make sure the dissenting member has a chance to communicate his or her objections so that a compromise can be reached.",
+                    C: "Try to uncover why the dissenting member views the issue differently, so that the group's members can reevaluate their own positions.",
+                    D: "Encourage the group's members to set the conflict aside and go on to more agreeable items on the agenda.",
+                    E: "Remain silent, because it is best to avoid becoming involved."
+                }
+            },
+            {
+                id: 9,
+                situation: "When you see conflict emerging in a group, you would:",
+                options: {
+                    A: "Push for a quick decision to ensure that the task is completed.",
+                    B: "Avoid outright confrontation by moving the discussion toward a middle ground.",
+                    C: "Share with the group your impression of what is going on, so that the nature of the impending conflict can be discussed.",
+                    D: "Forestall or divert the conflict before it emerges by relieving the tension with humor.",
+                    E: "Stay out of the conflict as long as it is of no concern to you."
+                }
+            },
+            {
+                id: 10,
+                situation: "In handling conflict between your group and another, you would:",
+                options: {
+                    A: "Anticipate areas of resistance and prepare responses to objections prior to open conflict.",
+                    B: "Encourage your group's members to be prepared by identifying in advance areas of possible compromise.",
+                    C: "Recognize that conflict is healthy and press for the identification of shared concerns and/or goals.",
+                    D: "Promote harmony on the grounds that the only real result of conflict is the destruction of friendly relations.",
+                    E: "Have your group submit the issue to an impartial arbitrator."
+                }
+            },
+            {
+                id: 11,
+                situation: "In selecting a member of your group to represent you in negotiating with another group, you would choose a person who:",
+                options: {
+                    A: "Knows the rationale of your group's position and would press vigorously for your group's point of view.",
+                    B: "Would see that most of your group's judgments were incorporated into the final negotiated decision without alienating too many members of either group.",
+                    C: "Would best represent the ideas of your group, evaluate these in view of judgments of the other group, and then emphasize problem-solving approaches to the conflict.",
+                    D: "Is most skillful in interpersonal relations and would be openly cooperative and tentative in his or her approach.",
+                    E: "Would present your group's case accurately, while not making commitments that might result in obligating your group to a significantly changed position."
+                }
+            },
+            {
+                id: 12,
+                situation: "In your view, what might be the reason for the failure of one group to collaborate with another?",
+                options: {
+                    A: "Lack of a clearly stated position, or failure to back up the group's position.",
+                    B: "Tendency of groups to force their leadership or representatives to abide by the group's decision, as opposed to promoting flexibility, which would facilitate compromise.",
+                    C: "Tendency of groups to enter negotiations with a win/lose perspective.",
+                    D: "Lack of motivation on the part of the group's membership to live peacefully with the other group.",
+                    E: "Irresponsible behavior on the part of the group's leadership, resulting in the leaders' placing emphasis on maintaining their own power positions rather than addressing the issues involved."
+                }
+            }
+        ];
+
+        const stylesData = {
+            C: {
+                name: "Collaborator",
+                animal: "Owl",
+                subtitle: "I win, you win",
+                description: "Owls highly value their own goals and relationships. They view conflict as a problem to be solved and seek a solution that achieves both their goals and the goals of the other person. Owls see conflicts as a means of improving relationships by reducing tensions. They are not satisfied until a solution is found that achieves their goals and the other person's goals.",
+                color: "bg-blue-500",
+                lightColor: "bg-blue-50 border-blue-200",
+                textColor: "text-blue-800"
+            },
+            B: {
+                name: "Compromiser",
+                animal: "Fox",
+                subtitle: "You bend, I bend",
+                description: "Foxes are moderately concerned with their own goals and their relationship with others. They seek a compromise; they give up part of their goals and persuade the other person to give up part of theirs. They seek a middle ground where both sides gain something. They are willing to sacrifice part of their goals and relationships in order to find agreement for the common good.",
+                color: "bg-orange-500",
+                lightColor: "bg-orange-50 border-orange-200",
+                textColor: "text-orange-800"
+            },
+            D: {
+                name: "Accommodator",
+                animal: "Teddy Bear",
+                subtitle: "I lose, you win",
+                description: "To Teddy Bears, the relationship is of great importance while their own goals are of little importance. They want to be accepted and liked. They think conflict should be avoided in favor of harmony and fear that conflict will damage relationships. They say 'I'll give up my goals and let you have what you want, in order for you to like me.'",
+                color: "bg-green-500",
+                lightColor: "bg-green-50 border-green-200",
+                textColor: "text-green-800"
+            },
+            A: {
+                name: "Controller / Competing",
+                animal: "Shark",
+                subtitle: "I win, you lose",
+                description: "Sharks try to overpower opponents by forcing them to accept their solution. Their goals are highly important, and relationships are of minor importance. They seek to achieve their goals at all costs and do not care if others like them. They assume conflicts are settled by one person winning and one losing. They try to win by attacking, overpowering, and intimidating.",
+                color: "bg-red-500",
+                lightColor: "bg-red-50 border-red-200",
+                textColor: "text-red-800"
+            },
+            E: {
+                name: "Avoider",
+                animal: "Turtle",
+                subtitle: "I zig, you zag",
+                description: "Turtles withdraw into their shells to avoid conflicts. They give up their goals and relationships, staying away from the issues over which the conflict is taking place and from the persons they are in conflict with. Turtles believe it is easier to withdraw from a conflict than to face it.",
+                color: "bg-purple-500",
+                lightColor: "bg-purple-50 border-purple-200",
+                textColor: "text-purple-800"
+            }
+        };
+
+        const QuestionCard = ({ question, index, values, onChange }) => {
+            // Calculate current total points for this question
+            const total = Object.values(values).reduce((sum, val) => sum + (parseInt(val) || 0), 0);
+            const isExactlyTen = total === 10;
+            const isOver = total > 10;
+
+            const handleInputChange = (option, val) => {
+                let num = parseInt(val);
+                if (isNaN(num)) num = 0;
+                if (num < 0) num = 0;
+                if (num > 10) num = 10;
+                onChange(question.id, option, num);
+            };
+
+            return (
+                <div className="bg-white rounded-xl shadow-md p-6 mb-8 border-l-4 border-indigo-500 transition-all duration-300 hover:shadow-lg animate-fade-in-up" style={{ animationDelay: `${index * 0.05}s` }}>
+                    <h3 className="text-xl font-semibold mb-4 text-gray-800">
+                        <span className="text-indigo-500 mr-2">Situation {index + 1}:</span> 
+                        {question.situation}
+                    </h3>
+                    
+                    <div className="space-y-4 mb-6">
+                        {Object.entries(question.options).map(([key, text]) => (
+                            <div key={key} className="flex items-start sm:items-center bg-gray-50 rounded-lg p-3 border border-gray-100 hover:bg-indigo-50 transition-colors">
+                                <div className="flex-shrink-0 mr-4 mt-1 sm:mt-0">
+                                    <input 
+                                        type="number" 
+                                        min="0" 
+                                        max="10"
+                                        value={values[key] === 0 ? "" : values[key]} // allow empty state for better UX
+                                        placeholder="0"
+                                        onChange={(e) => handleInputChange(key, e.target.value)}
+                                        className={`w-16 h-10 text-center text-lg font-semibold rounded-md border ${total > 10 ? 'border-red-400 focus:ring-red-500 bg-red-50 text-red-700' : 'border-gray-300 focus:ring-indigo-500 text-gray-800'} focus:outline-none focus:ring-2 transition-colors`}
+                                    />
+                                </div>
+                                <div className="flex-grow">
+                                    <span className="font-bold text-gray-700 mr-2">{key}.</span>
+                                    <span className="text-gray-600 leading-relaxed">{text}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className={`flex items-center justify-between p-4 rounded-lg transition-colors duration-300 ${isExactlyTen ? 'bg-green-50 text-green-800 border border-green-200' : isOver ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
+                        <div className="font-medium">
+                            Points Allocated: <span className="text-xl font-bold">{total}</span> / 10
+                        </div>
+                        <div className="text-sm font-semibold">
+                            {isExactlyTen ? (
+                                <span className="flex items-center">
+                                    <svg className="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg> 
+                                    Perfect!
+                                </span>
+                            ) : isOver ? (
+                                <span>You are over by {total - 10} points</span>
+                            ) : (
+                                <span>Allocate {10 - total} more points</span>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ResultsDisplay = ({ scores, onReset }) => {
+            // Sort styles by score descending
+            const sortedStyles = Object.entries(scores)
+                .sort(([,a], [,b]) => b - a)
+                .map(([key, score]) => ({ key, score, ...stylesData[key] }));
+            
+            const primaryStyle = sortedStyles[0];
+            const secondaryStyle = sortedStyles[1];
+
+            return (
+                <div className="animate-fade-in-up">
+                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden mb-8 border border-gray-100">
+                        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-12 text-white text-center relative overflow-hidden">
+                            {/* Decorative background elements */}
+                            <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-10 pointer-events-none">
+                                <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white blur-3xl"></div>
+                                <div className="absolute top-1/2 -right-20 w-60 h-60 rounded-full bg-white blur-3xl"></div>
+                            </div>
+                            <h2 className="text-3xl md:text-4xl font-extrabold mb-3 relative z-10">Your Conflict Management Profile</h2>
+                            <p className="text-indigo-100 text-lg relative z-10 max-w-2xl mx-auto">Based on your point allocations, here is a breakdown of your preferred approach to conflict resolution.</p>
+                        </div>
+                        
+                        <div className="p-8">
+                            <div className="flex flex-col md:flex-row items-center md:items-start gap-8 mb-12 border-b border-gray-100 pb-12">
+                                <div className="w-full md:w-1/3 flex flex-col items-center text-center">
+                                    <div className={`w-32 h-32 rounded-full flex items-center justify-center text-white text-xl font-bold mb-4 shadow-lg border-4 border-white ring-4 ring-opacity-20 ${primaryStyle.color} ring-${primaryStyle.color.split('-')[1]}-500 transform transition-transform hover:scale-105 duration-300`}>
+                                        <span className="text-4xl">{primaryStyle.animal.charAt(0)}</span>
+                                        <span className="ml-1 text-lg">{primaryStyle.animal.substring(1)}</span>
+                                    </div>
+                                    <h3 className="text-3xl font-black text-gray-800 mb-1">{primaryStyle.name}</h3>
+                                    <p className="text-gray-500 font-semibold uppercase tracking-wider text-sm mb-3">"{primaryStyle.subtitle}"</p>
+                                    <div className="inline-block bg-gray-100 px-6 py-2 rounded-full">
+                                        <div className="text-3xl font-black text-indigo-600">{primaryStyle.score} <span className="text-base font-medium text-gray-500">pts</span></div>
+                                    </div>
+                                </div>
+                                <div className="w-full md:w-2/3">
+                                    <h4 className="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                                        <svg className="w-6 h-6 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        Primary Style Analysis
+                                    </h4>
+                                    <p className="text-gray-700 leading-relaxed text-lg mb-6 bg-gray-50 p-6 rounded-xl border border-gray-100 shadow-sm">
+                                        {primaryStyle.description}
+                                    </p>
+                                    
+                                    {secondaryStyle.score > 0 && secondaryStyle.score >= (primaryStyle.score - 15) && (
+                                        <div className={`p-5 rounded-xl border shadow-sm ${secondaryStyle.lightColor}`}>
+                                            <h4 className={`font-bold mb-2 flex items-center ${secondaryStyle.textColor}`}>
+                                                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                                Strong Secondary Style: {secondaryStyle.name} ({secondaryStyle.animal})
+                                            </h4>
+                                            <p className="text-sm text-gray-700 font-medium">You also exhibit significant traits of the {secondaryStyle.animal}. You may naturally adapt between these styles depending on the specific situation, the stakes, or the relationship involved.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <h3 className="text-2xl font-bold text-gray-800 mb-8 text-center">Your Score Breakdown</h3>
+                            
+                            <div className="space-y-6 max-w-3xl mx-auto">
+                                {sortedStyles.map((style, index) => {
+                                    // Max achievable score is theoretically 120, but we chart relative to highest score for better visual separation
+                                    const maxAchieved = sortedStyles[0].score || 1;
+                                    const widthPct = Math.max(8, Math.round((style.score / maxAchieved) * 100));
+                                    
+                                    return (
+                                        <div key={style.key} className="relative group">
+                                            <div className="flex justify-between items-end mb-2">
+                                                <div className="flex items-center">
+                                                    <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white mr-3 shadow-sm ${style.color}`}>
+                                                        {index + 1}
+                                                    </span>
+                                                    <span className="font-bold text-gray-800 text-lg">{style.name} <span className="font-medium text-gray-500 text-base">({style.animal})</span></span>
+                                                </div>
+                                                <span className="font-black text-gray-800 text-xl">{style.score}</span>
+                                            </div>
+                                            <div className="w-full bg-gray-100 rounded-full h-4 shadow-inner overflow-hidden">
+                                                <div 
+                                                    className={`h-full rounded-full ${style.color} transition-all duration-1000 ease-out`} 
+                                                    style={{ width: `${widthPct}%` }}
+                                                ></div>
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                        {sortedStyles.map((style) => (
+                            <div key={style.key} className={`p-6 rounded-2xl border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1`}>
+                                <div className="flex items-center mb-4">
+                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-xl mr-4 shadow-sm ${style.color}`}>
+                                        {style.animal.charAt(0)}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-gray-900 leading-tight">{style.animal}</h4>
+                                        <p className="text-xs text-gray-500 font-bold uppercase tracking-wide">{style.subtitle}</p>
+                                    </div>
+                                </div>
+                                <p className="text-sm text-gray-600 leading-relaxed">{style.description}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="max-w-4xl mx-auto bg-indigo-50 border border-indigo-100 rounded-2xl p-8 mb-12 text-center shadow-sm">
+                        <h4 className="text-xl font-bold text-indigo-900 mb-3 flex items-center justify-center">
+                            <svg className="w-6 h-6 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Outcome from survey
+                        </h4>
+                        <p className="text-indigo-800 text-lg leading-relaxed">
+                            This quick assessment gave you an opportunity to examine your own conflict-management style. Once you are aware of your preferred style you can explore strategies you might choose to incorporate into your behavior in handling disputes and differences.
+                        </p>
+                    </div>
+
+                    <div className="text-center pb-16">
+                        <button 
+                            onClick={onReset}
+                            className="bg-gray-900 hover:bg-black text-white font-bold py-4 px-10 rounded-full shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center mx-auto"
+                        >
+                            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Retake Survey
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            // Initialize state structure: 12 questions, each with A-E starting at 0
+            const getInitialState = () => {
+                const state = {};
+                questionsData.forEach(q => {
+                    state[q.id] = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+                });
+                return state;
+            };
+
+            const [answers, setAnswers] = React.useState(getInitialState());
+            const [isSubmitted, setIsSubmitted] = React.useState(false);
+            const [finalScores, setFinalScores] = React.useState({ A: 0, B: 0, C: 0, D: 0, E: 0 });
+
+            // Handle points changing
+            const handleAnswerChange = (questionId, optionKey, value) => {
+                setAnswers(prev => ({
+                    ...prev,
+                    [questionId]: {
+                        ...prev[questionId],
+                        [optionKey]: value
+                    }
+                }));
+            };
+
+            // Check if all questions have exactly 10 points allocated
+            const validationStatus = questionsData.map(q => {
+                const total = Object.values(answers[q.id]).reduce((sum, val) => sum + (parseInt(val) || 0), 0);
+                return total === 10;
+            });
+            
+            const completedCount = validationStatus.filter(Boolean).length;
+            const canSubmit = completedCount === questionsData.length;
+
+            const calculateScores = () => {
+                const scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+                
+                Object.values(answers).forEach(qAnswers => {
+                    scores.A += (parseInt(qAnswers.A) || 0);
+                    scores.B += (parseInt(qAnswers.B) || 0);
+                    scores.C += (parseInt(qAnswers.C) || 0);
+                    scores.D += (parseInt(qAnswers.D) || 0);
+                    scores.E += (parseInt(qAnswers.E) || 0);
+                });
+
+                setFinalScores(scores);
+                setIsSubmitted(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const resetSurvey = () => {
+                setAnswers(getInitialState());
+                setIsSubmitted(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            return (
+                <div className="max-w-5xl mx-auto px-4 py-10 sm:px-6 lg:px-8 font-sans">
+                    {!isSubmitted ? (
+                        <div className="animate-fade-in-up">
+                            <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 mb-10 text-center border-t-8 border-indigo-600 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-indigo-50 rounded-full opacity-50"></div>
+                                <div className="absolute bottom-0 left-0 -mb-4 -ml-4 w-32 h-32 bg-purple-50 rounded-full opacity-50"></div>
+                                
+                                <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight relative z-10">
+                                    Conflict Management Style Survey
+                                </h2>
+                                
+                                <div className="text-gray-700 text-base md:text-lg leading-relaxed max-w-4xl mx-auto mb-8 relative z-10 text-left space-y-4">
+                                    <p>
+                                        This Conflict-Management Style Survey has been designed to help you become more aware of your characteristic approach, or style, in managing conflict. In completing this survey, you are invited to respond by making choices that correspond with your typical behavior or attitudes in conflict situations.
+                                    </p>
+                                    <p>
+                                        <strong>Please choose a single frame of reference</strong> (e.g., work-related conflicts, family conflicts, social conflicts) and keep that frame of reference in mind when responding to all the situations. And remember, as you complete this survey, that <strong>it is not a test</strong>. There are no right or wrong responses. The survey will be helpful to you only to the extent that your responses accurately represent your characteristic behavior or attitudes.
+                                    </p>
+                                </div>
+
+                                <div className="bg-blue-50 border border-blue-100 text-blue-900 p-6 rounded-xl text-left shadow-sm relative z-10 max-w-4xl mx-auto">
+                                    <h3 className="flex items-center text-blue-800 font-bold mb-3 text-lg">
+                                        <svg className="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd"></path></svg>
+                                        Scoring Instructions
+                                    </h3>
+                                    <p className="text-base leading-relaxed">
+                                        For each of the 12 situations below, distribute exactly <strong className="text-blue-900 bg-blue-200 px-1.5 py-0.5 rounded">10 points</strong> among the 5 choices based on how characteristic they are of your behavior. You can give 10 points to one choice, or spread them out (e.g., 4, 3, 2, 1, 0), as long as they sum to exactly 10.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Sticky Progress Bar */}
+                            <div className="sticky top-0 z-50 bg-gray-100 bg-opacity-95 backdrop-blur-sm py-4 mb-8 px-4 rounded-b-xl shadow-sm border-b border-gray-200">
+                                <div className="flex justify-between items-center mb-2 max-w-4xl mx-auto">
+                                    <span className="text-sm font-bold text-gray-500 uppercase tracking-wider">Survey Progress</span>
+                                    <span className="text-sm font-black text-indigo-600 bg-indigo-100 px-3 py-1 rounded-full">{completedCount} of {questionsData.length} Completed</span>
+                                </div>
+                                <div className="w-full max-w-4xl mx-auto bg-gray-200 rounded-full h-3 overflow-hidden shadow-inner">
+                                    <div 
+                                        className="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full transition-all duration-500 ease-out" 
+                                        style={{ width: `${(completedCount / questionsData.length) * 100}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-6 max-w-4xl mx-auto">
+                                {questionsData.map((q, idx) => (
+                                    <QuestionCard 
+                                        key={q.id} 
+                                        question={q} 
+                                        index={idx} 
+                                        values={answers[q.id]}
+                                        onChange={handleAnswerChange}
+                                    />
+                                ))}
+                            </div>
+
+                            <div className="mt-12 mb-20 max-w-4xl mx-auto bg-white p-10 rounded-2xl shadow-xl text-center border border-gray-100 relative overflow-hidden">
+                                {!canSubmit ? (
+                                    <div>
+                                        <div className="w-16 h-16 mx-auto bg-amber-100 rounded-full flex items-center justify-center mb-4 text-amber-500">
+                                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                        </div>
+                                        <h3 className="text-xl font-bold text-gray-800 mb-2">Almost there!</h3>
+                                        <p className="text-gray-500 font-medium mb-6 max-w-lg mx-auto">
+                                            Please ensure exactly 10 points are allocated for all 12 situations. You have {questionsData.length - completedCount} situation(s) remaining.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-4 text-green-500">
+                                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                                        </div>
+                                        <h3 className="text-xl font-bold text-gray-800 mb-6">All set! You're ready to see your results.</h3>
+                                    </div>
+                                )}
+                                
+                                <button
+                                    onClick={calculateScores}
+                                    disabled={!canSubmit}
+                                    className={`px-12 py-5 rounded-full text-xl font-bold shadow-xl transition-all duration-300 w-full md:w-auto ${
+                                        canSubmit 
+                                        ? 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white transform hover:-translate-y-1 hover:shadow-2xl' 
+                                        : 'bg-gray-200 text-gray-400 cursor-not-allowed border border-gray-300'
+                                    }`}
+                                >
+                                    Calculate My Results
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <ResultsDisplay scores={finalScores} onReset={resetSurvey} />
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
