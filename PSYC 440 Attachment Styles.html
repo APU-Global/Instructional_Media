@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attachment Styles Explorer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .expand-enter {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.5s ease-in-out;
+            visibility: hidden; /* Hide content from screen readers when collapsed */
+        }
+        .expand-active {
+            max-height: 500px; /* Arbitrary large height */
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans text-base leading-relaxed">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10" role="banner">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                <h2 class="text-2xl font-bold text-slate-900">Attachment Styles Explorer</h2>
+            </div>
+            <nav class="flex space-x-2 bg-slate-100 p-1 rounded-lg" aria-label="Main Navigation">
+                <button onclick="switchTab('learn')" id="tab-learn" aria-current="page" class="flex items-center space-x-2 px-4 py-2 rounded-md transition-all duration-200 bg-white text-rose-700 shadow-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                    <i data-lucide="book-open" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Learn</span>
+                </button>
+                <button onclick="switchTab('scenarios')" id="tab-scenarios" class="flex items-center space-x-2 px-4 py-2 rounded-md transition-all duration-200 text-slate-700 hover:text-slate-900 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                    <i data-lucide="activity" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Simulator</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="max-w-4xl mx-auto px-4 py-8" tabindex="-1">
+        <!-- Content injected via JS -->
+    </main>
+      
+    <!-- Footer -->
+    <footer class="max-w-4xl mx-auto px-4 py-8 text-center text-slate-500 text-sm">
+        <p>Based on Attachment Theory (Bowlby & Ainsworth). This tool is for educational purposes only.</p>
+    </footer>
+
+    <!-- Templates for different sections -->
+    
+    <!-- Learn Section Template -->
+    <template id="tpl-learn">
+        <div class="space-y-12 animate-in">
+            <!-- History Section -->
+            <section class="bg-white p-8 rounded-xl shadow-sm border border-slate-200" aria-labelledby="history-heading">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="p-2 bg-indigo-50 rounded-lg" aria-hidden="true">
+                        <i data-lucide="history" class="w-6 h-6 text-indigo-700"></i>
+                    </div>
+                    <h2 id="history-heading" class="text-2xl font-bold text-slate-900 focus:outline-none" tabindex="-1">Introduction: A Brief History</h2>
+                </div>
+                
+                <div class="prose prose-slate max-w-none text-slate-700 leading-relaxed space-y-4">
+                    <p>
+                        Attachment theory revolutionized our understanding of human relationships. It began in the 1950s with <strong>John Bowlby</strong>, 
+                        a British psychoanalyst and psychiatrist. Unsatisfied with traditional theories that suggested children loved their mothers primarily 
+                        because they provided food (cupboard love), Bowlby proposed an evolutionary perspective: children are biologically programmed to 
+                        form bonds with caregivers to ensure survival. He emphasized that the quality of this early bond determines a child's sense of 
+                        security and ability to form future relationships.
+                    </p>
+                    <p>
+                        In the 1960s and 70s, <strong>Mary Ainsworth</strong>, a developmental psychologist and colleague of Bowlby, provided the 
+                        empirical evidence for his theories. Through her famous "Strange Situation" procedure, she observed how infants responded 
+                        to separation and reunion with their mothers. This research allowed her to categorize the specific attachment styles 
+                        (Secure, Anxious-Avoidant, and Anxious-Resistant) that form the basis of the theory today.
+                    </p>
+                    <p>
+                        Later, in the 1980s, researchers like <strong>Cindy Hazan and Phillip Shaver</strong> extended these concepts to adults, 
+                        demonstrating that the attachment patterns formed in childhood often continue to shape romantic partnerships and emotional dynamics throughout life.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Foundational Theory Section -->
+            <section class="space-y-6" aria-labelledby="foundational-heading">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="p-2 bg-rose-50 rounded-lg" aria-hidden="true">
+                        <i data-lucide="baby" class="w-6 h-6 text-rose-700"></i>
+                    </div>
+                    <div>
+                        <h2 id="foundational-heading" class="text-2xl font-bold text-slate-900">Foundational Theory: The Strange Situation</h2>
+                        <p class="text-slate-600">The primary categories for understanding the early caregiver-child bond.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Secure (Type A) -->
+                    <article class="p-6 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-900 text-lg">Secure Attachment</h3>
+                            <span class="px-2 py-1 bg-white/60 rounded text-xs font-bold uppercase tracking-wider text-slate-700 border border-emerald-100">Type A</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Child's Behavior</h4>
+                                <p class="text-base text-slate-900 leading-relaxed">The child uses the caregiver as a 'secure base' from which to explore the environment. They show visible distress when the caregiver leaves (separation anxiety) but are quickly and easily comforted upon their return, readily resuming play.</p>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Caregiver Pattern</h4>
+                                <p class="text-base text-slate-900 leading-relaxed italic">Generally responsive, consistent, and sensitive to the child's cues.</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Avoidant (Type B) -->
+                    <article class="p-6 rounded-xl border-2 border-blue-200 bg-blue-50 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-900 text-lg">Insecure-Avoidant Attachment</h3>
+                            <span class="px-2 py-1 bg-white/60 rounded text-xs font-bold uppercase tracking-wider text-slate-700 border border-blue-100">Type B</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Child's Behavior</h4>
+                                <p class="text-base text-slate-900 leading-relaxed">The child appears largely independent of the caregiver. They show little to no distress when the caregiver leaves and actively avoids or ignores the caregiver upon their return, showing a lack of reliance.</p>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Caregiver Pattern</h4>
+                                <p class="text-base text-slate-900 leading-relaxed italic">Often rejecting, unresponsive, or overly stimulating, leading the child to suppress their need for closeness.</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Resistant (Type C) -->
+                    <article class="p-6 rounded-xl border-2 border-amber-200 bg-amber-50 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-900 text-lg">Insecure-Ambivalent/Resistant</h3>
+                            <span class="px-2 py-1 bg-white/60 rounded text-xs font-bold uppercase tracking-wider text-slate-700 border border-amber-100">Type C</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Child's Behavior</h4>
+                                <p class="text-base text-slate-900 leading-relaxed">The child is excessively clingy and reluctant to explore, even in the caregiver's presence. They become extremely distressed when the caregiver leaves, but upon return, they exhibit ambivalence—seeking contact while simultaneously resisting it (e.g., pushing away when picked up).</p>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Caregiver Pattern</h4>
+                                <p class="text-base text-slate-900 leading-relaxed italic">Inconsistent and unreliable; sometimes available, sometimes neglectful, making the child uncertain about whether their needs will be met.</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Disorganized (Type D) -->
+                    <article class="p-6 rounded-xl border-2 border-purple-200 bg-purple-50 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-900 text-lg">Disorganized/Disoriented</h3>
+                            <span class="px-2 py-1 bg-white/60 rounded text-xs font-bold uppercase tracking-wider text-slate-700 border border-purple-100">Type D</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Child's Behavior</h4>
+                                <p class="text-base text-slate-900 leading-relaxed">This pattern was added later (by Main and Solomon) to categorize children who do not fit into the other three. They exhibit contradictory behaviors—freezing, exhibiting fearful expressions toward the caregiver, or demonstrating an overall lack of a coherent strategy for coping with stress.</p>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold uppercase text-slate-600 mb-1">Caregiver Pattern</h4>
+                                <p class="text-base text-slate-900 leading-relaxed italic">Often associated with the caregiver being a source of fear (e.g., parental substance abuse, abuse, or neglect), leading the child to be caught in an unsolvable dilemma: needing comfort from the person who is also frightening.</p>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Adult Manifestations -->
+            <section aria-labelledby="adult-heading">
+                <div class="text-center max-w-2xl mx-auto mb-10 mt-16">
+                    <h2 id="adult-heading" class="text-3xl font-bold text-slate-800 mb-4">Adult Attachment Manifestations</h2>
+                    <p class="text-slate-600">How these foundational patterns often translate into adult romantic dynamics.</p>
+                </div>
+                <div id="adult-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6" role="list">
+                    <!-- Injected by JS -->
+                </div>
+            </section>
+        </div>
+    </template>
+
+    <script>
+        // --- Data ---
+        const adultStyles = [
+            {
+                id: 'secure',
+                title: 'Secure',
+                icon: 'anchor',
+                color: 'bg-emerald-50 border-emerald-200',
+                textColor: 'text-emerald-900',
+                bulletColor: 'bg-emerald-800',
+                description: "Comfortable with intimacy and independence. Low anxiety, low avoidance.",
+                traits: ["Trusting & empathetic", "Communicates needs openly", "Comfortable being alone", "Regulates emotions well"],
+                motto: "I'm okay, you're okay."
+            },
+            {
+                id: 'anxious',
+                title: 'Anxious-Preoccupied',
+                icon: 'alert-circle',
+                color: 'bg-amber-50 border-amber-200',
+                textColor: 'text-amber-900',
+                bulletColor: 'bg-amber-800',
+                description: "Craves high intimacy and fears abandonment. High anxiety, low avoidance.",
+                traits: ["Seeks constant reassurance", "Sensitive to mood changes", "Fear of rejection", "Often idealizes partners"],
+                motto: "I'm not okay, but you are okay."
+            },
+            {
+                id: 'avoidant',
+                title: 'Dismissive-Avoidant',
+                icon: 'shield',
+                color: 'bg-blue-50 border-blue-200',
+                textColor: 'text-blue-900',
+                bulletColor: 'bg-blue-800',
+                description: "Prioritizes independence over intimacy. Low anxiety, high avoidance.",
+                traits: ["Emotionally distant", "Values self-reliance", "Suppresses vulnerability", "Perceives partners as 'clingy'"],
+                motto: "I'm okay, you're not okay."
+            },
+            {
+                id: 'fearful',
+                title: 'Fearful-Avoidant (Disorganized)',
+                icon: 'activity',
+                color: 'bg-purple-50 border-purple-200',
+                textColor: 'text-purple-900',
+                bulletColor: 'bg-purple-800',
+                description: "Desires closeness but fears it. High anxiety, high avoidance.",
+                traits: ["Mixed signals (hot/cold)", "Difficulty trusting", "Deep fear of betrayal", "Emotional volatility"],
+                motto: "I'm not okay, and you're not okay."
+            }
+        ];
+
+        const scenarios = [
+            {
+                id: 1,
+                situation: "Your partner said they would call at 8:00 PM. It is now 9:30 PM and you haven't heard from them.",
+                options: [
+                    {
+                        text: "You feel a rising panic. You call three times and text: 'Are you okay? Did I do something wrong?'",
+                        style: "Anxious-Preoccupied",
+                        feedback: "This reaction is driven by a fear of abandonment. The lack of contact is interpreted as a sign that the relationship is in danger."
+                    },
+                    {
+                        text: "You assume they got busy or lost track of time. You continue watching your movie and decide to check in tomorrow if they don't call.",
+                        style: "Secure",
+                        feedback: "This is a secure response. You trust your partner and don't immediately interpret the silence as a personal rejection."
+                    },
+                    {
+                        text: "You feel annoyed by their incompetence. You turn your phone off to 'teach them a lesson' and decide not to speak to them for a day.",
+                        style: "Dismissive-Avoidant",
+                        feedback: "This reaction is a deactivating strategy. You protect yourself from disappointment by distancing yourself and shutting down connection."
+                    },
+                    {
+                        text: "You worry something terrible happened to them, then suddenly think they are ignoring you on purpose because they hate you. You feel paralyzed.",
+                        style: "Fearful-Avoidant",
+                        feedback: "This shows the disorganized struggle: high anxiety about their safety/feelings, mixed with a sudden urge to protect yourself from perceived rejection."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                situation: "You've been dating someone for 3 months. Things are going really well, and they suggest planning a weekend trip together 2 months from now.",
+                options: [
+                    {
+                        text: "You feel suffocated. That feels like too much commitment. You make a vague excuse to avoid locking it in.",
+                        style: "Dismissive-Avoidant",
+                        feedback: "Future planning can trigger an avoidant's fear of losing independence or being 'trapped' in a relationship."
+                    },
+                    {
+                        text: "You are ecstatic but immediately worry they might cancel or change their mind before then. You ask for constant re-confirmation.",
+                        style: "Anxious-Preoccupied",
+                        feedback: "While you crave the closeness, the time gap creates anxiety that the good dynamic won't last."
+                    },
+                    {
+                        text: "You think it sounds fun! You check your calendar, book the dates, and look forward to it without overthinking it.",
+                        style: "Secure",
+                        feedback: "Secure individuals are comfortable with future intimacy and trust that the relationship will progress naturally."
+                    },
+                    {
+                        text: "You agree, but the next day you pick a fight about something small because you feel vulnerable having committed to something.",
+                        style: "Fearful-Avoidant",
+                        feedback: "The closeness (the trip) triggered a fear response, causing you to subconsciously sabotage the harmony to regain a sense of safety."
+                    }
+                ]
+            }
+        ];
+
+        // --- Logic ---
+        let currentTab = 'learn';
+        let expandedStyleId = null;
+        let currentScenarioIndex = 0;
+        let selectedScenarioOption = null;
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            // Update Tab UI
+            ['learn', 'scenarios'].forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                // Reset styling
+                if (id === tabId) {
+                    btn.className = 'flex items-center space-x-2 px-4 py-2 rounded-md transition-all duration-200 bg-white text-rose-700 shadow-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2';
+                    btn.setAttribute('aria-current', 'page');
+                } else {
+                    btn.className = 'flex items-center space-x-2 px-4 py-2 rounded-md transition-all duration-200 text-slate-700 hover:text-slate-900 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2';
+                    btn.removeAttribute('aria-current');
+                }
+            });
+
+            // Reset Sub-states
+            currentScenarioIndex = 0;
+            selectedScenarioOption = null;
+
+            renderMainContent();
+            
+            // Manage Focus for Accessibility
+            // Find the first heading in the new content and focus it
+            setTimeout(() => {
+                const firstHeading = document.querySelector('#main-content h2');
+                if (firstHeading) {
+                    firstHeading.focus();
+                } else {
+                    document.getElementById('main-content').focus();
+                }
+            }, 50);
+        }
+
+        function renderMainContent() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = ''; // Clear content
+
+            if (currentTab === 'learn') {
+                const tpl = document.getElementById('tpl-learn');
+                main.appendChild(tpl.content.cloneNode(true));
+                renderAdultGrid();
+            } else if (currentTab === 'scenarios') {
+                renderScenario();
+            }
+            
+            // Refresh icons for newly injected content
+            lucide.createIcons();
+        }
+
+        // --- Learn Tab Logic ---
+        function renderAdultGrid() {
+            const grid = document.getElementById('adult-grid');
+            grid.innerHTML = adultStyles.map(style => {
+                const isSelected = expandedStyleId === style.id;
+                // Changed from div to button for keyboard accessibility
+                return `
+                <button 
+                    onclick="toggleStyle('${style.id}')"
+                    type="button"
+                    aria-expanded="${isSelected}"
+                    class="w-full text-left relative p-6 rounded-xl border-2 cursor-pointer transition-all duration-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 ${style.color} ${isSelected ? 'ring-2 ring-offset-2 ring-slate-300' : ''}"
+                >
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="p-3 bg-white rounded-full shadow-sm" aria-hidden="true">
+                            <i data-lucide="${style.icon}" class="w-8 h-8 text-${style.textColor.split('-')[1]}-600"></i>
+                        </div>
+                        <i data-lucide="${isSelected ? 'x' : 'arrow-right'}" class="text-slate-500" aria-hidden="true"></i>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold mb-2 ${style.textColor}">${style.title}</h3>
+                    <p class="text-slate-800 mb-4 font-medium italic">"${style.motto}"</p>
+                    <p class="text-slate-700 text-base mb-4">${style.description}</p>
+
+                    <div class="expand-enter ${isSelected ? 'expand-active' : ''}" ${!isSelected ? 'aria-hidden="true"' : ''}>
+                        <div class="bg-white/70 p-4 rounded-lg mt-4 border border-white/50">
+                            <h4 class="font-semibold text-slate-900 mb-2">Key Traits:</h4>
+                            <ul class="space-y-2">
+                                ${style.traits.map(t => `
+                                    <li class="flex items-center text-sm text-slate-800">
+                                        <div class="w-1.5 h-1.5 rounded-full mr-2 ${style.bulletColor}" aria-hidden="true"></div>
+                                        ${t}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    ${!isSelected ? '<p class="text-xs text-center text-slate-600 mt-2 font-medium">Click to expand</p>' : ''}
+                </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleStyle(id) {
+            expandedStyleId = expandedStyleId === id ? null : id;
+            renderAdultGrid();
+        }
+
+        // --- Scenario Tab Logic ---
+        function renderScenario() {
+            const main = document.getElementById('main-content');
+            const sc = scenarios[currentScenarioIndex];
+            
+            const optionsHtml = sc.options.map((opt, idx) => {
+                const isSelected = selectedScenarioOption === idx;
+                const isDisabled = selectedScenarioOption !== null;
+                
+                let btnClass = "w-full text-left p-4 rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 ";
+                if (isSelected) {
+                    btnClass += "bg-white border-rose-500 ring-1 ring-rose-500 shadow-md";
+                } else if (isDisabled) {
+                    btnClass += "bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed text-slate-500";
+                } else {
+                    btnClass += "bg-white border-slate-200 hover:border-rose-300 hover:shadow-sm text-slate-800";
+                }
+
+                return `
+                <button
+                    onclick="handleScenarioOptionClick(${idx})"
+                    ${isDisabled ? 'disabled' : ''}
+                    class="${btnClass}"
+                    aria-pressed="${isSelected}"
+                >
+                    <div class="flex items-start">
+                        <div class="mt-1 min-w-[1.25rem] h-5 rounded-full border flex items-center justify-center mr-3 ${isSelected ? 'border-rose-500 bg-rose-50' : 'border-slate-300'}" aria-hidden="true">
+                            ${isSelected ? '<div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div>' : ''}
+                        </div>
+                        <span class="${isDisabled ? 'text-slate-500' : 'text-slate-800'} text-base">${opt.text}</span>
+                    </div>
+                </button>
+                `;
+            }).join('');
+
+            let feedbackHtml = '';
+            if (selectedScenarioOption !== null) {
+                const selectedOpt = sc.options[selectedScenarioOption];
+                feedbackHtml = `
+                    <div class="mt-8 animate-in" role="status" aria-live="polite">
+                        <div class="bg-rose-50 border border-rose-100 rounded-lg p-5">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-100 px-2 py-1 rounded">
+                                    ${selectedOpt.style}
+                                </span>
+                            </div>
+                            <p class="text-slate-900 font-medium mb-2">Analysis:</p>
+                            <p class="text-slate-800 text-base leading-relaxed">
+                                ${selectedOpt.feedback}
+                            </p>
+                        </div>
+                        
+                        <button 
+                            onclick="nextScenario()"
+                            class="mt-6 w-full flex items-center justify-center space-x-2 bg-slate-900 text-white py-3 rounded-lg hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+                        >
+                            <i data-lucide="refresh-cw" class="w-4 h-4" aria-hidden="true"></i>
+                            <span>${currentScenarioIndex < scenarios.length - 1 ? "Next Scenario" : "Restart Simulator"}</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            main.innerHTML = `
+                <div class="max-w-2xl mx-auto animate-in">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold text-slate-900 mb-2" tabindex="-1">Scenario Simulator</h2>
+                        <p class="text-slate-600">See how different attachment styles react to the same trigger.</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+                        <div class="bg-slate-900 p-6 text-white">
+                            <div class="flex justify-between items-center mb-4 text-slate-300 text-sm uppercase tracking-wider font-semibold">
+                                <span aria-label="Scenario ${currentScenarioIndex + 1} of ${scenarios.length}">Scenario ${currentScenarioIndex + 1} of ${scenarios.length}</span>
+                                <i data-lucide="activity" class="w-5 h-5" aria-hidden="true"></i>
+                            </div>
+                            <p class="text-xl font-medium leading-relaxed">"${sc.situation}"</p>
+                        </div>
+
+                        <div class="p-6 bg-slate-50">
+                            <h3 class="text-slate-900 font-semibold mb-4">How would you react?</h3>
+                            <div class="space-y-3">
+                                ${optionsHtml}
+                            </div>
+                            ${feedbackHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function handleScenarioOptionClick(idx) {
+            selectedScenarioOption = idx;
+            renderScenario();
+        }
+
+        function nextScenario() {
+            selectedScenarioOption = null;
+            if (currentScenarioIndex < scenarios.length - 1) {
+                currentScenarioIndex++;
+            } else {
+                currentScenarioIndex = 0;
+            }
+            renderScenario();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMainContent();
+        });
+
+    </script>
+</body>
+</html>
