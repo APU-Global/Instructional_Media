@@ -18,7 +18,7 @@ main{flex:1;min-height:0;position:relative}
 .panel{position:absolute;inset:0;display:none;padding:8px 14px 10px;gap:14px}
 .panel.on{display:flex}
 .viz{flex:1.25;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px}
-.viz>svg{flex:1;min-height:0;width:100%;height:100%}
+.viz>svg{flex:0 1 auto;min-height:0;width:100%;height:auto;max-height:100%}
 .side{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 .card h2{font:700 16px/1.2 Georgia,serif;margin:0 0 3px;color:var(--red)}
@@ -89,7 +89,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
  <div class="side">
   <div class="card"><span class="lbl">Bell → salivation strength</span><div class="bar" style="margin:5px 0 4px"><i id="strength"></i></div><span class="pill" id="phase">Before conditioning</span></div>
   <div class="card"><h2 id="pt">Bell = neutral stimulus (NS)</h2><p id="pd">Try ringing the bell. The dog has no reason to react. Then give food and watch the unconditioned response.</p></div>
-  <div class="card" style="font-size:13px"><b>Key terms:</b> US food · UR drooling to food · CS bell after learning · CR drooling to the bell. Pair them 5 or more times, then try bell alone to see extinction and a rest day for spontaneous recovery.</div>
+  <div class="card" style="font-size:13px"><b>Key terms:</b> Unconditioned stimulus (US): food · Unconditioned response (UR): drooling to food · Conditioned stimulus (CS): bell after learning · Conditioned response (CR): drooling to the bell. Pair them 5 or more times, then try bell alone to see extinction and a rest day for spontaneous recovery.</div>
  </div>
 </section>
 
@@ -154,9 +154,9 @@ function drool(n){var g=$('#drops');g.innerHTML='';n=Math.round(n);for(var i=0;i
 function ringAnim(){if(RM)return;var w=$('#bellwaves');w.setAttribute('opacity',1);$('#bell').animate([{transform:'rotate(-12deg)'},{transform:'rotate(12deg)'},{transform:'rotate(-8deg)'},{transform:'rotate(0)'}],{duration:500});setTimeout(function(){w.setAttribute('opacity',0)},700)}
 function upd(title,desc){
  $('#strength').style.width=Math.round(s*100)+'%';
- var ph=s<0.1&&pairs===0?'Before conditioning':s>=0.6?'Acquired: bell is now a CS':s>=0.1?'Learning in progress':ext>0?'Extinction (bell no longer predicts food)':'Before conditioning';
+ var ph=s<0.1&&pairs===0?'Before conditioning':s>=0.6?'Acquired: bell is now a conditioned stimulus (CS)':s>=0.1?'Learning in progress':ext>0?'Extinction (bell no longer predicts food)':'Before conditioning';
  $('#phase').textContent=ph;$('#pt').textContent=title;$('#pd').textContent=desc}
-$('#b-food').onclick=function(){$('#food').setAttribute('opacity',1);drool(5);setTimeout(function(){$('#food').setAttribute('opacity',0)},1400);upd('Food = US, drooling = UR','Food naturally triggers drooling. No learning is needed, so this is an unconditioned stimulus and an unconditioned response.')};
+$('#b-food').onclick=function(){$('#food').setAttribute('opacity',1);drool(5);setTimeout(function(){$('#food').setAttribute('opacity',0)},1400);upd('Food = unconditioned stimulus (US), drooling = unconditioned response (UR)','Food naturally triggers drooling. No learning is needed, so this is an unconditioned stimulus and an unconditioned response.')};
 $('#b-bell').onclick=function(){ringAnim();var d=s*5;
  if(pairs>0){if(s>0.05){ext++;peak=Math.max(peak,s);s=Math.max(0,s*0.72)}}
  drool(d);
@@ -164,7 +164,7 @@ $('#b-bell').onclick=function(){ringAnim();var d=s*5;
  else if(d>=0.5)upd('Bell alone: conditioned response','Drooling to the bell is a conditioned response (CR). But without food, the link weakens: this is extinction.');
  else upd('Extinction','The bell no longer predicts food, so the response has faded. Try \u201cRest a day\u201d to see spontaneous recovery.')};
 $('#b-both').onclick=function(){ringAnim();$('#food').setAttribute('opacity',1);setTimeout(function(){$('#food').setAttribute('opacity',0)},1400);pairs++;ext=0;rested=false;s=s+(1-s)*0.28;peak=Math.max(peak,s);drool(5);
- upd('Acquisition: pairing '+pairs,pairs<5?'Repeated pairing of bell (NS) and food (US) builds the association. The curve rises quickly at first, then levels off.':'The bell has become a conditioned stimulus (CS). Now try ringing it alone.')};
+ upd('Acquisition: pairing '+pairs,pairs<5?'Repeated pairing of bell (neutral stimulus) and food (unconditioned stimulus, US) builds the association. The curve rises quickly at first, then levels off.':'The bell has become a conditioned stimulus (CS). Now try ringing it alone.')};
 $('#b-rest').onclick=function(){if(ext>0&&peak>0.3&&!rested){rested=true;s=Math.max(s,peak*0.45);upd('Spontaneous recovery','After a rest, a weaker conditioned response reappears without any new pairing. Ring the bell to see it.')}else upd('Rest','Nothing changes much. Spontaneous recovery shows up after extinction and a rest period. Try: pair 5 times, ring the bell alone until it fades, then rest.');upd2()};
 function upd2(){$('#strength').style.width=Math.round(s*100)+'%'}
 $('#b-reset').onclick=function(){s=0;peak=0;pairs=0;ext=0;rested=false;drool(0);upd('Bell = neutral stimulus (NS)','Try ringing the bell. The dog has no reason to react. Then give food and watch the unconditioned response.')};
