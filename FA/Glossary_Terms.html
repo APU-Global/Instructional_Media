@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary Terms</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Lato,"Segoe UI",Helvetica,Arial,sans-serif;color:#222;background:#edebe8;line-height:1.5}
+.w{max-width:1050px;margin:0 auto;padding:24px 20px 40px}
+.hd{background:#000;color:#fff;border-radius:20px;padding:28px 30px;margin-bottom:20px}
+.hd hr{width:100px;height:6px;background:#d34147;border:0;border-radius:5px;margin:0 0 12px}
+.hd h1{margin:0 0 8px;font-size:1.8rem}
+.hd p{margin:0;color:#ddd}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.at{font-weight:700}
+.sc{font-weight:700;color:#d34147}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.c{background:#fff;border-radius:20px;padding:20px;box-shadow:8px 8px 16px #d2cfca,-6px -6px 14px #fff;border-top:6px solid #d34147}
+.c.ok{border-top-color:#1b7a3d;background:#f1faf4}
+.c.no{border-top-color:#b00020;background:#fff4f5}
+.ic{width:60px;height:60px;border-radius:50%;background:#edebe8;box-shadow:inset 4px 4px 8px #cfccc7,inset -4px -4px 8px #fff;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:10px}
+.c h2{margin:0 0 10px;font-size:1.25rem}
+.c label{display:block;font-size:.8rem;font-weight:700;color:#555;margin-bottom:4px}
+.c select{width:100%;padding:10px;border-radius:10px;border:2px solid #bbb;font:inherit;background:#fff}
+.c select:focus-visible{outline:3px solid #d34147;outline-offset:2px}
+.fb{min-height:1.5em;margin:8px 0 0;font-weight:700;font-size:.9rem}
+.ok .fb{color:#1b7a3d}
+.no .fb{color:#b00020}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.btn{border:0;border-radius:14px;padding:12px 26px;font:inherit;font-weight:700;cursor:pointer;background:#d34147;color:#fff;box-shadow:5px 5px 10px #d2cfca,-5px -5px 10px #fff}
+.btn.alt{background:#000}
+.btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.msg{text-align:center;margin-top:18px;font-weight:700;font-size:1.1rem;min-height:1.6em}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="hd"><hr><h1>Glossary Terms</h1><p>Match each term to the correct definition.</p></div>
+<div class="bar"><span class="at" id="at">Attempt 1</span><span class="sc" id="sc" aria-live="polite"></span></div>
+<div class="g" id="g"></div>
+<div class="btns"><button type="button" class="btn" id="chk">Submit</button><button type="button" class="btn alt" id="rst">Start over</button></div>
+<p class="msg" id="msg" aria-live="polite"></p>
+</div>
+<script>
+var T=[["Social Networking","&#129309;"],["Social Media Engagement","&#128172;"],["Content Marketing","&#128221;"],["Influencer","&#11088;"],["Microblogs","&#9999;&#65039;"],["Mobile first","&#128241;"]];
+var D=["the practice of expanding the number of one's business contacts by making connections through social media sites.","the measurement of comments, likes, and shares.","the practice of attracting and retaining customers through the creation and distribution of original, valuable content.","a social media user with a significant audience who can drive awareness about a trend, topic, company, or product.","blog posts with less than 300 words, but can also include graphics, images, videos and audio.","a clear and concise design that meets the needs of consumers within a tiny screen on mobile devices."];
+var O=[3,5,0,4,2,1],tries=1,g=document.getElementById("g");
+T.forEach(function(t,i){var c=document.createElement("div");c.className="c";c.id="c"+i;
+var h='<div class="ic" aria-hidden="true">'+t[1]+'</div><h2>'+t[0]+'</h2><label for="s'+i+'">Choose match</label><select id="s'+i+'"><option value="">Choose match</option>';
+O.forEach(function(k){h+='<option value="'+k+'">'+D[k]+'</option>'});
+c.innerHTML=h+'</select><p class="fb"></p>';g.appendChild(c)});
+document.getElementById("chk").onclick=function(){var n=0;
+T.forEach(function(t,i){var c=document.getElementById("c"+i),v=document.getElementById("s"+i).value,f=c.querySelector(".fb");
+if(v===""){c.className="c";f.textContent="Choose a match.";return}
+if(+v===i){n++;c.className="c ok";f.textContent="Correct"}else{c.className="c no";f.textContent="Not quite. Try again."}});
+document.getElementById("sc").textContent=n+" of "+T.length+" correct";
+if(n===T.length){document.getElementById("msg").textContent="Great work! Every term is matched correctly."}
+else{tries++;document.getElementById("at").textContent="Attempt "+tries;document.getElementById("msg").textContent=""}};
+document.getElementById("rst").onclick=function(){T.forEach(function(t,i){document.getElementById("s"+i).value="";var c=document.getElementById("c"+i);c.className="c";c.querySelector(".fb").textContent=""});
+tries=1;document.getElementById("at").textContent="Attempt 1";document.getElementById("sc").textContent="";document.getElementById("msg").textContent=""};
+</script>
+</body>
+</html>
