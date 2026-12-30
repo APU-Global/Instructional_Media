@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose Your Response</title>
+<meta name="claude:search" content="An interactive branching story where the reader picks one of five scenarios from a returning adult student's first term (a low paper grade, a statistics midterm, a group presentation, a missed deadline, a surprising A) and decides how Alex responds. Each choice leads to a new scene and an ending that reflects on what changed in the story and what stayed constant about Alex. Readers can rewind, start over, and track their path in a sidebar. A choose-your-own-adventure style lesson on separating identity from a grade.">
+<style>
+  :root{--red:#8a1c2b;--ink:#222;--bg:#f6f3ef;--card:#fff;--soft:#efe7e2;--accent:#2b6e77}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:var(--red);color:#fff;padding:18px 20px}
+  header h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;font-size:.95rem;opacity:.9;font-family:system-ui,sans-serif}
+  main{max-width:900px;margin:20px auto;padding:0 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:800px){main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+  .card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .scene-label{font:600 .8rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:0 0 6px}
+  .scene-label:focus{outline:none}
+  .story p{font-size:1.08rem;margin:.6em 0}
+  .grade{display:inline-block;background:var(--soft);border-left:4px solid var(--red);padding:8px 12px;margin:6px 0;font-family:system-ui,sans-serif;font-size:.95rem}
+  .choices{display:grid;gap:10px;margin-top:16px}
+  .choice{font:1rem system-ui,sans-serif;text-align:left;padding:12px 14px;min-height:44px;border:2px solid var(--accent);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer}
+  .choice:hover,.choice:focus{background:var(--accent);color:#fff;outline:none}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .ctrl{font:600 .95rem system-ui,sans-serif;padding:10px 16px;min-height:44px;border-radius:999px;border:none;cursor:pointer}
+  .rewind{background:var(--red);color:#fff}
+  .restart{background:var(--soft);color:var(--ink)}
+  .ctrl:disabled{opacity:.4;cursor:not-allowed}
+  .ctrl:focus-visible,.choice:focus-visible{outline:3px solid #f2b705}
+  aside h2{font-size:1.05rem;margin:0 0 8px}
+  aside ul{margin:0 0 14px;padding-left:20px;font-family:system-ui,sans-serif;font-size:.93rem}
+  .trail{font-family:system-ui,sans-serif;font-size:.88rem}
+  .trail ol{padding-left:20px;margin:6px 0 0}
+  .reflect{display:grid;gap:12px;margin-top:16px}
+  .reflect div{padding:12px 14px;border-radius:10px;font-family:system-ui,sans-serif;font-size:.95rem}
+  .changed{background:#fff4d6}
+  .same{background:#e1f1ef}
+  .reflect h3{margin:0 0 4px;font-size:.95rem}
+  .found{font:.88rem system-ui,sans-serif;margin:0 0 14px;color:var(--accent)}
+  .choice small{display:block;font-size:.88rem;opacity:.85;margin-top:2px}
+  .menu{background:var(--accent);color:#fff}
+  .prompt{margin-top:14px;font:italic .95rem system-ui,sans-serif;color:#555}
+  .fade{animation:f .35s ease}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Choose Your Response</h1>
+  <p>Quest 2: Separate the Hero from the Grade. There are no right or wrong paths. Explore, rewind, and notice.</p>
+</header>
+
+<main>
+  <section class="card story" id="story" aria-live="polite"></section>
+
+  <aside class="card">
+    <h2>Hero Constants</h2>
+    <ul id="constants"></ul>
+    <p class="found" id="found"></p>
+    <div class="trail">
+      <strong>Your path so far</strong>
+      <ol id="trail"></ol>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const hero = "Alex";
+
+// Shown in the sidebar for every scenario
+const core = [
+  "Alex chose to come back to school.",
+  "Alex has real reasons for being here.",
+  "Alex can learn and improve with effort, strategy, and support."
+];
+
+// To add a scenario: add an entry here, then add its nodes below.
+const scenarios = [
+  {start: "start", title: "The first paper", blurb: "A 68% after a brutal week",
+   constant: "Alex turned the paper in, even after a brutal week."},
+  {start: "m_start", title: "The statistics midterm", blurb: "A 54% in the first math class in fifteen years",
+   constant: "Alex signed up for math after fifteen years away from it."},
+  {start: "g_start", title: "The group presentation", blurb: "A B- and blunt peer feedback",
+   constant: "Alex stood up and presented in front of the class, nerves and all."},
+  {start: "d_start", title: "The missed deadline", blurb: "A zero after covering a double shift",
+   constant: "Alex has been juggling work, family, and school all term."},
+  {start: "h_start", title: "The surprising A", blurb: "A 94%, and the feeling that it must be a mistake",
+   constant: "Alex did the work that earned this grade."}
+];
+
+const nodes = {
+  menu: {
+    label: "Choose a scenario",
+    text: [
+      "Each scenario is a different week in Alex's first term back at school. Pick one, make choices, and notice what changes in the story and what stays the same about Alex."
+    ],
+    choices: scenarios.map(s => ({t: `<strong>${s.title}</strong><small>${s.blurb}</small>`, to: s.start, trail: s.title}))
+  },
+
+  /* ---------- Scenario 1: The first paper ---------- */
+  start: {
+    label: "Friday, 9:40 p.m.",
+    text: [
+      "Alex just finished a long week. There were two extra shifts, a sick kid, and three nights of about five hours of sleep. Alex finally sits down and opens the portal.",
+      "<span class='grade'>Paper 1: 68%. Comment: “Your thesis is unclear, and sources aren’t connected to your argument.”</span>",
+      "Alex's stomach drops. What does Alex do first?"
+    ],
+    choices: [
+      {t: "Close the laptop and stay away from it.", to: "avoid1", trail: "Closed the laptop"},
+      {t: "Think: “Maybe I’m not cut out for college.”", to: "spiral1", trail: "Spiraled"},
+      {t: "Take a breath. Get water. Come back and read the feedback.", to: "read1", trail: "Took a breath"}
+    ]
+  },
+  avoid1: {
+    label: "Sunday, 8:15 p.m.",
+    text: [
+      "Alex hasn't opened the portal since Friday. Every time it crosses Alex's mind, a heavy feeling arrives. Paper 2's outline is due Wednesday.",
+      "Alex has a choice to make."
+    ],
+    choices: [
+      {t: "Keep putting it off. Paper 2 can wait too.", to: "end_avoid", trail: "Kept avoiding"},
+      {t: "Open the feedback now, even though it's uncomfortable.", to: "read1", trail: "Opened the feedback"}
+    ]
+  },
+  spiral1: {
+    label: "Friday, 11:30 p.m.",
+    text: [
+      "The thought grows louder: <em>Everyone else gets this. Why am I even here?</em> Alex stares at the ceiling and the phone glows on the nightstand.",
+      "Two tabs are open: a message thread with a classmate and an unfinished email to the registrar."
+    ],
+    choices: [
+      {t: "Message the classmate: “Rough grade. Can I vent?”", to: "end_ally", trail: "Reached out to an ally"},
+      {t: "Finish the email about withdrawing from the course.", to: "end_withdraw", trail: "Wrote the withdrawal email"}
+    ]
+  },
+  read1: {
+    label: "Saturday, morning",
+    text: [
+      "Alex reads the comments slowly this time. There are four. Two are about structure. One praises a strong opening example. One suggests the writing center.",
+      "The 68% still stings, but the feedback is specific, which means it can be acted on."
+    ],
+    choices: [
+      {t: "Write a short list: what to fix, and what worked.", to: "end_plan", trail: "Made a plan"},
+      {t: "Book office hours with the instructor.", to: "end_office", trail: "Booked office hours"}
+    ]
+  },
+  end_avoid: {
+    label: "Two weeks later", ending: true,
+    text: [
+      "Paper 2 goes in late and unrevised. The next grade is similar to the first. The comments are nearly the same, and Alex has still not read either set closely.",
+      "Alex feels more tired than ever. The avoidance was meant to protect Alex from the sting, and it quietly kept the problem going."
+    ],
+    changed: "The story is stuck repeating itself. Nothing new was learned from the grade, so the grade keeps pointing at the same thing.",
+    same: "Alex still cares and still shows up. The reasons Alex enrolled haven't gone anywhere. Alex can always choose to open the feedback, even later."
+  },
+  end_withdraw: {
+    label: "Monday, morning", ending: true,
+    text: [
+      "Alex sends the email. For a moment there is relief. Then there is a quiet sense of loss. The course, and the path it was part of, now looks different.",
+      "Alex isn't a failure. Alex made a choice while exhausted and discouraged, and that choice has consequences."
+    ],
+    changed: "A door closes, at least for now. Alex has less feedback, fewer chances to practice, and a harder road back.",
+    same: "Alex is still someone who took a big step to start school. That determination hasn't disappeared and can be used again. Hard weeks make decisions feel bigger than they are."
+  },
+  end_ally: {
+    label: "Saturday, afternoon", ending: true,
+    text: [
+      "The classmate replies in a minute: “Same thing happened to me on Paper 1. Come to the writing center with me Tuesday?”",
+      "Alex still feels disappointed, but a little lighter. Reading the feedback no longer feels like a lonely test."
+    ],
+    changed: "Alex has company and a concrete next step. The feeling shrank once someone else heard it.",
+    same: "Alex still got a 68%, and the paper is still the paper. What Alex is capable of, and why Alex started, are exactly the same."
+  },
+  end_plan: {
+    label: "Saturday, afternoon", ending: true,
+    text: [
+      "Alex's list has two columns. One side says <em>Strong opening example; clear examples</em>. The other says <em>Thesis first; connect sources to my argument</em>.",
+      "Alex rewrites the thesis in one sentence. It's still rough, but it's better than before."
+    ],
+    changed: "The grade turns into information. Alex now has a path to the next paper and a clearer sense of where the gaps are.",
+    same: "The 68% is still there on the transcript, and it still stings. It describes one paper at one moment. It says nothing certain about Alex's future papers."
+  },
+  end_office: {
+    label: "Wednesday, afternoon", ending: true,
+    text: [
+      "In office hours, the instructor says: “First papers are often a surprise. Your example in paragraph one shows real insight. Let's work on getting that same clarity into your thesis.”",
+      "Alex leaves with two strategies and a sense of being seen as a student, not just a score."
+    ],
+    changed: "Alex now has a relationship with the instructor and a specific way to improve.",
+    same: "Alex's intelligence, worth, and potential didn't change in either direction. The grade was feedback, and asking for help was an act of courage."
+  },
+
+  /* ---------- Scenario 2: The statistics midterm ---------- */
+  m_start: {
+    label: "Tuesday, 7:10 p.m.",
+    text: [
+      "It's been fifteen years since Alex's last math class. Alex studied on lunch breaks for two weeks, with flashcards taped to the fridge.",
+      "<span class='grade'>Statistics Midterm: 54%. Instructor note: “Strong on concepts in Part A. Most points lost on calculation steps in Part B.”</span>",
+      "In the parking lot, a classmate mentions getting a 92. What happens next?"
+    ],
+    choices: [
+      {t: "Think: “I've never been a math person. I never will be.”", to: "m_spiral", trail: "Called myself “not a math person”"},
+      {t: "Look up how to switch the course to pass/fail.", to: "m_pf", trail: "Looked into pass/fail"},
+      {t: "Sit in the car and go through the exam, problem by problem.", to: "m_review", trail: "Reviewed the exam"}
+    ]
+  },
+  m_spiral: {
+    label: "Tuesday, 10:00 p.m.",
+    text: [
+      "The label feels old and familiar. Alex remembers a high school teacher who sighed at the board. <em>See? Nothing's changed.</em>",
+      "The tutoring center's flyer is still in Alex's bag from orientation."
+    ],
+    choices: [
+      {t: "Leave the flyer in the bag. Why bother?", to: "m_end_label", trail: "Kept the label"},
+      {t: "Text the tutoring center to ask about hours.", to: "m_end_tutor", trail: "Contacted tutoring"}
+    ]
+  },
+  m_pf: {
+    label: "Wednesday, lunch break",
+    text: [
+      "The registrar's page says pass/fail requests are due Friday. The academic adviser's office is down the hall from the cafeteria.",
+      "Switching would ease the pressure. It might also change whether the course counts toward Alex's program."
+    ],
+    choices: [
+      {t: "Submit the pass/fail request right away.", to: "m_end_pf", trail: "Switched to pass/fail"},
+      {t: "Ask the adviser first what it would mean for the program.", to: "m_end_adviser", trail: "Asked the adviser"}
+    ]
+  },
+  m_review: {
+    label: "Tuesday, 7:25 p.m.",
+    text: [
+      "Alex goes through the exam with a pencil. A pattern shows up: the setup is right on almost every problem. The errors are in the arithmetic, usually in the last two steps, on the questions done in the final ten minutes.",
+      "That's a different problem than “bad at math.”"
+    ],
+    choices: [
+      {t: "Write the pattern down and bring it to the tutoring center.", to: "m_end_pattern", trail: "Found the pattern"},
+      {t: "Feel relieved, and decide to just “try harder” next time.", to: "m_end_harder", trail: "Decided to try harder"}
+    ]
+  },
+  m_end_label: {
+    label: "Three weeks later", ending: true,
+    text: [
+      "Alex studies for the next exam the same way: rereading notes and hoping it sticks. The score is a little better, 58%, and it seems to confirm the story Alex already believed.",
+      "The label did a lot of work. It decided the outcome before the exam began."
+    ],
+    changed: "Alex's belief shaped Alex's strategy. With no new approach, the results barely moved.",
+    same: "Alex's brain hasn't lost its ability to learn math. Alex understood the concepts in Part A. That was true before the label, and it's true now."
+  },
+  m_end_tutor: {
+    label: "Thursday, evening", ending: true,
+    text: [
+      "The tutor looks at Part B and smiles. “You know this. You're rushing the arithmetic. Let's practice checking your last two steps.”",
+      "Alex is skeptical, but the next practice set goes noticeably better."
+    ],
+    changed: "A label turned into a question: what exactly went wrong? Questions can be answered.",
+    same: "The 54% stays on the record. But an old memory of a sighing teacher doesn't decide what Alex can do with support."
+  },
+  m_end_pf: {
+    label: "Friday, morning", ending: true,
+    text: [
+      "The request goes through. The pressure eases right away, and Alex sleeps better that weekend.",
+      "A month later, Alex learns the program needs a letter grade in statistics, so the course may need to be taken again."
+    ],
+    changed: "Alex got relief now in exchange for an extra step later. It was a reasonable choice, made with only part of the information.",
+    same: "Alex is not less capable for choosing pass/fail. Wanting relief after a hard week is human, and Alex still knows the concepts from Part A."
+  },
+  m_end_adviser: {
+    label: "Thursday, afternoon", ending: true,
+    text: [
+      "The adviser explains that the program needs a letter grade, but the midterm is only 20% of the course. “There's a lot of road left. Have you tried the tutoring center?”",
+      "Alex leaves with a sticky note: what's needed on the remaining work to finish with a C."
+    ],
+    changed: "Panic turned into numbers. The midterm went from “the end” to one part of a larger picture.",
+    same: "Alex is the same student who walked in, with the same reasons for enrolling. Getting good information before deciding is a skill Alex already had."
+  },
+  m_end_pattern: {
+    label: "Next Monday", ending: true,
+    text: [
+      "At tutoring, Alex shows the list: <em>Setup right. Arithmetic slips. Last ten minutes.</em> The tutor suggests budgeting time and saving five minutes at the end to check answers.",
+      "On the next quiz, Alex catches two mistakes before handing it in."
+    ],
+    changed: "The grade became a map. Alex knows where the points went and has a specific fix to try.",
+    same: "Alex was never “bad at math.” Alex was rushed, out of practice, and learning. The 54% described one test, not a person."
+  },
+  m_end_harder: {
+    label: "Two weeks later", ending: true,
+    text: [
+      "Alex studies twice as many hours for the next quiz, the same way as before. Alex is exhausted, and the score barely moves. The same arithmetic slips show up in the last few problems.",
+      "Effort matters, but effort aimed at the wrong thing is frustrating."
+    ],
+    changed: "Alex worked harder without changing the strategy, so the result stayed about the same.",
+    same: "Alex's commitment is real. Alex already spotted the pattern once and can come back to it whenever Alex is ready."
+  },
+
+  /* ---------- Scenario 3: The group presentation ---------- */
+  g_start: {
+    label: "Thursday, 8:30 p.m.",
+    text: [
+      "Alex's group presented their marketing project today. Alex built the slides after the kids were asleep. Standing in front of the class was terrifying.",
+      "<span class='grade'>Group Presentation: B-. Peer feedback on Alex: “Talked really fast. Slides had too much text. Good research though.”</span>",
+      "Alex reads the peer comments three times. What does Alex do?"
+    ],
+    choices: [
+      {t: "Fire off a message in the group chat: “Nice of you all to pile on.”", to: "g_defend", trail: "Snapped at the group"},
+      {t: "Decide to never volunteer to present again.", to: "g_end_quiet", trail: "Decided to stay quiet"},
+      {t: "Ask one group member what they meant.", to: "g_ask", trail: "Asked for specifics"}
+    ]
+  },
+  g_defend: {
+    label: "Thursday, 8:45 p.m.",
+    text: [
+      "The chat goes silent. Then Priya writes: “The form was anonymous, and none of it was meant as an attack. We all got notes.”",
+      "Alex's face goes hot. The anger is fading, and embarrassment is moving in."
+    ],
+    choices: [
+      {t: "Send a follow-up: “Sorry. Rough day. That stung more than it should have.”", to: "g_end_repair", trail: "Apologized"},
+      {t: "Mute the chat and go to bed.", to: "g_end_mute", trail: "Muted the chat"}
+    ]
+  },
+  g_ask: {
+    label: "Friday, before class",
+    text: [
+      "Alex asks Marcus, who is direct but kind. “Honestly, your research was the best part. You just raced through it, so people missed it. Like you were trying to get it over with.”",
+      "That's true. Alex was."
+    ],
+    choices: [
+      {t: "Ask Marcus to watch a practice run before the final presentation.", to: "g_end_practice", trail: "Set up a practice run"},
+      {t: "Cut the slide text in half for the final presentation.", to: "g_end_slides", trail: "Rewrote the slides"}
+    ]
+  },
+  g_end_quiet: {
+    label: "End of term", ending: true,
+    text: [
+      "For the rest of the term, Alex takes the behind-the-scenes jobs: research, editing, formatting. The work is good, and nobody hears Alex's voice.",
+      "The fear never got tested, so it stayed the same size."
+    ],
+    changed: "Alex avoided the discomfort, and also the practice. Presenting feels just as scary as it did on day one.",
+    same: "Alex's research was strong, and the feedback said so. Alex can still choose to speak up next term, or next week."
+  },
+  g_end_repair: {
+    label: "Friday, morning", ending: true,
+    text: [
+      "Priya replies with a heart. Marcus adds: “Same. Presenting is the worst.” The next group meeting is easier than Alex expected.",
+      "Alex makes a note: feedback about the talk isn't a verdict on the person."
+    ],
+    changed: "A moment of defensiveness became a moment of trust. The group knows Alex a little better now.",
+    same: "Alex reacted like someone who cares about the work. That care was there before the B-, and it's still there."
+  },
+  g_end_mute: {
+    label: "Monday", ending: true,
+    text: [
+      "Alex walks into class feeling awkward. No one mentions the message, but the group is a little stiffer than before. Alex still hasn't reread the feedback."
+    ],
+    changed: "The relationship took a small hit, and the useful part of the feedback got buried under the hurt.",
+    same: "Alex is still a valued member of the group with strong research skills. A short apology is available any time Alex is ready."
+  },
+  g_end_practice: {
+    label: "Next Tuesday", ending: true,
+    text: [
+      "In an empty classroom, Alex runs through the slides for Marcus. Marcus raises a hand each time Alex speeds up. By the third run, Alex is pausing on purpose."
+    ],
+    changed: "Alex got a specific skill to practice and someone in Alex's corner.",
+    same: "Alex was a good researcher and a nervous speaker. Both are still true. One of them is changing with practice."
+  },
+  g_end_slides: {
+    label: "Final presentation", ending: true,
+    text: [
+      "Alex's slides now have one idea each, with a chart where the paragraphs used to be. With less to read, Alex slows down without trying.",
+      "The peer comments this time: “Clear. Great data.”"
+    ],
+    changed: "Alex changed one concrete thing, and it helped more than expected.",
+    same: "The first B- is still part of the record. Alex's research, nerves, and determination were there for both presentations."
+  },
+
+  /* ---------- Scenario 4: The missed deadline ---------- */
+  d_start: {
+    label: "Wednesday, 12:40 a.m.",
+    text: [
+      "A coworker called in sick, so Alex covered a double shift. By the time Alex got home, the discussion post deadline had passed by forty minutes.",
+      "<span class='grade'>Discussion Post 5: 0/10. Late submissions not accepted.</span>",
+      "Alex is too tired to think clearly. What does Alex do?"
+    ],
+    choices: [
+      {t: "Accept the zero and say nothing. Rules are rules.", to: "d_silent", trail: "Accepted the zero silently"},
+      {t: "Think: “I can't even handle a discussion post. I'm a mess.”", to: "d_mess", trail: "Called myself a mess"},
+      {t: "Write a short email to the instructor in the morning.", to: "d_email", trail: "Emailed the instructor"}
+    ]
+  },
+  d_silent: {
+    label: "Wednesday, afternoon",
+    text: [
+      "The zero sits on the grade page. Discussion posts are 15% of the course, and Alex has three more weeks of extra shifts coming."
+    ],
+    choices: [
+      {t: "Hope it doesn't happen again.", to: "d_end_hope", trail: "Hoped for the best"},
+      {t: "Look through the syllabus for a late-work policy.", to: "d_end_syllabus", trail: "Checked the syllabus"}
+    ]
+  },
+  d_mess: {
+    label: "Wednesday, 1:15 a.m.",
+    text: [
+      "Lying awake, Alex adds up everything that's gone wrong this term. The list gets long fast, and the zero starts to feel like proof.",
+      "Alex's phone lights up with a message from a sibling: “Still up? How's school going?”"
+    ],
+    choices: [
+      {t: "Answer honestly.", to: "d_end_sibling", trail: "Told the truth"},
+      {t: "Reply “Fine!” and keep scrolling.", to: "d_end_scroll", trail: "Said “Fine!”"}
+    ]
+  },
+  d_email: {
+    label: "Wednesday, 7:30 a.m.",
+    text: [
+      "Alex writes three sentences: what happened, that Alex understands the policy, and a question about whether there's any way to make it up.",
+      "Before sending, Alex considers what else to include."
+    ],
+    choices: [
+      {t: "Attach the finished post.", to: "d_end_attach", trail: "Attached the post"},
+      {t: "Also ask how to handle the next three weeks of extra shifts.", to: "d_end_plan", trail: "Asked about the coming weeks"}
+    ]
+  },
+  d_end_hope: {
+    label: "Three weeks later", ending: true,
+    text: [
+      "Two more posts slip past the deadline during the extra shifts. Alex's discussion grade drops to a D, and the instructor never learns why."
+    ],
+    changed: "Silence spared Alex an awkward email, and it also kept the instructor from knowing what might have helped.",
+    same: "Alex is doing something hard: working and studying at the same time. Missing deadlines under that load doesn't make Alex irresponsible."
+  },
+  d_end_syllabus: {
+    label: "Wednesday, evening", ending: true,
+    text: [
+      "Page 4 of the syllabus: <em>Each student may use one 48-hour extension per term, no questions asked.</em> Alex had forgotten. The instructor confirms it can still be used for this post."
+    ],
+    changed: "The zero turned out to be fixable, and Alex now knows the rules for next time.",
+    same: "Alex is still tired, still juggling a lot, and still capable of finding a way through."
+  },
+  d_end_sibling: {
+    label: "Wednesday, 1:40 a.m.", ending: true,
+    text: [
+      "Alex types the whole thing out. The reply comes fast: “You worked a double and you're going to school. That's not a mess. That's a lot.”",
+      "Alex falls asleep a few minutes later."
+    ],
+    changed: "Someone else's view put the problem back at its real size. The zero is one assignment, not a verdict.",
+    same: "The zero still counts. Alex is still the person who goes back to class tomorrow."
+  },
+  d_end_scroll: {
+    label: "Wednesday, 3:00 a.m.", ending: true,
+    text: [
+      "Alex scrolls until the screen blurs. The morning starts on three hours of sleep, and the next assignment feels heavier than it should."
+    ],
+    changed: "Keeping it inside made the night longer and the next day harder.",
+    same: "Alex's worth wasn't lowered by the zero, or by a rough night. The sibling's question is still there to answer."
+  },
+  d_end_attach: {
+    label: "Wednesday, noon", ending: true,
+    text: [
+      "The instructor replies: “Thanks for letting me know right away. I'll accept this one for half credit. Next time, reach out before the deadline if you can.”"
+    ],
+    changed: "A 0 became a 5, and the instructor now knows Alex as a student who communicates.",
+    same: "Alex did the work, even after a double shift. That was true before the email was sent."
+  },
+  d_end_plan: {
+    label: "Thursday", ending: true,
+    text: [
+      "The instructor suggests Alex post by Monday night during the busy weeks, ahead of the deadline. The zero stands, but the next three weeks look manageable."
+    ],
+    changed: "Alex stopped treating the deadline as a one-time problem and planned for the hard weeks ahead.",
+    same: "The zero is still there. Alex's reliability as a person never depended on it, and Alex is planning ahead like the capable adult Alex is."
+  },
+
+  /* ---------- Scenario 5: The surprising A ---------- */
+  h_start: {
+    label: "Monday, 6:15 a.m.",
+    text: [
+      "Before a shift, Alex checks the portal and blinks twice.",
+      "<span class='grade'>Paper 2: 94%. Comment: “Huge improvement. Your thesis drives the whole paper.”</span>",
+      "Alex's first thought: <em>There must be a mistake.</em> What does Alex do with this grade?"
+    ],
+    choices: [
+      {t: "Decide it was luck. The instructor was probably being nice.", to: "h_luck", trail: "Called it luck"},
+      {t: "Think: “Now I have to get an A on every paper, or I'm a fraud.”", to: "h_pressure", trail: "Raised the stakes"},
+      {t: "Look back at what was different this time.", to: "h_notice", trail: "Looked at what worked"}
+    ]
+  },
+  h_luck: {
+    label: "Monday, lunch break",
+    text: [
+      "Alex tells a coworker: “I got lucky. The prompt was easy.” The coworker says, “Or you got better?” Alex shrugs it off.",
+      "Paper 3 is assigned that afternoon."
+    ],
+    choices: [
+      {t: "Skip the writing center this time. The good grade was a fluke anyway.", to: "h_end_fluke", trail: "Skipped the writing center"},
+      {t: "Reread the instructor's comment before starting Paper 3.", to: "h_end_reread", trail: "Reread the comment"}
+    ]
+  },
+  h_pressure: {
+    label: "Sunday, 11:50 p.m.",
+    text: [
+      "Paper 3 is due at midnight. Alex has rewritten the introduction six times. Every sentence feels like the one that will expose Alex.",
+      "Alex has a choice to make."
+    ],
+    choices: [
+      {t: "Keep polishing and ask for an extension.", to: "h_end_perfect", trail: "Kept polishing"},
+      {t: "Submit a good-enough version and go to sleep.", to: "h_end_enough", trail: "Submitted “good enough”"}
+    ]
+  },
+  h_notice: {
+    label: "Monday, evening",
+    text: [
+      "Alex lays Paper 1 and Paper 2 side by side. The difference is clear: Paper 2 started with the thesis written on a sticky note, and a classmate read a draft at the writing center."
+    ],
+    choices: [
+      {t: "Write those steps down as Alex's own writing process.", to: "h_end_process", trail: "Wrote down the process"},
+      {t: "Thank the classmate who read the draft.", to: "h_end_thanks", trail: "Said thank you"}
+    ]
+  },
+  h_end_fluke: {
+    label: "Two weeks later", ending: true,
+    text: [
+      "Paper 3 comes back at 76%. Alex thinks, <em>See? The 94 was a fluke.</em> But Alex also skipped the two steps that made Paper 2 work."
+    ],
+    changed: "By crediting luck, Alex dropped the strategies that earned the grade, and the next result followed.",
+    same: "Alex wrote a 94% paper. That skill is real, and it's still there. Neither grade measures Alex's worth."
+  },
+  h_end_reread: {
+    label: "Paper 3, first draft", ending: true,
+    text: [
+      "“Your thesis drives the whole paper.” Alex reads it again. That's not luck. That's a skill. Alex starts Paper 3 the same way: thesis first."
+    ],
+    changed: "Alex took the good grade as information, the same way Alex learned to take the 68%.",
+    same: "Alex is the same person who got the 68% and the 94%. Neither grade was the whole story."
+  },
+  h_end_perfect: {
+    label: "Tuesday", ending: true,
+    text: [
+      "The instructor grants a one-day extension. Alex submits Paper 3 after almost no sleep, still unsure about it. It earns an 88%, and all Alex can see are the missing points."
+    ],
+    changed: "The high grade became a bar Alex had to clear every time. The pressure cost sleep and the satisfaction of a strong paper.",
+    same: "Alex's worth didn't go up with the 94% or down with the 88%. Alex is a capable writer who is allowed to make mistakes."
+  },
+  h_end_enough: {
+    label: "The next Monday", ending: true,
+    text: [
+      "Alex submits at 11:58 p.m. and sleeps. The paper earns an 85%. The comment says the argument is solid but the conclusion is rushed.",
+      "Alex notices it doesn't feel like a disaster. It feels like a note for next time."
+    ],
+    changed: "Alex let one paper be one paper. Rest got a place alongside the work.",
+    same: "A good grade didn't make Alex a different person, and a slightly lower one didn't either."
+  },
+  h_end_process: {
+    label: "Monday, night", ending: true,
+    text: [
+      "Alex makes an index card: <em>1. Thesis on a sticky note. 2. Outline. 3. Draft. 4. Writing center. 5. Revise.</em> It goes inside the laptop case."
+    ],
+    changed: "The 94% turned into a repeatable process Alex can use on any paper.",
+    same: "Alex built this skill through effort and support, starting from a 68%. Alex was capable of it all along."
+  },
+  h_end_thanks: {
+    label: "Tuesday", ending: true,
+    text: [
+      "Alex messages the classmate: “Your feedback on my draft helped me get a 94. Thank you.” The reply: “You did the work! Want to swap drafts again?”"
+    ],
+    changed: "Support became a regular part of Alex's process instead of a one-time rescue.",
+    same: "Asking for help didn't make the grade any less Alex's. Alex wrote the paper."
+  }
+};
+
+// Which scenario each node belongs to, and how many endings each has
+const owner = {}, endCount = {};
+scenarios.forEach(s => {
+  const stack = [s.start];
+  endCount[s.start] = 0;
+  while(stack.length){
+    const id = stack.pop();
+    if(owner[id]) continue;
+    owner[id] = s.start;
+    if(nodes[id].ending) endCount[s.start]++;
+    (nodes[id].choices || []).forEach(c => stack.push(c.to));
+  }
+});
+
+let history = ["menu"];
+let trail = [];
+let seen = new Set();
+
+const storyEl = document.getElementById("story");
+const trailEl = document.getElementById("trail");
+const constEl = document.getElementById("constants");
+const foundEl = document.getElementById("found");
+
+// Keep the reader's place if the page reloads for a new version
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({history, trail, seen: [...seen]}));
+
+function render(moveFocus){
+  const id = history[history.length - 1];
+  const n = nodes[id];
+  const sc = scenarios.find(s => s.start === owner[id]);
+  if(n.ending) seen.add(id);
+
+  let h = `<div class="fade"><p class="scene-label" tabindex="-1">${sc ? sc.title + " · " : ""}${n.label}</p>`;
+  n.text.forEach(p => h += (p.startsWith("<span") ? p : `<p>${p}</p>`));
+  if(n.ending){
+    h += `<div class="reflect">
+      <div class="changed"><h3>What changed in the story</h3>${n.changed}</div>
+      <div class="same"><h3>What didn't change about ${hero}</h3>${n.same}</div>
+    </div>
+    <p class="prompt">Now try Rewind to explore another path, or pick another scenario. Notice what shifts and what stays steady. You can bring this into Quest 4: My Shift and My Identity.</p>`;
+  } else {
+    h += `<div class="choices">`;
+    n.choices.forEach((c, i) => {
+      const done = id === "menu" ? ` (${[...seen].filter(e => owner[e] === c.to).length} of ${endCount[c.to]} endings found)` : "";
+      h += `<button type="button" class="choice" data-i="${i}">${done ? c.t.replace("</small>", done + "</small>") : c.t}</button>`;
+    });
+    h += `</div>`;
+  }
+  if(id !== "menu"){
+    const atStart = history.length <= 2;
+    h += `<div class="controls">
+        <button type="button" class="ctrl rewind" id="rewind">↩ Rewind</button>
+        <button type="button" class="ctrl restart" id="restart" ${atStart ? "disabled" : ""}>Start this scenario over</button>
+        <button type="button" class="ctrl menu" id="menu">All scenarios</button>
+      </div>`;
+  }
+  h += `</div>`;
+  storyEl.innerHTML = h;
+
+  constEl.innerHTML = [...core.slice(0, 1), ...(sc ? [sc.constant] : []), ...core.slice(1)]
+    .map(c => `<li>${c}</li>`).join("");
+  foundEl.textContent = sc
+    ? `Endings found in this scenario: ${[...seen].filter(e => owner[e] === sc.start).length} of ${endCount[sc.start]}`
+    : `Endings found: ${seen.size} of ${Object.values(endCount).reduce((a, b) => a + b, 0)}`;
+
+  trailEl.innerHTML = trail.length
+    ? trail.map(t => `<li>${t}</li>`).join("")
+    : "<li><em>Nothing chosen yet</em></li>";
+
+  if(moveFocus){
+    const label = storyEl.querySelector(".scene-label");
+    label.focus({preventScroll:true});
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    label.scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
+  }
+}
+
+storyEl.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  if(b.classList.contains("choice")){
+    const c = nodes[history[history.length - 1]].choices[b.dataset.i];
+    history.push(c.to);
+    trail.push(c.trail);
+  } else if(b.id === "rewind" && history.length > 1){
+    history.pop(); trail.pop();
+  } else if(b.id === "restart"){
+    history = history.slice(0, 2); trail = trail.slice(0, 1);
+  } else if(b.id === "menu"){
+    history = ["menu"]; trail = [];
+  } else return;
+  render(true);
+});
+
+function start(d){
+  if(Array.isArray(d?.history) && d.history.length && d.history.every(k => nodes[k])){
+    history = d.history;
+    trail = Array.isArray(d.trail) ? d.trail.slice(0, history.length - 1) : [];
+    // A reader from before the scenario menu existed was in the first paper
+    if(history[0] !== "menu"){ history.unshift("menu"); trail.unshift(scenarios[0].title); }
+  }
+  if(Array.isArray(d?.seen)) seen = new Set(d.seen.filter(k => nodes[k]?.ending));
+  render(false);
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+
+</body>
+</html>
