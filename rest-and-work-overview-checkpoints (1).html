@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balancing Rhythms of Rest and Work – Reading Checkpoints</title>
+<style>
+  :root{
+    --ink:#1f2a37; --muted:#5b6675; --bg:#ffffff; --card:#f6f8fb; --line:#d9e0ea;
+    --brand:#1d5c8a; --brand-dark:#143f5f; --good:#1b7a46; --good-bg:#e6f5ec;
+    --bad:#a4372b; --bad-bg:#fbebe8; --gold:#e8a93a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;line-height:1.65;font-size:18px;
+    overflow-y:hidden; /* no inner scrollbar: the Canvas page does the scrolling */}
+  .wrap{max-width:820px;margin:0 auto;padding:16px 18px 40px}
+  h1,h2,h3,.ui{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  .hero{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#eaf2f9}
+  .hero svg{display:block;width:100%;height:auto}
+  .hero-text{padding:14px 20px 18px;background:#fff}
+  .hero-text h1{margin:0 0 4px;font-size:1.6rem;color:var(--brand-dark);line-height:1.25}
+  .hero-text p{margin:0;color:var(--muted);font-size:.95rem}
+  .banner{margin:18px 0 10px;padding:12px 16px;border-left:5px solid var(--gold);
+    background:#fff8e8;border-radius:6px;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:1rem}
+  .progress{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0 10px;
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.9rem;color:var(--muted)}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+  .bar>span{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .q .tag{display:inline-block;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.75rem;
+    font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--brand);
+    padding:2px 9px;border-radius:20px;margin-bottom:6px}
+  .q h3{margin:2px 0 4px;font-size:1.05rem;line-height:1.4}
+  .q .hint{margin:0 0 10px;font-size:.88rem;color:var(--muted);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+  .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0;padding:9px 12px;background:#fff;
+    border:2px solid var(--line);border-radius:9px;cursor:pointer;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.97rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt input{margin-top:4px}
+  .opt.correct{border-color:var(--good);background:var(--good-bg)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.locked{cursor:default}
+  button{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.95rem;font-weight:600;border:0;
+    border-radius:8px;padding:9px 18px;cursor:pointer;background:var(--brand);color:#fff;margin-top:8px}
+  button:hover{background:var(--brand-dark)}
+  button.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand);margin-left:8px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .fb{margin-top:10px;padding:10px 14px;border-radius:8px;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.95rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:var(--good-bg);color:#124d2c;border:1px solid var(--good)}
+  .fb.no{background:var(--bad-bg);color:#6e231a;border:1px solid var(--bad)}
+  textarea{width:100%;min-height:110px;padding:10px;border:2px solid var(--line);border-radius:8px;
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.97rem;resize:vertical}
+  .done{display:none;text-align:center;background:var(--good-bg);border:2px solid var(--good);
+    border-radius:12px;padding:16px;margin:16px 0;font-family:"Segoe UI",system-ui,Arial,sans-serif}
+  .done.show{display:block}
+  hr.divider{border:0;border-top:3px double var(--line);margin:30px 0 18px}
+  .reading h2{font-size:1.25rem;color:var(--brand-dark);margin:0 0 4px}
+  .source{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.88rem;color:var(--muted);margin:0 0 16px}
+  .reading p{margin:0 0 1em}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:4px solid var(--brand);background:#f0f5fa;border-radius:0 8px 8px 0}
+  blockquote p{margin:.4em 0}
+  ol.reasons{padding-left:1.4em}
+  .cp{display:flex;align-items:center;gap:10px;margin:16px 0;padding:8px 14px;background:#fff8e8;
+    border:2px dashed var(--gold);border-radius:10px;font-family:"Segoe UI",system-ui,Arial,sans-serif;
+    font-size:.92rem;font-weight:600;color:#7a5410}
+  .cp svg{flex:none}
+  a{color:var(--brand)}
+  @media (max-width:520px){ html,body{font-size:16px} .hero-text h1{font-size:1.3rem} }
+  .sr{position:absolute;left:-9999px}
+.sec{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:1.05rem;color:var(--brand-dark);margin:26px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line)}
+  .aside{margin:14px 0;padding:10px 14px;background:#f0f5fa;border:1px solid var(--line);border-radius:8px;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.9rem}
+  .watch{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.92rem;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .reading h3{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:1.2rem;color:var(--brand-dark);margin:28px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
+  .reading h3.sub{font-size:1.05rem;border-top:0;margin-top:20px}
+  .reading ul{padding-left:1.3em;margin:0 0 1em}.reading li{margin:.4em 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- Header graphic -->
+  <div class="hero">
+    <svg viewBox="0 0 800 220" role="img" aria-label="Illustration of a day turning to night: a sun with a gear for work on the left, a crescent moon and stars for rest on the right, joined by a gentle wave">
+      <defs>
+        <linearGradient id="skyL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbe3a6"/><stop offset=".5" stop-color="#f6d0a0"/><stop offset=".52" stop-color="#8fa6d4"/><stop offset="1" stop-color="#2d3b6b"/></linearGradient>
+      </defs>
+      <rect width="800" height="220" fill="url(#skyL)"/>
+      <circle cx="150" cy="86" r="42" fill="#f4b73f"/>
+      <g stroke="#f4b73f" stroke-width="5" stroke-linecap="round">
+        <line x1="150" y1="26" x2="150" y2="14"/><line x1="100" y1="46" x2="92" y2="36"/><line x1="200" y1="46" x2="208" y2="36"/><line x1="90" y1="86" x2="78" y2="86"/><line x1="210" y1="86" x2="222" y2="86"/>
+      </g>
+      <g transform="translate(300,92)" fill="#8a5a2b">
+        <circle r="26"/><circle r="11" fill="#f6d0a0"/>
+        <g id="teeth"><rect x="-5" y="-36" width="10" height="14" rx="2"/><rect x="-5" y="22" width="10" height="14" rx="2"/><rect x="-36" y="-5" width="14" height="10" rx="2"/><rect x="22" y="-5" width="14" height="10" rx="2"/></g>
+        <g transform="rotate(45)"><rect x="-5" y="-36" width="10" height="14" rx="2"/><rect x="-5" y="22" width="10" height="14" rx="2"/><rect x="-36" y="-5" width="14" height="10" rx="2"/><rect x="22" y="-5" width="14" height="10" rx="2"/></g>
+      </g>
+      <path d="M0 150 C 100 120, 200 180, 300 150 S 500 120, 560 150 S 700 175, 800 145" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>
+      <path d="M0 175 C 100 145, 200 205, 300 175 S 500 145, 560 175 S 700 200, 800 170 V220 H0Z" fill="#3f6b4a" opacity=".92"/>
+      <path d="M0 195 C 120 175, 260 215, 400 195 S 650 180, 800 198 V220 H0Z" fill="#2d5238"/>
+      <path d="M640 48 a38 38 0 1 0 38 56 a30 30 0 1 1 -38 -56z" fill="#f7f0d0"/>
+      <g fill="#fff"><circle cx="560" cy="40" r="2.5"/><circle cx="600" cy="90" r="2"/><circle cx="720" cy="40" r="2.5"/><circle cx="760" cy="95" r="2"/><circle cx="700" cy="125" r="2"/><circle cx="530" cy="85" r="2"/></g>
+      <text x="400" y="28" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" fill="#143f5f">Work &#183; Rest &#183; Rhythm</text>
+    </svg>
+    <div class="hero-text">
+      <h1>Balancing Rhythms of Rest and Work</h1>
+      <p>Reading checkpoints &middot; Source: Theology of Work Project (TOW) &middot;
+        <a href="https://www.theologyofwork.org/key-topics/rest-and-work-overview/" target="_blank" rel="noopener">view the original article</a></p>
+    </div>
+  </div>
+
+  <div class="banner"><strong>How this works:</strong> Answer these checkpoints <strong>as you read below</strong>.
+    Each one tells you where to pause. There are no grades here&mdash;the feedback is to help you read closely and think.</div>
+
+  <div class="progress ui" aria-live="polite">
+    <span id="progLabel">0 of 13 checkpoints complete</span>
+    <div class="bar"><span id="progFill"></span></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="done" id="done">
+    <strong style="font-size:1.1rem">All checkpoints complete!</strong><br>
+    You answered <span id="scoreText"></span> on the first try. Keep your reflection handy for class discussion.
+  </div>
+
+  <hr class="divider">
+
+  <!-- READING -->
+  <div class="reading">
+<h2>The Reading</h2>
+<p class="source">Balancing Rhythms of Rest and Work (Overview) &mdash; Article / Produced by TOW Project</p>
+<div class="aside"><strong>Related reading:</strong> <a href="https://hbr.org/2009/10/making-time-off-predictable-and-required" target="_blank" rel="noopener">Making Time Off Predictable and Required</a> (Harvard Business Review, 2009) &mdash; a study at Boston Consulting Group showing that when everyone challenged the assumption of being always available, individuals took time off and their work benefited. Mark Roberts also discusses this in <a href="https://lifeforleaders.depree.org/wont-keeping-the-sabbath-make-me-less-productive/" target="_blank" rel="noopener">&ldquo;Won&rsquo;t Keeping the Sabbath Make Me Less Productive?&rdquo;</a> (HBR may show an ad or require registration.)</div>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Start here &mdash; read the Introduction, then answer Checkpoints 1 and 2 at the top.</div>
+<h3>Introduction – Rest and Work</h3>
+<p>Human beings need a rhythm of work and rest in order to live up to their God-given potential. Just as God gives people important work to do, God also asks people to rest periodically from their labor. Work gives each individual the opportunity to partner with God in his goals for creation, while rest lets that person enter into communion with God in enjoyment of creation. Ideally, all people would work and rest in comfortable alternation, leaving humanity physically healthy, mentally stimulated, and spiritually fulfilled.</p>
+<p>Alas, for many people this happens rarely. Many neglect to rest or do not have the opportunity to rest, given the patterns of their lives. With the dizzying advance of technology, people can work anywhere and anytime. In 2014 The Economist reported that 60% of people who use smartphones are connected to their offices for 13.5 or more hours a day. Many people have ceased to attempt to balance work with rest. Others find all their time consumed by the need to earn a paycheck, care for children or aging parents (or both), and fulfill others’ needs and expectations of them. Over-worked, they find it increasingly difficult to experience the kind of life-restoring, humanizing rest that they need.</p>
+<p>Conversely, some people are under-worked, either for lack of full-time employment or from feeling disengaged from their jobs. Some lack the motivation to work or have not developed habits needed for work. Structural changes in the labor market over the past half-century have decreased work opportunities for those without access to higher education. And even those who work full time may suffer from a lack of productive engagement. If a worker feels that his or her work isn’t valued, measured, or appreciated, that worker will struggle to exhibit ownership over the task at hand. If he or she is not prepared to work productively, successful results are unlikely. The outcome will be a life-depleting lack of motivation.</p>
+<p>When people lack rest they suffer physically, mentally, emotionally, and spiritually. Physical and mental exhaustion can often lead to emotional volatility, as a poorly rested individual become easily irritated and/or anxious. This lack of rest can escalate into larger issues. Relationships become strained. Over time a person’s spiritual life—a connection to God and the deepest meaning and joy in life—becomes diminished too.</p>
+<p>Research bears out the cascading consequences of a rest deficiency. First, lack of rest can compromise health and the quality of work. Heavy workloads and long hours are a significant source of stress in the work place. According to an American Psychological Association survey, more than a third (36%) of workers experience chronic work stress, which can lead to anxiety, insomnia, muscle pain, increased blood pressure, as well as a weakened immune system. This kind of stress can also increase chances of heart disease, diabetes, and depression. Furthermore, exhaustion depletes a person’s skill at managing interpersonal relationships. Studies show that when someone is tired he or she misreads other people’s social signals. A tired person will project negative motives onto other people, and find it hard to resist lashing out in response. Finally, there are spiritual implications to lack of rest. God created both work and rest, and carelessness in these areas can estrange people from him.</p>
+<p>Both those who are over-worked and those who are under-worked may find it hard to connect with God in a rhythm of work and rest.</p>
+<p>Yet by God’s grace it is still possible to integrate rest and work into the pattern of life that God intends. This study will explore the reasons why and how to do so.</p>
+<p>From the opening pages of the Bible, both work and rest are surprisingly significant topics. In the first chapter of Genesis God creates everything, yet despite his infinite power and perfection God takes time to rest. This topical study will trace the theme of rest in scripture through four main topics: 1) why people need to rest, 2) why people can’t rest, 3) how rest is restored, and 4) and how people can rest in faith.</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoints 1 and 2 (the Introduction).</div>
+<h3>Created to Rest: Entering Into Joyful Communion With God</h3>
+<div class="aside">Related: <a href="https://hbr.org/2017/03/the-busier-you-are-the-more-you-need-quiet-time" target="_blank" rel="noopener">The Busier You Are, the More You Need Quiet Time</a></div>
+<p>In 2017, the Harvard Business Review published a <a href="https://hbr.org/2017/03/the-busier-you-are-the-more-you-need-quiet-time" target="_blank" rel="noopener">summary of recent medical and psychological studies</a> arguing that humans are designed for periods of rest, silence, and deep thought: "Taking time for silence restores the nervous system, helps sustain energy, and conditions our minds to be more adaptive and responsive to the complex environments in which so many of us now live, work, and lead." They also include four tips for cultivating silence and sabbath even in the middle of a busy workplace.</p>
+<blockquote><p>On the seventh day God finished his work that he had done, and he rested on the seventh day from all his work that he had done. So God blessed the seventh day and made it holy, because on it God rested from all his work that he had done in creation. (<a href="https://ref.ly/Gen%202.2-3;niv?t=biblia" target="_blank" rel="noopener">Genesis 2:2-3</a>)</p></blockquote>
+<blockquote><p>The seventh day is the very first thing to be hallowed in Scripture, to acquire that special status that properly belongs to God alone. In this way Genesis emphasizes the sacredness of the sabbath. – Bruce Waltke</p></blockquote>
+<p>After six days of creation, God looks upon the works of his hands and pronounces it “very good” (<a href="https://ref.ly/Gen%201.31;niv?t=biblia" target="_blank" rel="noopener">Gen 1:31</a>). But it is not until the seventh day that God calls something, “holy,” the day of rest that he interjects into the time and space of creation. The day of rest receives the attribution of holiness, which is the very essence of God’s character. The two short verses of <a href="https://ref.ly/Gen%202.2-3;niv?t=biblia" target="_blank" rel="noopener">Genesis 2:2-3</a> emphasize three times that God rested.</p>
+<p>Today, many people think of rest as something they have to do so that they can work. Given the choice, some people would prefer bodies that did not need rest. In modern society, rest is often seen as the opposite of productivity. Rest is a functional necessity, serving the higher end of work, devoid of higher meaning or significance. Is this view of rest and work biblically accurate?</p>
+<p>In Genesis 2 God both works and rests. God, in his omnipotence, clearly does not need to rest for reasons of physical tiredness or exhaustion. He does not need to rest so that he can become more productive, given that he has already created everything. So clearly there is something more to rest than maintaining energy for the production line.</p>
+<p>It is also interesting that the first thing in all of creation that is made holy is not a person or even an object, rather it is a day. What then is the significance of rest for God, and why does he make this day holy? Genesis 2 does not say why God makes the seventh day holy, merely that he does make it holy. So it helps to turn to the concept of sabbath as it is developed throughout the Bible. Surprisingly, the term sabbath does not appear again until <a href="https://ref.ly/Exod%2016.23-29;niv?t=biblia" target="_blank" rel="noopener">Exodus 16:23-29</a>, when Israel is wandering in the wilderness after being delivered from Egypt. The next significant mention of sabbath occurs in the giving of the Ten Commandments in <a href="https://ref.ly/Exod%2020.8-11;niv?t=biblia" target="_blank" rel="noopener">Exodus 20:8-11</a>. The fourth commandment to remember the sabbath and to keep it holy is grounded upon God’s pattern of working six days and resting on the seventh, making an explicit link between creation and sabbath observance, “For in six days the Lord made heaven and earth, the sea, and all that is in them, but rested the seventh day.” (<a href="https://ref.ly/Exod%2020.11;niv?t=biblia" target="_blank" rel="noopener">Exodus 20:11</a>). Israel is commanded to rest because God rests in creation.</p>
+<p>It is important to note that the sanctity of rest in no way undervalues the importance or dignity of work. Rather, these opening chapters of Genesis establish a pattern of work and rest; to do one without the other is a deviation from God’s created order. In fact, the fourth commandment combines both a command to work and to rest: “Six days you shall labor and do all your work.” God affirms the goodness of work and the sacredness of rest, with the two beautifully woven together. The fourth commandment as given in Deuteronomy supports the rhythm of work and rest with a different argument—because of God’s deliverance of his people out of Egypt. “Remember that you were a slave in the land of Egypt, and the Lord your God brought you out from there with a mighty hand and an outstretched arm; therefore the Lord your God commanded you to keep the Sabbath day.” (<a href="https://ref.ly/Deut%205.13-15;niv?t=biblia" target="_blank" rel="noopener">Deuteronomy 5:13-15</a>) People should work and rest as God instructs because of his model in creation and his model in redemption.</p>
+<p><a href="https://ref.ly/Exod%2031.16-17;niv?t=biblia" target="_blank" rel="noopener">Exodus 31:16-17</a> provides even deeper insights. “Therefore the Israelites shall keep the sabbath, observing the sabbath throughout their generations, as a perpetual covenant. It is a sign forever between me and the people of Israel that in six days the Lord made heaven and earth, and on the seventh day he rested, and was refreshed.” Two important discoveries come from this passage. First, the sabbath functions as a sign, pointing to the “covenant” between God and Israel. This covenant embodies the privileged relationship that Israel enjoys with God, which begins with the patriarch Abraham. Old Testament scholar John Durham writes in his commentary, “The reason the sabbath is to be kept is that Yahweh has commanded it as a sign of the covenant in perpetuity between himself and Israel, the covenant by which Israel has made a response to the gift of Yahweh’s Presence.” In other words, keeping sabbath is a living out of the special relationship God’s people enjoy with God. Second, the sabbath is a day when God himself is “refreshed” and he wants his people to experience that same refreshment. Thus the sabbath enacts God’s desire to be in intimate relationship with his people. God offers his people weekly refreshment through communion with him and with his creation.</p>
+<p>Further evidence of this relational aspect of the Sabbath emerges in <a href="https://ref.ly/Ezek%2020.12;niv?t=biblia" target="_blank" rel="noopener">Ezekiel 20:12</a>, “I gave them my sabbaths, as a sign between me and them, so that they might know that I the Lord sanctify them.” According to this verse, God gives Israel “his sabbaths” (the refreshment that belongs to him, as a relational sign between God and his people) so that they might know who he is as well as know the sanctifying effects of relating with him. Old Testament scholar Bruce Waltke corroborates this relational emphasis: “[T]he sabbath is the sign that Creator has set Israel apart for a special covenantal relationship with him.” The sign is not arbitrary, like a tattoo or a secret gesture. Instead, the sign of sabbath is real participation with God in the delight of resting in God’s own creation. God chooses not to be distant from his creation. Rather, God chooses to intimately commune with his people and with his creation through their participation in his sabbath rest.</p>
+<p>The New Testament extends both the directive to enter into God’s rest and the possibility of doing so. Hebrews chapter four encourages Jesus’ followers to rest. “Therefore, while the promise of entering his rest is still open, let us take care that none of you should seem to have failed to reach it.” (<a href="https://ref.ly/Heb%204.1;niv?t=biblia" target="_blank" rel="noopener">Hebrews 4:1</a>) The ancient Israelites, according to Hebrews, fail to take God up on his offer of rest because they are disobedient to him. But followers of Jesus receive good news about the rest God promises from the beginning. Because of Christ’s sacrifice, believers are able to accept God’s offer of rest regardless of who they are or where they live. “A Sabbath rest still remains for the people of God; for those who enter God’s rest also cease from their labors as God did from his. Let us therefore make every effort to enter that rest, so that no one may fall through such disobedience as theirs.” (<a href="https://ref.ly/Heb.%204.9-11;niv?t=biblia" target="_blank" rel="noopener">Heb. 4:9-11</a>)</p>
+<p>These texts convey a deeper significance to rest, communicated by this notion of “sabbath.” Rest is much more than recuperating from a hectic, tiring week. It is the affirmation of a special relationship people have with God. Rest is a privilege graciously extended by a God who desires his creation to delight in the refreshment he enjoys. The sabbath is holy because it is a day that belongs to God and he graciously chooses to share himself with his creation. He is a generous God who delights in the delight of his people. Rest communicates the character of a holy God who relishes in the act of creation (<a href="https://ref.ly/Prov%208.30-31;niv?t=biblia" target="_blank" rel="noopener">Proverbs 8:30-31</a>) and desires to commune with it. Rest is the gracious outworking of God’s desire to be in intimate, joyful relationship with humanity and creation.</p>
+<p>In sum, God sanctifies the seventh day in creation to set it apart from the other days as a day of rest. God does not need to rest, yet finds rest refreshing nonetheless. God rests so his people can partake in his refreshment. Moreover his rest from work fosters his relationship with his people. People take delight in the “very good” creation of God, upon which humanity’s work is meant to build.</p>
+<p>In the first two chapters of Genesis, God both works and rests. God also create people to be similar to him: “Then God said, ‘Let us make humankind in our image, according to our likeness; and let them have dominion over the fish of the sea, and over the birds of the air, and over the cattle, and over all the wild animals of the earth.” (<a href="https://ref.ly/Gen%201.26;niv?t=biblia" target="_blank" rel="noopener">Genesis 1:26</a>) God creates people with a job in mind: responsibility over creation. Both the fact that people are created in God’s image and the immensity of the task he entrusts to them prove that God intends his people to be workers. Similarly, he intends his people to be resters, after the pattern he models on the seventh day of creation (<a href="https://ref.ly/Gen%202.2;niv?t=biblia" target="_blank" rel="noopener">Genesis 2:2</a>). God’s dual invitations to work and to rest serve as a validation of the special bond between God, humanity, and creation.</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoints 3 and 4 (Created to Rest).</div>
+<h3>Commanded to Rest: The Impact of the Fall</h3>
+<p>If rest is a source of refreshment and a means to better relationship with God and with other people, why don’t people do it? The answer begins with the Fall of humanity.</p>
+<blockquote><p>To Adam God said, “Because you have listened to the voice of your wife and have eaten of the tree of which I commanded you, ‘You shall not eat of it,’ cursed is the ground because of you; in pain you shall eat of it all the days of your life; thorns and thistles it shall bring forth for you; and you shall eat the plants of the field. By the sweat of your face you shall eat bread, till you return to the ground, for out of it you were taken; for you are dust, and to dust you shall return (<a href="https://ref.ly/Gen%203.17-19;niv?t=biblia" target="_blank" rel="noopener">Genesis 3:17-19</a>).</p></blockquote>
+<p>Adam and Eve’s disobedience breaks the intimate fellowship that they were intended to have with God, and they become estranged from their Creator. The impact of humanity’s rebellion is devastating to all aspects of creation including both work and rest. Work was originally intended to be an ennobling partnership with God, but because of man’s sin God curses the ground, and work becomes difficult and painful. Rest was intended to be a similarly ennobling affirmation of humanity’s intimate fellowship with God, but due to the chasm sin creates between God and people, rest becomes deeply distorted. After the fall rest becomes a necessary antidote to the harshness of work, yet rest is elusive because humanity’s perfect relationship with God is broken.</p>
+<p>It is important to clarify here that work itself is not a curse; rather, the ground is cursed, giving rise to greater pain, frustration, and hardship associated with work. Work is still noble and it still brings joy, but because of sin it is also beset with challenges and difficulties. The Fall makes work exhausting, and, the deeper significance of rest established in creation is overshadowed by people’s physical need for rest. In a world that is broken, people rest merely to survive, to refuel for more backbreaking work.</p>
+<p>Despite the brokenness that enters the world due to human sin, God’s goal is to restore for his people a holy rhythm of work and rest. He does this first by giving the Israelites specific commandments regarding work and rest. Later God expands the scope and possibility of both rest and work through the life and sacrifice of Jesus.</p>
+<p>God sets out restoring guidelines in the law of the Old Testament. The most well-known of these commandments are the Ten Commandments given to Moses on Mount Sinai after Israel is delivered from slavery in Egypt. Amongst the Ten, God includes the commandment to rest:</p>
+<blockquote><p>Remember the sabbath day, and keep it holy. Six days you shall labor and do all your work. But the seventh day is a sabbath to the Lord your God; you shall not do any work, - you, your son, or your daughter, your male or female slave your livestock, or the alien resident in your towns. For in six days the Lord made heaven and earth, the sea, and all that is in them, but rested the seventh day; therefore the Lord blessed the sabbath day and consecrated it (<a href="https://ref.ly/Exod%2020.8-11;niv?t=biblia" target="_blank" rel="noopener">Exodus 20:8-11</a>).</p></blockquote>
+<p>God commands Israel to honor the sabbath and to keep it holy, resting from the work that defines the other six days. This rest includes the entire household, servants and animals, so that all can “be refreshed” (<a href="https://ref.ly/Exod%2023.12;niv?t=biblia" target="_blank" rel="noopener">Exo 23:12</a>). God ends this commandment with a reminder that he too rested on the seventh day following six days of creation. It is as if to say that following a commanded rhythm of work and rest might restore some of the utopic harmony that is lost to human beings after the Fall.</p>
+<p>Because life out of Eden is extra hard for humans in their work, God also institutes other cycles of rest into Israel’s calendar year. There are seasonal festivals and feasts given by God in Leviticus 23, including the feast of the Passover, a harvest festival, a day for atonement, and a rest day preceding it by a week (known today as Yom Kippur and Rosh Hashanah respectively), as well as the festival of booths (known today as Sukkot). For each of these festivals God commands the Israelites to stop their regular work and observe a rest. God also commands the Israelites to do specific actions on each festival day, which may serve to help the people connect better with God. Here is one such example of a command to rest and to perform a connecting ritual (in this case on Rosh Hashanah):</p>
+<blockquote><p>The Lord spoke to Moses, saying: Speak to the people of Israel, saying: In the seventh month, on the first day of the month, you shall observe a day of complete rest, a holy convocation commemorated with trumpet blasts. You shall not work at your occupations; and you shall present the Lord’s offerings by fire. (<a href="https://ref.ly/Lev.%2023.23-25;niv?t=biblia" target="_blank" rel="noopener">Lev. 23:23-25</a>)</p></blockquote>
+<p>On this festival God commands the people to rest from their normal occupations, and instead to take action that reminds them that God is the ultimate provider of both their work and their rest. In the case of this particular festival, the Israelites are commanded to blow the trumpets and to give some their earnings back to God in the form of a sacrifice.</p>
+<p>A yearly pattern of rest is relevant even from a modern business perspective. Justice Louis Brandeis, who sat on the U.S. Supreme Court from 1916 to 1939, once took a short vacation right before the start of an important trial. He received criticism for this decision, but Brandeis delivered a convincing defense: “I need rest. I find that I can do a year’s work in eleven months, but I can’t do it in twelve.” Many people think their jobs are too all-encompassing to allow them to take a break during the year, but if a top US justice can do it then others probably can too.</p>
+<p>God also commands the Israelites to observe patterns of extended rest every seven (Exodus 23, <a href="https://ref.ly/Lev%2025.1-7;niv?t=biblia" target="_blank" rel="noopener">Leviticus 25:1-7</a>) and forty-nine years (<a href="https://ref.ly/Lev%2025.8-55;niv?t=biblia" target="_blank" rel="noopener">Lev 25:8-55</a>). Because the land is cursed due to effects of The Fall, these extended periods of rest provide time for the land to recover.</p>
+<p>In the Old Testament these weekly, yearly, seven-yearly and forty-nine-yearly cycles of rest serve two functions. The first is to give both people and land a physical rest from the hardship and frustration of work. The second reason for these rhythmic rests is to invite people to commune with God in worship, satisfying a greater need than just that of their physical bodies. God’s people need physical rest, yes, but also deep spiritual rest—rest from the instability, anxiety, and insecurity created by the threat of enemy invasion. God institutes these cycles of rest so that his people can set aside time to worship him and rediscover his covenantal love and faithfulness towards them. During these times of worship, Israel is reminded that God himself is their rest: “My Presence will go with you, and I will give you rest" (<a href="https://ref.ly/Exod%2033.14;niv?t=biblia" target="_blank" rel="noopener">Exodus 33:14</a>). When Israel turns to God in trust and obedience, this promise of rest is realized through Divine protection and blessing. Israel later achieves victory from her enemies in battle and gains possession of the Promised Land:</p>
+<blockquote><p>And the Lord gave them rest on every side just as he had sworn to their ancestors; not one of all their enemies had withstood them, for the Lord had given all their enemies into their hands. Not one of all the good promises that the Lord had made to the house of Israel had failed; all came to pass. (<a href="https://ref.ly/Josh%2021.44-45;niv?t=biblia" target="_blank" rel="noopener">Joshua 21:44-45</a>).</p></blockquote>
+<p>Throughout the Bible there are numerous examples of the rest that God provides for his people, a rest which goes beyond simple physical rest. God provides rest from war (<a href="https://ref.ly/Josh%2011.23;niv?t=biblia" target="_blank" rel="noopener">Joshua 11:23</a>, <a href="https://ref.ly/Josh%2014.15;niv?t=biblia" target="_blank" rel="noopener">Joshua 14:15</a>; <a href="https://ref.ly/1%20Kings%205.4;niv?t=biblia" target="_blank" rel="noopener">1 Kings 5:4</a>; <a href="https://ref.ly/1%20Chron%2022.9;niv?t=biblia" target="_blank" rel="noopener">1 Chronicles 22:9</a>; <a href="https://ref.ly/Ps%2046.9-10;niv?t=biblia" target="_blank" rel="noopener">Psalm 46:9-10</a>; <a href="https://ref.ly/Prov%201.33;niv?t=biblia" target="_blank" rel="noopener">Proverbs 1:33</a>; <a href="https://ref.ly/Isa%2014.3;niv?t=biblia" target="_blank" rel="noopener">Isaiah 14:3</a>), from social strife (<a href="https://ref.ly/2%20Cor%2013.11;niv?t=biblia" target="_blank" rel="noopener">2 Corinthians 13:11</a>, <a href="https://ref.ly/Eccles%2010.4;niv?t=biblia" target="_blank" rel="noopener">Ecclesiastes 10:4</a>; <a href="https://ref.ly/1%20Cor%201.10;niv?t=biblia" target="_blank" rel="noopener">1 Corinthians 1:10</a>; <a href="https://ref.ly/1%20Thess%204.11;niv?t=biblia" target="_blank" rel="noopener">1 Thessalonians 4:11</a>; <a href="https://ref.ly/Heb%2012.14;niv?t=biblia" target="_blank" rel="noopener">Hebrews 12:14</a>; <a href="https://ref.ly/James%203.17-18;niv?t=biblia" target="_blank" rel="noopener">James 3:17-18</a>; <a href="https://ref.ly/1%20Pet%203.8;niv?t=biblia" target="_blank" rel="noopener">1 Peter 3:8</a>), from fear (<a href="https://ref.ly/Mark%204.37-38;niv?t=biblia" target="_blank" rel="noopener">Mark 4:37-38</a>; <a href="https://ref.ly/Matt%208.24-25;niv?t=biblia" target="_blank" rel="noopener">Matthew 8:24-25</a>; <a href="https://ref.ly/Luke%208.23-24;niv?t=biblia" target="_blank" rel="noopener">Luke 8:23-24</a>; <a href="https://ref.ly/Gen%2032.11;niv?t=biblia" target="_blank" rel="noopener">Genesis 32:11</a>; <a href="https://ref.ly/Ps%20127.2;niv?t=biblia" target="_blank" rel="noopener">Psalm 127:2</a>; <a href="https://ref.ly/Micah%204.4;niv?t=biblia" target="_blank" rel="noopener">Micah 4:4</a>; <a href="https://ref.ly/Matt%206.31;niv?t=biblia" target="_blank" rel="noopener">Matthew 6:31</a>; <a href="https://ref.ly/Luke%2012.29;niv?t=biblia" target="_blank" rel="noopener">Luke 12:29</a>), and from anxiety (<a href="https://ref.ly/1%20Pet%205.7;niv?t=biblia" target="_blank" rel="noopener">1 Peter 5:7</a>; <a href="https://ref.ly/Matt%206.25;niv?t=biblia" target="_blank" rel="noopener">Matthew 6:25</a>; <a href="https://ref.ly/Phil%204.6;niv?t=biblia" target="_blank" rel="noopener">Philippians 4:6</a>). His presence provides security (<a href="https://ref.ly/Deut%2033.12;niv?t=biblia" target="_blank" rel="noopener">Deuteronomy 33:12</a>; <a href="https://ref.ly/Prov%2019.23;niv?t=biblia" target="_blank" rel="noopener">Proverbs 19:23</a>) and peace in the midst of death (<a href="https://ref.ly/Deut%2031.16;niv?t=biblia" target="_blank" rel="noopener">Deuteronomy 31:16</a>; <a href="https://ref.ly/Job%203.13-17;niv?t=biblia" target="_blank" rel="noopener">Job 3:13-17</a>; <a href="https://ref.ly/Rev%2014.13;niv?t=biblia" target="_blank" rel="noopener">Revelation 14:13</a>).</p>
+<p>This deeper rest can be described as a spiritual rest—a rest that comes from being in covenantal communion with God. The Jewish scholar Abraham Heschel describes this deep rest as menuha. According to Heschel, “menuha came into existence on the sabbath and can be described as tranquility, serenity, peace, and repose. Menuha is the state in which there is no strife and no fighting, no fear and no distrust.”</p>
+<p>Heschel beautifully communicates what humanity loses in the Fall. In addition to the physical aspects of rest, there is a deeper spiritual need that all humans have—this yearning for menuha or the assurance that all is well. The problem is that many people look to all the wrong things to provide this deeper spiritual rest, resulting in increased restless.</p>
+<p>This is the situation that plagues many people today. People may not be aware of the need for both physical and spiritual rest. Physical rest without spiritual rest is not satisfying; nor is spiritual rest without physical rest restoring. Honoring the sabbath does not mean engaging in soul-numbing frivolity nor is it austerely communing with God. Keeping the sabbath holy means recognizing the brokenness of the world after the Fall and looking to God to mend both broken bodies and misguided hopes.</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoints 5 and 6 (Commanded to Rest).</div>
+<h3>Why People Can’t Rest – Human Nature Revealed in the Hebrew Scriptures</h3>
+<p>The biblical narrative of work and rest is a rich and somewhat complicated story. Work is intended to be an ennobling partnership with God, and rest is intended to be an invitation to enjoy intimate fellowship with him. The Fall makes work difficult, and creates a desperate need for people to experience both physical and spiritual rest. But people often find it difficult to rest. The next passage of Scripture will illuminate why that is.</p>
+<blockquote><p>On the seventh day some of the people went out to gather [manna], and they found none. The LORD said to Moses, “How long will you refuse to keep my commandments and instructions? See! The LORD has given you the sabbath, therefore on the sixth day he gives you food for two days; each of you stay where you are; do not leave your place on the seventh day.” So the people rested on the seventh day (<a href="https://ref.ly/Exod%2016.27%E2%80%9330;niv?t=biblia" target="_blank" rel="noopener">Exodus 16:27–30</a>).</p></blockquote>
+<p>This passage comes immediately after God’s dramatic rescue of Israel from Egypt. Through awesome displays of power and might, God demonstrates his faithfulness to Israel and delivers them from the bondage of slavery. As they journey towards the Promised Land, God continues to provide for all their needs, including food in the form of this unknown substance, manna. He specifically instructs them to collect enough manna for each day, but not more than a day’s need, with the exception of the sixth day when they are commanded to collect enough for two days, so they can rest from work on the sabbath (<a href="https://ref.ly/Exod%2016.4-5;niv?t=biblia" target="_blank" rel="noopener">Exo 16:4-5</a>).</p>
+<p>God’s instructions are clear. Collect enough food for each day—no more, no less—and God will be faithful to provide each day. After experiencing the dramatic and miraculous exodus from Egypt, there should be no conceivable reason for the Israelites to believe that God wouldn’t provide for their needs. However, there are still some in Israel who go out on the seventh day to gather manna. Do they simply forget it is the sabbath? No, the explicit point of God’s instructions is to test whether Israel trusts and obeys: “Then the Lord said to Moses, ‘Behold, I am about to rain bread from heaven for you, and the people shall go out and gather a day's portion every day, that I may test them, whether they will walk in my law or not’” (<a href="https://ref.ly/Exod%2016.4;niv?t=biblia" target="_blank" rel="noopener">Exo 16:4</a>). God recognizes the deeper problem within the hearts of his people—they do not rest on the sabbath because their hearts do not trust in God’s provision. Similarly, people today who do not trust God will not be able to allow him to restore the relationship with him and with other people that is broken as a result of the Fall.</p>
+<p>If distrust is one reason people overwork, dissatisfaction is another. The author of Ecclesiastes observes that some people work constantly because neither their work nor the fruits of their labor, nor pleasure brings them satisfaction.</p>
+<blockquote><p>I saw vanity under the sun: the case of solitary individuals, without sons or brothers; yet there is no end to all their toil, and their eyes are never satisfied with riches. “For whom am I toiling,” they ask, “and depriving myself of pleasure?” This also is vanity and an unhappy business. Two are better than one, because they have a good reward for their toil (<a href="https://ref.ly/Eccles%204.7%E2%80%939;niv?t=biblia" target="_blank" rel="noopener">Ecclesiastes 4:7–9</a>).</p></blockquote>
+<p>People end up in the “unhappy business” of working to relieve dissatisfaction with their lives, their loss of relationship with God and with people, their fears about not having the things they need, and their inability to find pleasure in anything. But obsessive work only makes people more restless and unhappy.</p>
+<p>Because refusing to rest on the sabbath stands in the way of God’s plan to restore the world from the effects of the Fall, it is a very serious offense in the Old Testament.</p>
+<blockquote><p>In those days I saw in Judah people treading winepresses on the sabbath, and bringing in heaps of grain and loading them on donkeys, and also wine, grapes, figs, and all kinds of loads, which they brought into Jerusalem on the sabbath day. And I warned them on the day when they sold food. Tyrians also, who lived in the city, brought in fish and all kinds of goods and sold them on the sabbath to the people of Judah, in Jerusalem itself! Then I confronted the nobles of Judah and said to them, “What is this evil thing that you are doing, profaning the sabbath day? Did not your ancestors act in this way, and did not our God bring all this disaster on us and on this city? Yet you bring more wrath on Israel by profaning the sabbath.” (<a href="https://ref.ly/Neh%2013.18;niv?t=biblia" target="_blank" rel="noopener">Nehemiah 13:18</a>, emphasis added).</p></blockquote>
+<p>When God gives Israel the sabbath, he gives them a bit of the Garden of Eden. So when the people of God reject the sabbath, it “brings more wrath on Israel” by subjecting them to the effects of the Fall a second time.</p>
+<p>The commandment to rest and the challenges to fulfilling that commandment are not particular to Israel. The struggle is real in modern times as well. Rest is as necessary as ever. It remains the pattern God lays out for people made in his image. The reasons that people can’t rest today are the same too. Either people are unable to rest because they are still enslaved by external forces, like Israel was in the land of Egypt, or like the Israelites in the desert people choose not to rest because they don’t trust God. Christ makes it possible for believers to rest, but still rest remains far from perfect .</p>
+<p>Like the enslaved Israelites, many of God’s people today lack basic necessities, even the food and water to survive. The world is so broken by sin that God’s promise of provision is not always fulfilled in this life. It would be no good news to impose an undue burden on people in dire circumstances by commanding them to take a day off from work when such rest is impossible. The sabbath is intended to be a liberation for people, not an added burden. Jesus performs work to relieve people in need on the sabbath and teaches that “the sabbath was made for humankind, and not humankind for the sabbath” (<a href="https://ref.ly/Mark%202.27;niv?t=biblia" target="_blank" rel="noopener">Mark 2:27</a>). Christ give people freedom to rest, not an impossible task to fulfill.</p>
+<p>God ultimately delivers the Israelites from slavery and into the Promised Land. Jesus, similarly, shows nothing but compassion for those in distress, healing on the sabbath and explaining that, “Suppose one of you has only one sheep and it falls into a pit on the sabbath; will you not lay hold of it and lift it out? How much more valuable is a human being than a sheep! So it is lawful to do good on the sabbath” (<a href="https://ref.ly/Matt%2012.11-12;niv?t=biblia" target="_blank" rel="noopener">Matthew 12:11-12</a>). So for those people currently enslaved either literally or by economic necessity, there is no rule that will allow anyone to judge them for their sabbath practices. All Christians would do well, rather, to partner with God in his continuing work of liberating the oppressed.</p>
+<p>Others people operate in the rebellions mode that the Israelites adopted in the Sinai desert. Rather than believing that God will provide for their needs each day, these people put it upon themselves to obtain what they think they need. Many people would rather trust their own actions than trust a God who promises to provide for all the needs of his people yet remains unseen. The deeper problem leading to inability to rest is this lack of trust in God despite his demonstrated love and faithfulness. It’s this refusal to trust God that leads people to forfeit the rest they so desperately need.</p>
+<p>Why is rest so difficult? Some people respond: “I feel guilty that I’m not working”, “I’m afraid other people will get ahead”, “I’ll lose my job if I don’t keep working”, “My coworkers will judge me”, “I won’t get promoted”, “My company will go under if I don’t work”, “People will think I’m lazy” or “So I won’t feel anxious”. Some would even respond, “I love what I do and enjoy the work.” This list can go on and on, and many of these reasons are not necessarily bad ones. There’s nothing wrong with wanting to work hard to provide for a family or to keep a job, just as there is nothing inherently wrong with working hard to succeed or because it brings satisfaction intrinsically. God intends work for all these purposes. The problem arises when underlying these good desires is the desire to be god rather than to trust the real God.</p>
+<p>When people today have time to rest and yet refuse to obey God’s command, they are doing exactly what the Israelites did in the wilderness. They do not believe that God will provide for their needs. Rather they trust in self-sufficiency, inadvertently stealing God’s job away from him. In futile and foolish attempts to be god, people forfeit the grace that God promises. As Augustine noted, people’s hearts will remain restless until they find their rest in God.</p>
+<p>Conversely, people might be making a god out of work, seeking to find all of their fulfillment there rather than in God. Underlying what may superficially appear to be a harmless decision to work is actually a rejection of God, his grace, and his revealed character of generosity.</p>
+<p>Regardless of an individual’s proclivities or economic circumstances, each person should ask him or herself whether current patterns of work and rest truly reflect God’s generosity and provision. Based on what a person has received by God’s grace so far, it often does not make sense to work so much and to rest so little. Indeed, the self-congratulation many people seek may not be what God wants to provide more of. In the moment when each person must decide whether to work or to rest, it may help to ask, “Is working now instead of resting actually the way to receive the good that God has in store for me and for others? Does my work have the power to gain for me anything that God would not provide if I rest?” Clearly, there will be cases when the answer is “yes,” analogously to when an animal falls into a pit and some immediate work is the only way to bring a good outcome (<a href="https://ref.ly/Matt%2012.11-12;niv?t=biblia" target="_blank" rel="noopener">Matthew 12:11-12</a>). But for many people ,when tempted to imagine there is no choice but to work at the expense of rest, the answer will be “no.”</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoints 7 and 8 (Why People Can&rsquo;t Rest).</div>
+<h3>How Rest is Restored – Sabbath &amp; Jesus’ Redemption in the New Testament</h3>
+<p>What can break people out of this destructive, self-centered cycle so that they can experience the rest they need? As much as many would like rest to be a matter of strict discipline, people cannot simply schedule regular periods of rest into their calendars and expect to experience the deep menuha rest that Heschel described. The deeper problem with rest is not a matter of scheduling. It is a matter of trust in God. Somehow, people’s hearts have to be changed.</p>
+<p class="watch">&#9654; Video: <a href="https://www.theologyofwork.org/resources/giving-god-control-of-my-company-lets-me-rest-video/" target="_blank" rel="noopener">Giving God Control of My Company Lets Me Rest</a></p>
+<p>In the New Testament, two passages clarify how God is restoring rest. In the first passage, Jesus makes the unequivocal and controversial claim that he will give people rest.</p>
+<blockquote><p>“Come to me, all you that are weary and carrying heavy burdens, and I will give you rest. Take my yoke upon you, and learn from me; for I am gentle and humble in heart, and you will find rest for your souls. For my yoke is easy, and my burden is light.” (<a href="https://ref.ly/Matt%2011.28-30;niv?t=biblia" target="_blank" rel="noopener">Matthew 11:28-30</a>).</p></blockquote>
+<p>This claim infuriates some Israelites because only God can provide that kind of rest, as in <a href="https://ref.ly/Exod%2033.14;niv?t=biblia" target="_blank" rel="noopener">Exodus 33:14</a>, “My presence will go with you, and I will give you rest.” It is indeed Jesus’ intention to identify himself as the one true God who can provide the kind of rest that is promised to Israel. But how can Jesus provide this rest?</p>
+<p>In the second passage from the Gospel of Matthew, Jesus makes another startling claim that he is greater than the sabbath as he is “lord of the sabbath” (<a href="https://ref.ly/Matt%2012.8;niv?t=biblia" target="_blank" rel="noopener">Matt 12:8</a>).</p>
+<blockquote><p>“I tell you, something greater than the temple is here. But if you had known what this means, ‘I desire mercy and not sacrifice,’ you would not have condemned the guiltless. For the Son of Man is lord of the sabbath.” (<a href="https://ref.ly/Matt%2012.6-8;niv?t=biblia" target="_blank" rel="noopener">Matt 12:6-8</a>)</p></blockquote>
+<p>Jesus makes the dramatic claim that he provides a greater rest than the law of the sabbath can offer. How does Jesus provide a deeper rest than the sabbath law? Romans gives an explanation.</p>
+<blockquote><p>For God has done what the law, weakened by the flesh, could not do: by sending his own Son in the likeness of sinful flesh, and to deal with sin, he condemned sin in the flesh, so that the just requirement of the law might be fulfilled in us, who walk not according to the flesh but according to the Spirit. (<a href="https://ref.ly/Rom%208.3%E2%80%934;niv?t=biblia" target="_blank" rel="noopener">Romans 8:3–4</a>).</p></blockquote>
+<p>The sabbath law on its own has no ability to address the deeper problem within people. The fourth commandment teaches that people ought to rest, but it cannot enable them to do so because a commandment on its own is powerless to change hearts. The common inability to rest, rather, exposes a much deeper problem. People desire to be self-sufficient without God, and yet the effort that it takes to do so leaves people exhausted and empty. This is where the good news of the Gospel comes in. According to Romans (see below), God knows that the law is powerless to change hearts. Jesus refers to himself as the lord of the sabbath because he does something that the sabbath law could never do. God wants to commune with his people through rest, but people can’t commune with God if they fear his condemnation. Jesus frees people from condemnation by forgiving all sin through his sacrifice on the cross. In doing so Jesus grants Christians renewed access to God that individuals could never earn or accomplish on their own. No longer estranged from God due to sin, people can now enter into real restful communion with God.</p>
+<p>Indeed, an examination of the Christian faith, as laid out in the letters to the early church, concurs about what Christ has accomplished for people with regard to rest.</p>
+<p>First of all, in Christ believers are saved from condemnation under the Law.</p>
+<blockquote><p>There is therefore now no condemnation for those who are in Christ Jesus. For the law of the Spirit of life in Christ Jesus has set you free from the law of sin and of death. For God has done what the law, weakened by the flesh, could not do: by sending his own Son in the likeness of sinful flesh, and to deal with sin, he condemned sin in the flesh, so that the just requirement of the law might be fulfilled in us, who walk not according to the flesh but according to the Spirit. (<a href="https://ref.ly/Rom%208.1-4;niv?t=biblia" target="_blank" rel="noopener">Romans 8:1-4</a>)</p></blockquote>
+<p>Because people no longer need to be afraid of God, believers no longer feel compelled to work incessantly in a futile attempt to please God.</p>
+<p>By establishing forgiveness, Christ reconciles each person’s relationship with God. In doing so, Jesus restores the possibility of people experiencing loving fellowship with God.</p>
+<blockquote><p>For I am convinced that neither death, nor life, nor angels, nor rulers, nor things present, nor things to come, nor powers, nor height, nor depth, nor anything else in all creation, will be able to separate us from the love of God in Christ Jesus our Lord. (<a href="https://ref.ly/Rom%208.38-39;niv?t=biblia" target="_blank" rel="noopener">Romans 8:38-39</a>)</p></blockquote>
+<p>According to this passage, all people should be able to experience a restful relationship with God, despite any real-world obstacles.</p>
+<p>Furthermore, through Christ’s sacrifice the parent-child relationship between God and his people is restored.</p>
+<blockquote><p>For you did not receive a spirit of slavery to fall back into fear, but you have received a spirit of adoption. When we cry, “Abba! Father!” it is that very Spirit bearing witness with our spirit that we are children of God, and if children, then heirs, heirs of God and joint heirs with Christ—if, in fact, we suffer with him so that we may also be glorified with him. (<a href="https://ref.ly/Rom%208.15-17;niv?t=biblia" target="_blank" rel="noopener">Romans 8:15-17</a>)</p></blockquote>
+<p>Christ reinstates all the privileges and benefits of being a child of God that God gave people in the garden of Eden. Adopted as God’ children, people have every right to ask for what they need, and God promises not to withhold any good thing from them. (<a href="https://ref.ly/Rom%208.32;niv?t=biblia" target="_blank" rel="noopener">Romans 8:32</a>, <a href="https://ref.ly/2%20Cor%209.8;niv?t=biblia" target="_blank" rel="noopener">2 Corinthians 9:8</a>). Moreover, individuals have the honor of partnering with God in the work he intends to do in the world.</p>
+<p>A spirit of adoption does not negate the possibility of suffering in the life of a Christian. Rather, suffering can be viewed as part of taking on the family business. People sometimes have the opportunity to suffer with God in the same way that Jesus comes alongside all people who are suffering. Whether believers feel extremely provided for or extremely in need, Jesus’ sacrifice means that they no longer have to turn to their own work as the ultimate source of security and identity.</p>
+<p>Similarly, when people partner with God in his work of restoring the world to his original intention, the Holy Spirit empowers them to deepen their relationships with others. It is only through Jesus’ sacrifice that people receive the gift of the Holy Spirit (<a href="https://ref.ly/John%2016.7-7;niv?t=biblia" target="_blank" rel="noopener">John 16:7-7</a>). Thanks to the Holy Spirit, Jesus’ followers find it possible to give their time and property sacrificially to others (<a href="https://ref.ly/Acts%204.34;niv?t=biblia" target="_blank" rel="noopener">Acts 4:34</a>). God gives his followers his very Spirit to empower them to live by faith, to work by faith, and finally to rest in faith.</p>
+<p>The last insight on this subject in the New Testament is that Christ will come again one day to fully restore God’s intention for both work and rest. In the fallen world which continues today, people will always be subject to a pattern of frustration, exhaustion, and partial recuperation. But when Christ comes again to make the world the way God has always intended it to be, he will reestablish an integrated pattern of purposeful work in partnership with God and rest in perfect communion with him. The following passage from Revelation reveals both themes of work and rest.</p>
+<blockquote><p>The angel said to me, “Write this: Blessed are those who are invited to the marriage supper of the Lamb.” And he said to me, “These are true words of God.” Then I fell down at his feet to worship him, but he said to me, “You must not do that! I am a fellow servant with you and your comrades who hold the testimony of Jesus. Worship God!" (<a href="https://ref.ly/Rev%2019.9-10;niv?t=biblia" target="_blank" rel="noopener">Revelation 19:9-10</a>)</p></blockquote>
+<p>Life in the new creation will involve both work (in fellow service with the angels) and rest (enjoying the marriage supper of the Lamb.) Human work and rest in the age to come will both occur in perfect partnership with God. Believers can wait for this eventuality in expectation, even as each person endeavors to experience closeness with God in his or her work and rest today (<a href="https://ref.ly/Heb%204.1;niv?t=biblia" target="_blank" rel="noopener">Hebrews 4:1</a>).</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoint 9 (Jesus and the sabbath law).</div>
+<h3 class="sub">Is a Weekly Sabbath Observance Expected of Christians?</h3>
+<p>The sacrifice of Jesus provides Christians freedom to enter into God’s rest on a perpetual basis. Therefore, it is an open question whether a practice of keeping a weekly day of rest, referred to in the Old Testament as sabbath, is necessary for a Christian believer. The New Testament scripture seems to give a Christian the freedom to choose for him or herself the answer to this question.</p>
+<blockquote><p>Some judge one day to be better than another, while others judge all days to be alike. Let all be fully convinced in their own minds. Those who observe the day, observe it in honor of the Lord. Also those who eat, eat in honor of the Lord, since they give thanks to God; while those who abstain, abstain in honor of the Lord and give thanks to God. (<a href="https://ref.ly/Rom%2014.5-6;niv?t=biblia" target="_blank" rel="noopener">Romans 14:5-6</a>)</p></blockquote>
+<p>Some Christians interpret this passage as warrant for not having a formal sabbath day, although Romans clearly states that those who choose to keep a sabbath should not be judged for it. Whether a believer sets aside a specific day for sabbath, or rests only as the spirit leads, this passage from Romans indicates that both practices should include thanking God.</p>
+<p>Although people are free to choose when and how to rest, there are compelling arguments both for observing a weekly sabbath rest and for worshiping collectively with other Christians on a customary day of the week (whether or not the latter feels restful to an individual.) Some sort of weekly meeting involving worship has been widely observed throughout the history of the church.</p>
+<p class="watch">&#9654; Video: <a href="https://www.theologyofwork.org/resources/ceo-chi-ming-chien-sets-limits-to-give-employees-sabbath-rest-and-just-pay/" target="_blank" rel="noopener">CEO Chi-Ming Chien Sets Limits to Give Employees Sabbath Rest and Just Pay</a></p>
+<p>Jesus’ disciples certainly go to the temple on the Jewish sabbath, if for no other reason than to convince others that Jesus is the Messiah.</p>
+<blockquote><p>After Paul and Silas had passed through Amphipolis and Apollonia, they came to Thessalonica, where there was a synagogue of the Jews. And Paul went in, as was his custom, and on three sabbath days argued with them from the scriptures, explaining and proving that it was necessary for the Messiah to suffer and to rise from the dead, and saying, “This is the Messiah, Jesus whom I am proclaiming to you.” Some of them were persuaded and joined Paul and Silas, as did a great many of the devout Greeks and not a few of the leading women. (<a href="https://ref.ly/Acts%2017.1-4;niv?t=biblia" target="_blank" rel="noopener">Acts 17:1-4</a>)</p></blockquote>
+<p>Indeed, Paul’s practice is to attend sabbath meeting in any town he visits and to use that platform to proclaim the good news about Jesus. It doesn’t seem particularly restful to him (indeed, his speeches are often followed by violent mob outbursts), and perhaps rest is not the primary reason he observes this custom.</p>
+<p>In his own life Jesus demonstrates two distinct practices of sabbath. Jesus engages in both personal spiritual rests and communal worship experiences. Jesus takes moments alone to rest in God’s presence (<a href="https://ref.ly/Matt%2014.13;niv?t=biblia" target="_blank" rel="noopener">Matthew 14:13</a>). At other times, he uses the Jewish sabbath worship for reaching out to others with his message of salvation (<a href="https://ref.ly/Luke%204.16-21;niv?t=biblia" target="_blank" rel="noopener">Luke 4:16-21</a>). Since both resting personally and worshiping communally are important in the life of Jesus, modern Christians might do well to make similar choices with their God-given freedom.</p>
+<p>Whether or not people choose to rest in a particular weekly pattern, those who manage other people have a responsibility to ensure that these workers have proper access to rest. God’s commandment to the Israelites reveals his deep concern for the rest of his people:</p>
+<blockquote><p>But the seventh day is a sabbath to the Lord your God; you shall not do any work—you, or your son or your daughter, or your male or female slave, or your ox or your donkey, or any of your livestock, or the resident alien in your towns, so that your male and female slave may rest as well as you. Remember that you were a slave in the land of Egypt, and the Lord your God brought you out from there with a mighty hand and an outstretched arm; therefore the Lord your God commanded you to keep the sabbath day. (<a href="https://ref.ly/Deut%205.14-15;niv?t=biblia" target="_blank" rel="noopener">Deuteronomy 5:14-15</a>)</p></blockquote>
+<p>In this passage, the end of slavery brings freedom to rest. Christians’ freedom to observe the sabbath in a manner of their choosing must always be seen in this light. Rest, at its core, is freedom from the unceasing work inherent in slavery. Because God delivers the Israelites from slavery in Egypt, he expects his followers at the very least to refrain from enslaving others. Furthermore, Jesus’ sacrifice of his own life is not limited to one religious group, but “for many” (<a href="https://ref.ly/Matt%2026.28;niv?t=biblia" target="_blank" rel="noopener">Matthew 26:28</a>). Thus when managers protect rest time for employees, they can view this management practice as partnering with God in his continual work of deliverance.</p>
+<p class="watch">&#9654; Video: <a href="https://www.theologyofwork.org/resources/put-family-ahead-of-business/" target="_blank" rel="noopener">Put Family Ahead of Business</a></p>
+<p>Providing for the rest of all workers may take different forms in different industries or organizations. Bandwidth.com, a telecommunications company based in North Carolina, has a policy that everyone should leave work by 6 pm in order to spend dinner time with the people they love. If necessary, people may work from home after 8 pm or so, but workers are expected not to work or communicate with one another at least between 6 and 8. Co-founder Henry Kaestner says the biblical Sabbath is an inspiration for the policy, not because of its religious particularity, but because it gives everyone time for rest and relationship.</p>
+<p>The fast-food restaurant chain Chick-fil-A is well known for being closed on Sundays. This is certainly one way to ensure that everyone has a day off, at least from their work at the company itself. According to the company’s website, founder Truett Cathy’s decision to make weekly sabbath a company policy “was as much practical as spiritual. He believes that all franchised Chick-fil-A Operators and Restaurant employees should have an opportunity to rest, spend time with family and friends, and worship if they choose to do so.” Hopefully, in addition, everyone who works at the company doesn’t feel the need to work elsewhere on Sunday to make ends meet.</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoint 10 (Is a weekly sabbath expected? / Managers and rest).</div>
+<h3>How Christians Can Experience Deeper Rest</h3>
+<p>God loves people so much that he is willing to leave the place of perfect rest in order to enter into the unrest of this world. Christ, the lord of the sabbath, becomes incarnate as a man who has “no place to lay his head” (<a href="https://ref.ly/Matt%208.20;niv?t=biblia" target="_blank" rel="noopener">Matthew 8:20</a>) so that his followers can find real rest. This final section explores how people can experience a greater and deeper rest. The first step is to look to Jesus in a deepening faith.</p>
+<blockquote><p>Come to me, all you that are weary and are carrying heavy burdens, and I will give you rest. Take my yoke upon you, and learn from me; for I am gentle and humble in heart, and you will find rest for your souls. For my yoke is easy, and my burden is light (<a href="https://ref.ly/Matt%2011.28%E2%80%9330;niv?t=biblia" target="_blank" rel="noopener">Matthew 11:28–30</a>)</p></blockquote>
+<p>Believers can give Jesus their burdens and experience deeper rest. However, it takes a full surrendering of minds, hearts, and wills.</p>
+<p>Many barriers to rest start in the mind. Thoughts that are angry, fearful, or anxious prevent rest. It is particularly difficult to rest when life circumstances create resentments against others, fears of the myriad things that can go wrong, or anxiety about others’ expectations. Hebrews reminds believers to let go the obstacles of the mind and to look instead to Christ, with trust in him for the future.</p>
+<p>Christ himself, as he faces the agony and shame of death, focuses upon the joy of the future.</p>
+<blockquote><p>Let us also lay aside every weight and the sin that clings so closely, and let us run with perseverance the race that is set before us, looking to Jesus the pioneer and perfecter of our faith, who for the sake of the joy that was set before him endured the cross, disregarding its shame, and has taken his seat at the right hand of the throne of God. (<a href="https://ref.ly/Heb%2012.1-2;niv?t=biblia" target="_blank" rel="noopener">Hebrews 12:1-2</a>)</p></blockquote>
+<p>This freedom to fix active thoughts on Christ, and in particular a future hope of glory, can be found throughout the letters of the New Testament.</p>
+<blockquote><p>Finally, beloved, whatever is true, whatever is honorable, whatever is just, whatever is pure, whatever is pleasing, whatever is commendable, if there is any excellence and if there is anything worthy of praise, think about these things. (<a href="https://ref.ly/Phil%204.8;niv?t=biblia" target="_blank" rel="noopener">Philippians 4:8</a>).</p></blockquote>
+<blockquote><p>So if you have been raised with Christ, seek the things that are above, where Christ is, seated at the right hand of God. Set your minds on things that are above, not on things that are on earth, for you have died, and your life is hidden with Christ in God. When Christ who is your life is revealed, then you also will be revealed with him in glory. (<a href="https://ref.ly/Col%203.1-4;niv?t=biblia" target="_blank" rel="noopener">Colossians 3:1-4</a>).</p></blockquote>
+<blockquote><p>For this slight momentary affliction is preparing us for an eternal weight of glory beyond all measure, because we look not at what can be seen but at what cannot be seen; for what can be seen is temporary, but what cannot be seen is eternal. (<a href="https://ref.ly/2%20Cor%204.17-18;niv?t=biblia" target="_blank" rel="noopener">2 Corinthians 4:17-18</a>).</p></blockquote>
+<p>A critical part of experiencing deep rest is being proactive about what thoughts fill the mind. Philippians exhorts people to think about things that are good and true and beautiful. Colossians encourages Christians to imagine the glorious future that awaits all those who look to Christ. 2 Corinthians asks believers to recognize current problems and difficulties as momentary afflictions compared to the eternal rest that awaits. Christians can choose to follow this advice or be overwhelmed by trials and difficulties. To rest fully is to anchor the mind upon Jesus and the perfect future that awaits all who follow him.</p>
+<p>Secondly, entering into a faithful rest involves examining existing desires. Jesus invites “all who are weary” to come to him for rest (<a href="https://ref.ly/Matt%2011.28;niv?t=biblia" target="_blank" rel="noopener">Matthew 11:28</a>) but each individuals must first respond in his or her heart to that invitation. Coming to Christ is not a trivial or passive decision. Jesus makes clear that being a disciple is a life-consuming reality that requires a self-denial that doesn’t come naturally.</p>
+<blockquote><p>Then Jesus told his disciples, “If any want to become my followers, let them deny themselves and take up their cross and follow me. For those who want to save their life will lose it, and those who lose their life for my sake will find it. For what will it profit them if they gain the whole world but forfeit their life? Or what will they give in return for their life? (<a href="https://ref.ly/Matt%2016.24-26;niv?t=biblia" target="_blank" rel="noopener">Matt 16:24-26</a>).</p></blockquote>
+<p>Each person has something in his or her heart that he or she falsely believes will bring rest. Many people don’t experience true rest because they are consciously or subconsciously pursuing something that promises rest, but can’t ever deliver it. The Bible considers anything people pursue above Christ to be an idol. Some people berate or abuse others, hoping it will make them feel less inadequate. Others entertain themselves to the point of numbness, or excite themselves to the point of exhaustion. Still others may pile up achievements, hoping to climb high enough to rise above the fear of lacking what they need. When people feel stress and fatigue from the work week or experience anxiety, many turn to these idols to bring a sense of relief. Pastor Tim Keller elaborates upon this point in his book, Counterfeit Gods.</p>
+<blockquote><p>An idol has such a controlling position in your heart that you can spend most of your passion and energy, your emotional and financial resources, on it without a second thought. It can be family and children, or career and making money, or achievement and critical acclaim, or saving “face” and social standing. It can be a romantic relationship, peer approval, competence and skill, secure and comfortable circumstances, your beauty or your brains, a great political or social cause, your morality and virtue, or even success in the Christian ministry…. An idol is whatever you look at and say, in your heart of hearts, “If I have that, then I’ll feel my life has meaning, then I’ll know I have value, then I’ll feel significant and secure.</p></blockquote>
+<p>Keller argues that even good things can become idols that take the place of Christ. People instinctively look to these things to provide a sense of deeper rest, but idols will all fail at some point. Idols keep people from trusting God, thus people forfeit the grace that brings true rest. God invites his followers to rest amidst work, but idols require ever-increasing frenzy. How can people overthrow these idols and place Christ at the center of the heart’s desires? The answer is repentance. In repentance, an individual surrenders the illusion of control. He or she has to die to a false sense of self-sufficiency. Rather, each believer must trust that God can and will graciously provide for all the “desires of your heart” (<a href="https://ref.ly/Ps%2037.4;niv?t=biblia" target="_blank" rel="noopener">Psalm 37:4</a>). Without this repentance, people cannot experience deep.rest.</p>
+<p>Marva Dawn, in her book, Keeping the Sabbath Wholly, describes what people find when they repent of idols and surrender completely to God. “When we cease striving to be God, we learn a whole new kind of contentment, the delight of the presence of God in our present circumstances. When we give up our silly rebellion against God’s purposes, we discover that he provides the security for which we were searching.”</p>
+<p>Lastly, peoples’ habits may hinder them from experiencing a deep rest. It is important to examine whether current rhythms of work and rest bring an individual closer to peaceful communion with God, or further away from it. In the Old Testament, God institutes various patterns or cycles of rest, creating regular rhythms for the Israelites. Though Jesus’ sacrifice frees Christians from needing to follow the Old Testament law to the letter, nevertheless weekly, monthly, seasonal, annual, and sabbatical rhythms of can provide needed guidelines for people who want to enter into the freeing rest that Christ makes possible.</p>
+<p>To sum up, here are some practical suggestions for those who are looking to release their burdens to Jesus and enter into God’s rest:</p>
+<ul>
+<li>Reflect on things that are just, pure, and pleasing (<a href="https://ref.ly/Phil%204.8;niv?t=biblia" target="_blank" rel="noopener">Philippians 4:8</a>). Some people find it helpful to keep a gratitude journal.</li>
+<li>Imagine a future that transcends the current problems of this world (<a href="https://ref.ly/Col%203.1-4;niv?t=biblia" target="_blank" rel="noopener">Colossians 3:1-4</a>). It may help to cultivate a holy imagination.</li>
+<li>Reframe current troubles as small within an eternal timescale (<a href="https://ref.ly/2%20Cor%204.17-18;niv?t=biblia" target="_blank" rel="noopener">2 Corinthians 4:17-18</a>). Imagine looking at a current situation from a distant future time point (also known as a “fast-forward” model of decision making.) </li>
+<li>If there is a solution that promises to fix all life’s problems, and it’s not Jesus, repent of it.</li>
+<li>Reflect on whether adding daily rest practices might be helpful. Examples include: reading a daily devotional book or Bible reading plan (if this doesn't feel like unpleasant work), praying worshipfully at the beginning and end of every day, or praying together with family members at an evening meal.</li>
+<li>Reflect on weekly rest practices that feel resourcing. Some people commit to one full day of rest a week, or to a weekly meeting of a small group of Christians. Many people find a weekly church service refreshing, but that shouldn’t serve as some sort of high-water mark of sabbath rest. Other weekly rest ideas include: eating a meal with friends and neighbors, playing or listening to music, or engaging in a fun physical activity.</li>
+<li>There are other rest practices that might help people refocus on God either seasonally or annually. Spend extended times in prayer or reading scripture. Go on a retreat. Celebrate holidays or seasons of more intensive spiritual devotion, such as Advent and Lent.</li>
+</ul>
+<p>An important question about personal rest practices, whatever they are, is whether they pull an individual into a deeper experience of God’s faithfulness. God gives the weekly sabbath to remind the Israelites of his never-ending faithful provision, and Jesus heals on the sabbath to prove his ultimate dominion over all problems. Any particular approach, whether it be attending a church service, reading a devotional, or eating with friends, is not a fool-proof solution. Rather, all practices afford people greater opportunities to commune with God, in whom humanity finds the deepest and most satisfying rest.</p>
+<p>It is also important to note that there are seasons in life where an individual may not be able to experience the rest that he or she might need. New parents, for example, cannot take a day off from caring for the needs of their infant. Entrepreneurs, who often have no one to whom they can delegate all the necessary work, may find it impossible to set aside enough time for rest. In these seasons when people are not able to rest properly, they need not feel guilty, but instead turn to God with hopeful expectation for future rhythms of rest and work. “A Sabbath rest still remains for the people of God” (<a href="https://ref.ly/Heb%204.9;niv?t=biblia" target="_blank" rel="noopener">Hebrews 4:9</a>), both from an eternal perspective and in this lifetime. Babies get older, start-ups develop institutional capacities, and personal practices of sabbath change even as God’s goodness remains constant.</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoints 11 and 12 (Deeper Rest).</div>
+<h3>Rest and Work: Conclusions</h3>
+<p>In conclusion, rest is intended to remind people of the inestimable privilege of being created in God’s image. The hallowing of the seventh day is God’s gracious invitation to enjoy an intimate communion with him and to delight in his creation. Yet because of humanity’s sin in the Fall, work, which God originally creates as good, now becomes painful and frustrating.</p>
+<p>Even as physical rest is necessity to survive, human limitations point to the need for spiritual rest too. With the exception of those who work in slavery-like conditions, chronic overwork arises from a disbelief in God’s provision and attempts to take matters into human hands. Work addiction has its roots in deep fears and insecurities. Without the drum-beat of constant work, some people may be insecure about future stability, identity, or self-worth.</p>
+<p>Into this vicious cycle, Jesus enters as the “lord of the sabbath,” the one who is greater than the sabbath and accomplishes what the sabbath law can never do alone. Jesus’ life, death, and resurrection restore peoples’ relationship with God. Once again humanity can work in partnership with God and rest in his presence.</p>
+<p>Each individual has the freedom to choose wise rhythms of work and rest for him or herself. Yet ultimately, it is faith in Christ that leads to a deeper spiritual rest. Jesus offers to take each believer’s burdens, and he means it. The God-given identity that Jesus provides for each person who follows him gives Christians both the strength to seek out physical rest and the courage to advocate for the freedom of others. Yes, there is always a future God’s people can hope for with more satisfying work and more pleasant rest. In the meantime, however, Christians can follow God’s lead and throw themselves fully into both work and rest.</p>
+<div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Finished reading &mdash; complete Checkpoint 13 (your reflection) at the top of the page.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var QUESTIONS = [
+ {
+  "sec": "Introduction – Rest and Work",
+  "type": "mc",
+  "tag": "Checkpoint 1",
+  "where": "Answer after reading the Introduction.",
+  "q": "According to the Introduction, what do work and rest each offer a person?",
+  "opts": [
+   "Work earns income; rest prevents illness.",
+   "Work lets a person partner with God in his goals for creation; rest lets that person enter communion with God in enjoyment of creation.",
+   "Work is a result of the Fall; rest is the cure for it.",
+   "Work builds character; rest builds friendships."
+  ],
+  "a": 1,
+  "ok": "Yes. The article frames work as partnership with God and rest as communion with God, with the two ideally alternating comfortably.",
+  "no": "Re-read the first paragraph of the Introduction. It describes what work gives and what rest gives in relation to God."
+ },
+ {
+  "type": "tf",
+  "tag": "Checkpoint 2",
+  "where": "Answer after the Introduction.",
+  "q": "True or false: The Introduction says that only over-worked people struggle to find a healthy rhythm of work and rest.",
+  "opts": [
+   "True",
+   "False"
+  ],
+  "a": 1,
+  "ok": "False. Under-worked people struggle too, whether from lack of full-time employment or from feeling disengaged from their jobs.",
+  "no": "Look at the paragraph that begins “Conversely, some people are under-worked…”"
+ },
+ {
+  "sec": "Created to Rest",
+  "type": "mc",
+  "tag": "Checkpoint 3",
+  "where": "Answer after “Created to Rest.”",
+  "q": "What is the first thing in all of creation that God makes holy?",
+  "opts": [
+   "The garden of Eden",
+   "The first human beings",
+   "A day: the seventh day",
+   "The Ten Commandments"
+  ],
+  "a": 2,
+  "ok": "Correct. It is striking that the first thing made holy is not a person or an object but a day.",
+  "no": "Find the paragraph about Genesis 2:2–3. What does the author say is “the first thing in all of creation that is made holy”?"
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 4",
+  "where": "Answer after “Created to Rest.”",
+  "q": "In the discussion of Exodus 31:16–17 and Ezekiel 20:12, the sabbath is described as a “sign” of what?",
+  "opts": [
+   "The covenant relationship between God and his people",
+   "God’s anger at disobedience",
+   "Israel’s military strength",
+   "The end of all human work"
+  ],
+  "a": 0,
+  "ok": "Right. Keeping sabbath is a living out of the special relationship God’s people have with him, and a real participation in God’s delight in his creation.",
+  "no": "Look at the paragraphs on Exodus 31 and Ezekiel 20. The sign points to a relationship."
+ },
+ {
+  "sec": "Commanded to Rest: The Impact of the Fall",
+  "type": "tf",
+  "tag": "Checkpoint 5",
+  "where": "Answer after “Commanded to Rest.”",
+  "q": "True or false: The article says that work itself is a curse that came from the Fall.",
+  "opts": [
+   "True",
+   "False"
+  ],
+  "a": 1,
+  "ok": "False. The article clarifies that the ground is cursed, which makes work harder and more painful. Work itself is still noble and can still bring joy.",
+  "no": "Look for the sentence beginning “It is important to clarify here that work itself is not a curse…”"
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 6",
+  "where": "Answer after “Commanded to Rest.”",
+  "q": "The article quotes Abraham Heschel, who uses the word menuha. What does it describe?",
+  "opts": [
+   "A strict schedule of religious observance",
+   "A festival offering of grain",
+   "The Hebrew name for the seventh day only",
+   "Deep rest: tranquility, serenity, peace and repose, with no strife, fear or distrust"
+  ],
+  "a": 3,
+  "ok": "Yes. Menuha is the deeper spiritual rest humanity lost in the Fall and still yearns for.",
+  "no": "Find the Heschel quotation. He lists words like tranquility, serenity, peace, and repose."
+ },
+ {
+  "sec": "Why People Can’t Rest",
+  "type": "mc",
+  "tag": "Checkpoint 7",
+  "where": "Answer after “Why People Can’t Rest.”",
+  "q": "In the manna story (Exodus 16), why does the article say some Israelites still went out to gather on the seventh day?",
+  "opts": [
+   "They forgot it was the sabbath.",
+   "They had run out of food.",
+   "Moses had not explained the instructions.",
+   "Their hearts did not trust God’s provision."
+  ],
+  "a": 3,
+  "ok": "Exactly. After the exodus there was no reason to doubt God’s provision, so the deeper problem was distrust.",
+  "no": "Look at the paragraph that ends “…their hearts do not trust in God’s provision.” The author rules out simple forgetting."
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 8",
+  "where": "Answer after “Why People Can’t Rest.”",
+  "q": "The article gives two main reasons people today can’t rest. Which pair is correct?",
+  "opts": [
+   "They are too lazy, or they lack hobbies.",
+   "They have too much money, or too many holidays.",
+   "They are enslaved by external forces, or they choose not to rest because they don’t trust God.",
+   "Their employers forbid it, or their churches forbid it."
+  ],
+  "a": 2,
+  "ok": "Correct. Like Israel in Egypt, some are unable to rest; like Israel in the desert, others choose not to.",
+  "no": "Find the paragraph that begins “The commandment to rest and the challenges to fulfilling that commandment…”"
+ },
+ {
+  "sec": "How Rest Is Restored",
+  "type": "mc",
+  "tag": "Checkpoint 9",
+  "where": "Answer after the section on Jesus’ claim to give rest.",
+  "q": "According to the article, why can’t the sabbath law alone give people deep rest?",
+  "opts": [
+   "The law was only ever meant for ancient Israel.",
+   "The sabbath was never connected to creation.",
+   "A commandment on its own is powerless to change hearts; Jesus frees people from condemnation so they can commune with God.",
+   "Rest is only physical, so the law is not needed."
+  ],
+  "a": 2,
+  "ok": "Yes. The deeper problem is a matter of trust, and Jesus does what the sabbath law could never do: he forgives sin and restores access to God.",
+  "no": "Look at the paragraph that says “The sabbath law on its own has no ability to address the deeper problem within people.”"
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 10",
+  "where": "Answer after “Is a Weekly Sabbath Observance Expected of Christians?”",
+  "q": "What does the article say about people who manage other workers?",
+  "opts": [
+   "They have a responsibility to ensure workers have proper access to rest, which can be seen as partnering with God’s work of deliverance.",
+   "They should require every employee to keep the same weekly sabbath.",
+   "They are exempt, because Christians are free to choose when to rest.",
+   "They should rest only on Sundays."
+  ],
+  "a": 0,
+  "ok": "Right. Bandwidth.com’s 6 p.m. policy and Chick-fil-A’s Sunday closing are given as examples of managers protecting rest.",
+  "no": "See the paragraph beginning “Whether or not people choose to rest in a particular weekly pattern, those who manage other people…”"
+ },
+ {
+  "sec": "How Christians Can Experience Deeper Rest",
+  "type": "mc",
+  "tag": "Checkpoint 11",
+  "where": "Answer after the discussion of idols and repentance.",
+  "q": "According to the article, what is the way to overthrow the idols that keep people from deep rest?",
+  "opts": [
+   "Stricter scheduling of days off",
+   "Repentance: surrendering the illusion of control and self-sufficiency",
+   "Working harder to earn rest",
+   "Giving up good things like family and career"
+  ],
+  "a": 1,
+  "ok": "Correct. Even good things can become idols, and repentance means trusting that God will provide for the desires of the heart.",
+  "no": "Find the sentence after the Tim Keller quotation that begins “How can people overthrow these idols…?”"
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 12",
+  "where": "Answer after reading the final section.",
+  "q": "The final section names three areas where barriers to deep rest can arise. Which are they?",
+  "opts": [
+   "Money, time and location",
+   "Friends, family and coworkers",
+   "The mind (thoughts), the heart (desires) and habits",
+   "Church, school and government"
+  ],
+  "a": 2,
+  "ok": "Yes. Thoughts, desires (and idols) and habits are each examined, followed by practical suggestions.",
+  "no": "Skim the three paragraphs that begin “Many barriers to rest start in the mind,” “Secondly…” and “Lastly…”"
+ },
+ {
+  "sec": "Reflection",
+  "type": "reflect",
+  "tag": "Checkpoint 13",
+  "where": "Answer after you finish reading.",
+  "q": "Reflection: Look at your own rhythms of work and rest. Name one barrier (mind, desires/idols, or habits) that keeps you from resting, and one practical suggestion from the article you could try.",
+  "hint": "Write 3–5 sentences. Be specific and honest; there is no wrong answer."
+ }
+];
+  var TOTAL = QUESTIONS.length, completed = 0, firstTryCorrect = 0, graded = 0;
+  var quiz = document.getElementById("quiz");
+
+  function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+
+  QUESTIONS.forEach(function(item, i){
+    if(item.sec){var sh=document.createElement("h2");sh.className="sec";sh.textContent=item.sec;quiz.appendChild(sh);}
+    var box = document.createElement("div");
+    box.className = "q"; box.id = "q"+i;
+    var html = '<span class="tag">'+esc(item.tag)+'</span>' +
+               '<h3>'+esc(item.q)+'</h3>' +
+               '<p class="hint">'+esc(item.where || item.hint || "")+(item.where&&item.hint?" "+esc(item.hint):"")+'</p>';
+    if(item.type==="reflect"){
+      html += '<label class="sr" for="refl">Your reflection</label>' +
+              '<textarea id="refl" placeholder="Type your reflection here..."></textarea>' +
+              '<div><button type="button" id="reflBtn">Mark complete</button>' +
+              '<button type="button" class="ghost" id="copyBtn">Copy my response</button></div>' +
+              '<div class="fb ok" id="reflFb" role="status">Thank you. Reflection recorded. Use “Copy my response” to paste it into a Canvas discussion or assignment.</div>';
+    } else {
+      item.opts.forEach(function(o,j){
+        html += '<label class="opt"><input type="radio" name="n'+i+'" value="'+j+'"><span>'+esc(o)+'</span></label>';
+      });
+      html += '<button type="button" data-check="'+i+'">Check answer</button>' +
+              '<div class="fb" id="fb'+i+'" role="status"></div>';
+    }
+    box.innerHTML = html;
+    quiz.appendChild(box);
+  });
+
+  function updateProgress(){
+    document.getElementById("progLabel").textContent = completed+" of "+TOTAL+" checkpoints complete";
+    document.getElementById("progFill").style.width = (completed/TOTAL*100)+"%";
+    if(completed===TOTAL){
+      document.getElementById("scoreText").textContent = firstTryCorrect+" of "+graded+" questions correctly";
+      document.getElementById("done").classList.add("show");
+    }
+    sendHeight();
+  }
+
+  quiz.addEventListener("click", function(e){
+    var btn = e.target.closest("button"); if(!btn) return;
+
+    if(btn.id==="reflBtn"){
+      var t = document.getElementById("refl").value.trim();
+      if(t.length<15){ alert("Please write at least a sentence or two first."); return; }
+      if(!btn.dataset.done){ btn.dataset.done=1; completed++; btn.disabled=true; }
+      document.getElementById("reflFb").classList.add("show");
+      updateProgress(); return;
+    }
+    if(btn.id==="copyBtn"){
+      var ta = document.getElementById("refl"); ta.select();
+      try{ document.execCommand("copy"); btn.textContent="Copied!"; }catch(x){ btn.textContent="Press Ctrl/Cmd+C"; }
+      return;
+    }
+
+    if(btn.dataset.check!==undefined){
+      var i = +btn.dataset.check, item = QUESTIONS[i];
+      var chosen = quiz.querySelector('input[name="n'+i+'"]:checked');
+      var fb = document.getElementById("fb"+i);
+      if(!chosen){ fb.className="fb no show"; fb.textContent="Pick an answer first."; sendHeight(); return; }
+      var right = (+chosen.value === item.a);
+      var box = document.getElementById("q"+i);
+      var firstAttempt = !box.dataset.tried;
+      box.dataset.tried = 1;
+      var labels = box.querySelectorAll(".opt");
+      labels.forEach(function(l){ l.classList.remove("wrong"); });
+      if(right){
+        labels[item.a].classList.add("correct");
+        labels.forEach(function(l){ l.classList.add("locked"); l.querySelector("input").disabled = true; });
+        fb.className="fb ok show"; fb.innerHTML="<strong>Correct.</strong> "+esc(item.ok);
+        btn.disabled = true;
+        if(firstAttempt) firstTryCorrect++;
+        graded++; completed++;
+        updateProgress();
+      } else {
+        labels[+chosen.value].classList.add("wrong");
+        fb.className="fb no show"; fb.innerHTML="<strong>Not quite.</strong> "+esc(item.no)+" Try again.";
+        if(firstAttempt) { /* counted only when eventually completed */ }
+        sendHeight();
+      }
+    }
+  });
+
+  /* Tell the Canvas parent page how tall we are, so the iframe can resize (no inner scrollbar). */
+  function sendHeight(){
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    try{
+      parent.postMessage({subject:"lti.frameResize", height:h}, "*");
+      parent.postMessage({type:"iframe-resize", height:h}, "*");
+    }catch(e){}
+  }
+  window.addEventListener("load", sendHeight);
+  window.addEventListener("resize", sendHeight);
+  if(window.ResizeObserver){ new ResizeObserver(sendHeight).observe(document.body); }
+  updateProgress();
+})();
+</script>
+</body>
+</html>
