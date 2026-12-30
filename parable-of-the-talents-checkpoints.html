@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parable of the Talents – Reading Checkpoints</title>
+<style>
+  :root{
+    --ink:#1f2a37; --muted:#5b6675; --bg:#ffffff; --card:#f6f8fb; --line:#d9e0ea;
+    --brand:#1d5c8a; --brand-dark:#143f5f; --good:#1b7a46; --good-bg:#e6f5ec;
+    --bad:#a4372b; --bad-bg:#fbebe8; --gold:#e8a93a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;line-height:1.65;font-size:18px;
+    overflow-y:hidden; /* no inner scrollbar: the Canvas page does the scrolling */}
+  .wrap{max-width:820px;margin:0 auto;padding:16px 18px 40px}
+  h1,h2,h3,.ui{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  .hero{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#eaf2f9}
+  .hero svg{display:block;width:100%;height:auto}
+  .hero-text{padding:14px 20px 18px;background:#fff}
+  .hero-text h1{margin:0 0 4px;font-size:1.6rem;color:var(--brand-dark);line-height:1.25}
+  .hero-text p{margin:0;color:var(--muted);font-size:.95rem}
+  .banner{margin:18px 0 10px;padding:12px 16px;border-left:5px solid var(--gold);
+    background:#fff8e8;border-radius:6px;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:1rem}
+  .progress{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0 10px;
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.9rem;color:var(--muted)}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+  .bar>span{display:block;height:100%;width:0;background:var(--brand);transition:width .4s}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .q .tag{display:inline-block;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.75rem;
+    font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--brand);
+    padding:2px 9px;border-radius:20px;margin-bottom:6px}
+  .q h3{margin:2px 0 4px;font-size:1.05rem;line-height:1.4}
+  .q .hint{margin:0 0 10px;font-size:.88rem;color:var(--muted);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+  .opt{display:flex;align-items:flex-start;gap:10px;margin:6px 0;padding:9px 12px;background:#fff;
+    border:2px solid var(--line);border-radius:9px;cursor:pointer;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.97rem}
+  .opt:hover{border-color:var(--brand)}
+  .opt input{margin-top:4px}
+  .opt.correct{border-color:var(--good);background:var(--good-bg)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.locked{cursor:default}
+  button{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.95rem;font-weight:600;border:0;
+    border-radius:8px;padding:9px 18px;cursor:pointer;background:var(--brand);color:#fff;margin-top:8px}
+  button:hover{background:var(--brand-dark)}
+  button.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand);margin-left:8px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .fb{margin-top:10px;padding:10px 14px;border-radius:8px;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.95rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:var(--good-bg);color:#124d2c;border:1px solid var(--good)}
+  .fb.no{background:var(--bad-bg);color:#6e231a;border:1px solid var(--bad)}
+  textarea{width:100%;min-height:110px;padding:10px;border:2px solid var(--line);border-radius:8px;
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.97rem;resize:vertical}
+  .done{display:none;text-align:center;background:var(--good-bg);border:2px solid var(--good);
+    border-radius:12px;padding:16px;margin:16px 0;font-family:"Segoe UI",system-ui,Arial,sans-serif}
+  .done.show{display:block}
+  hr.divider{border:0;border-top:3px double var(--line);margin:30px 0 18px}
+  .reading h2{font-size:1.25rem;color:var(--brand-dark);margin:0 0 4px}
+  .source{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:.88rem;color:var(--muted);margin:0 0 16px}
+  .reading p{margin:0 0 1em}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:4px solid var(--brand);background:#f0f5fa;border-radius:0 8px 8px 0}
+  blockquote p{margin:.4em 0}
+  ol.reasons{padding-left:1.4em}
+  .cp{display:flex;align-items:center;gap:10px;margin:16px 0;padding:8px 14px;background:#fff8e8;
+    border:2px dashed var(--gold);border-radius:10px;font-family:"Segoe UI",system-ui,Arial,sans-serif;
+    font-size:.92rem;font-weight:600;color:#7a5410}
+  .cp svg{flex:none}
+  a{color:var(--brand)}
+  @media (max-width:520px){ html,body{font-size:16px} .hero-text h1{font-size:1.3rem} }
+  .sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- Header graphic -->
+  <div class="hero">
+    <svg viewBox="0 0 800 220" role="img" aria-label="Illustration of three small plants growing from sacks of coins, one buried in the ground while two grow tall toward the sun">
+      <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d3ee"/><stop offset="1" stop-color="#fdf0c9"/></linearGradient></defs>
+      <rect width="800" height="220" fill="url(#sk)"/>
+      <circle cx="710" cy="55" r="30" fill="#f4b73f"/>
+      <g stroke="#f4b73f" stroke-width="4" stroke-linecap="round"><line x1="710" y1="10" x2="710" y2="2"/><line x1="665" y1="55" x2="655" y2="55"/><line x1="755" y1="55" x2="765" y2="55"/><line x1="678" y1="23" x2="672" y2="17"/><line x1="742" y1="23" x2="748" y2="17"/></g>
+      <rect y="150" width="800" height="70" fill="#7a5a3a"/>
+      <rect y="150" width="800" height="10" fill="#5f9658"/>
+      <!-- plant 1 tall -->
+      <g transform="translate(180,150)">
+        <path d="M0 0 C -3 -40 3 -70 0 -105" stroke="#3f7d3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-16" cy="-60" rx="16" ry="8" transform="rotate(-30 -16 -60)" fill="#4f9a49"/><ellipse cx="16" cy="-80" rx="16" ry="8" transform="rotate(30 16 -80)" fill="#4f9a49"/>
+        <circle cx="0" cy="-112" r="10" fill="#f6c453" stroke="#c18c1a" stroke-width="3"/>
+        <ellipse cx="0" cy="30" rx="26" ry="22" fill="#c9a56b" stroke="#8a6a2b" stroke-width="3"/><text x="0" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#6b4a14">$</text>
+      </g>
+      <!-- plant 2 medium -->
+      <g transform="translate(400,150)">
+        <path d="M0 0 C 3 -30 -3 -50 0 -75" stroke="#3f7d3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-14" cy="-40" rx="14" ry="7" transform="rotate(-30 -14 -40)" fill="#4f9a49"/><ellipse cx="14" cy="-58" rx="14" ry="7" transform="rotate(30 14 -58)" fill="#4f9a49"/>
+        <circle cx="0" cy="-82" r="9" fill="#f6c453" stroke="#c18c1a" stroke-width="3"/>
+        <ellipse cx="0" cy="30" rx="26" ry="22" fill="#c9a56b" stroke="#8a6a2b" stroke-width="3"/><text x="0" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#6b4a14">$</text>
+      </g>
+      <!-- buried sack -->
+      <g transform="translate(620,150)">
+        <path d="M-24 -4 Q0 -22 24 -4 Z" fill="#6b4a2a"/>
+        <ellipse cx="0" cy="34" rx="26" ry="22" fill="#c9a56b" stroke="#8a6a2b" stroke-width="3" opacity=".75"/><text x="0" y="42" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#6b4a14" opacity=".75">$</text>
+      </g>
+      <text x="400" y="28" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" fill="#143f5f">Invest it. Don&#8217;t bury it.</text>
+    </svg>
+    <div class="hero-text">
+      <h1>Parable of the Talents</h1>
+      <p>Reading checkpoints &middot; Source: The High Calling, Daily Reflection (Theology of Work Project) &middot;
+        <a href="https://www.theologyofwork.org/the-high-calling/parable-talents/" target="_blank" rel="noopener">view the original article</a></p>
+    </div>
+  </div>
+
+  <div class="banner"><strong>How this works:</strong> Answer these checkpoints <strong>as you read below</strong>.
+    Each one tells you where to pause. There are no grades here&mdash;the feedback is to help you read closely and think.</div>
+
+  <div class="progress ui" aria-live="polite">
+    <span id="progLabel">0 of 6 checkpoints complete</span>
+    <div class="bar"><span id="progFill"></span></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="done" id="done">
+    <strong style="font-size:1.1rem">All checkpoints complete!</strong><br>
+    You answered <span id="scoreText"></span> on the first try. Keep your reflection handy for class discussion.
+  </div>
+
+  <hr class="divider">
+
+  <!-- READING -->
+  <div class="reading">
+    <h2>The Reading</h2>
+    <p class="source">Parable of the Talents &mdash; Daily Reflection / Produced by The High Calling</p>
+    <div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Start here &mdash; read the first two paragraphs, then answer Checkpoint 1.</div>
+    <blockquote>
+      <p>To those who use well what they are given, even more will be given, and they will have an abundance. But from those who do nothing, even what little they have will be taken away.</p>
+      <p><a href="https://ref.ly/Matt%2025.29;niv?t=biblia" target="_blank" rel="noopener">Matthew 25:29</a></p>
+    </blockquote>
+    <p>The first few times I read Jesus&rsquo; Parable of the Three Servants, I missed the point entirely. &ldquo;So the third servant buried his silver in the ground for safekeeping. What&rsquo;s so terrible about that?&rdquo; I reasoned. I concluded that he was unfairly punished simply for proceeding more cautiously than the other two servants, who had invested their money to earn the master even more.</p>
+    <div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoint 1 before you continue.</div>
+    <p>More recently, though, I&rsquo;ve come to understand this parable not simply as a story about money, but more broadly as a lesson about how God expects us to use our gifts to grow his kingdom on Earth.</p>
+    <div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoint 2 before you continue.</div>
+    <p>It&rsquo;s often easy to look at others&mdash;the musician, teacher, artist, doctor, minister, missionary&mdash;and clearly see their gifts. We assume they have something to offer God; we assume their skills are useful for growing his kingdom on Earth. But what about the rest of us? What about office managers and stay-at-home moms, accountants, waiters, and engineers? What do we ordinary people have to offer?</p>
+    <p>The truth is, God gives each one of us gifts, though some might not be as obvious as others. Ask yourself this: what fuels my passion? What is it that I love to do and do well? The answer to that question may very well point to your God-given gifts.</p>
+    <div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoints 3 and 4 before you continue.</div>
+    <p>The key, of course, is to recognize your gifts and use them for the good of others. Don&rsquo;t play it safe, Jesus tells us in this parable. Don&rsquo;t hide your gifts; don&rsquo;t bury them, like the fearful third servant did, where they can&rsquo;t impact anyone else. And don&rsquo;t squander them either, but instead, invest them in growing the kingdom of God.</p>
+    <div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Pause &mdash; answer Checkpoint 5 before you continue.</div>
+    <p><strong>QUESTIONS FOR REFLECTION:</strong> What gifts has God given you? Do you ever hide these gifts out of fear or an unwillingness to share? What might it look like for you to share your gifts with abandon?</p>
+    <p><strong>PRAYER:</strong> Lord, sometimes I am selfish and afraid, unwilling to share the gifts you have so generously bestowed on me. I list excuses for why I can&rsquo;t or won&rsquo;t use what I have been given. I know this grieves you. I know you want me to lavish my gifts on others, yet still, I often refuse.</p>
+    <p>Lord, I am grateful for the gifts you have personally chosen for me. Please give me the courage and strength to invest my gifts to grow your kingdom as you so desire. I yearn to be like the first and second servants in this story&mdash;eager to use well what I have been given. Amen.</p>
+    <p><em>P.S. from Mark: Throughout the season of Lent, the Daily Reflections will focus on knowing Jesus better. They have been written by a talented collection of writers, my associates at Foundations for Laity Renewal. You&rsquo;ll be able to follow this Lenten series through the Daily Reflections.</em></p>
+    <div class="cp"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e8a93a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Finished reading &mdash; complete Checkpoint 6 (your reflection) at the top of the page.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var QUESTIONS = [
+ {
+  "type": "mc",
+  "tag": "Checkpoint 1",
+  "where": "Answer after the first two paragraphs.",
+  "q": "When the author first read the Parable of the Three Servants, how did he react to the third servant’s punishment?",
+  "opts": [
+   "He thought it was well deserved because the servant was lazy.",
+   "He thought the servant was unfairly punished for simply being more cautious.",
+   "He thought the master should have given the servant more silver.",
+   "He did not notice that the servant was punished."
+  ],
+  "a": 1,
+  "ok": "Right. The author admits he “missed the point entirely” and thought the servant was punished just for proceeding more cautiously.",
+  "no": "Look at the second paragraph, where the author describes how he reasoned about the servant who buried his silver."
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 2",
+  "where": "Answer after the third paragraph.",
+  "q": "How does the author now understand the parable?",
+  "opts": [
+   "Strictly as a story about money and investing",
+   "As a warning about being cautious with possessions",
+   "As a lesson about how God expects us to use our gifts to grow his kingdom on Earth",
+   "As a description of how the first servants earned a reward"
+  ],
+  "a": 2,
+  "ok": "Yes. The author says it is not simply about money but, more broadly, about using our gifts to grow God’s kingdom.",
+  "no": "Find the paragraph beginning “More recently, though…” What does the author say the parable is “more broadly” about?"
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 3",
+  "where": "Answer after the paragraph that begins “The truth is…”",
+  "q": "Which question does the author suggest asking to help point to your God-given gifts?",
+  "opts": [
+   "What would earn me the most money?",
+   "What do other people expect from me?",
+   "What fuels my passion, and what do I love to do and do well?",
+   "What is the safest thing I could do?"
+  ],
+  "a": 2,
+  "ok": "Correct. The author suggests that what you love to do and do well may point to your gifts.",
+  "no": "Look at the paragraph that begins “The truth is, God gives each one of us gifts…”"
+ },
+ {
+  "type": "tf",
+  "tag": "Checkpoint 4",
+  "where": "Answer after the paragraph that begins “The truth is…”",
+  "q": "True or false: The author says only people in obvious roles, like musicians, teachers or ministers, have gifts to offer God.",
+  "opts": [
+   "True",
+   "False"
+  ],
+  "a": 1,
+  "ok": "False. The author says God gives each of us gifts, though some are less obvious, and asks what “we ordinary people” have to offer, such as office managers, waiters and engineers.",
+  "no": "Re-read the paragraphs about “the rest of us.” The author names ordinary jobs and says God gives gifts to each person."
+ },
+ {
+  "type": "mc",
+  "tag": "Checkpoint 5",
+  "where": "Answer after the paragraph that begins “The key, of course…”",
+  "q": "According to the author, which two mistakes should we avoid with our gifts?",
+  "opts": [
+   "Using them for others and investing them",
+   "Hiding or burying them out of fear, and squandering them",
+   "Sharing them too much and asking for too little",
+   "Comparing them to others’ gifts and celebrating them"
+  ],
+  "a": 1,
+  "ok": "Exactly. The author says not to bury gifts like the fearful third servant did, and not to squander them either, but to invest them in growing God’s kingdom.",
+  "no": "Find the sentences beginning “Don’t hide your gifts…” and “And don’t squander them either…”"
+ },
+ {
+  "type": "reflect",
+  "tag": "Checkpoint 6",
+  "where": "Answer after you finish reading.",
+  "q": "Reflection: What gifts has God given you? Is there a gift you hide out of fear or an unwillingness to share? Describe one way you could share it “with abandon” this week.",
+  "hint": "Write 3–5 sentences. Be specific and honest; there is no wrong answer."
+ }
+];
+  var TOTAL = QUESTIONS.length, completed = 0, firstTryCorrect = 0, graded = 0;
+  var quiz = document.getElementById("quiz");
+
+  function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+
+  QUESTIONS.forEach(function(item, i){
+    var box = document.createElement("div");
+    box.className = "q"; box.id = "q"+i;
+    var html = '<span class="tag">'+esc(item.tag)+'</span>' +
+               '<h3>'+esc(item.q)+'</h3>' +
+               '<p class="hint">'+esc(item.where || item.hint || "")+(item.where&&item.hint?" "+esc(item.hint):"")+'</p>';
+    if(item.type==="reflect"){
+      html += '<label class="sr" for="refl">Your reflection</label>' +
+              '<textarea id="refl" placeholder="Type your reflection here..."></textarea>' +
+              '<div><button type="button" id="reflBtn">Mark complete</button>' +
+              '<button type="button" class="ghost" id="copyBtn">Copy my response</button></div>' +
+              '<div class="fb ok" id="reflFb" role="status">Thank you. Reflection recorded. Use “Copy my response” to paste it into a Canvas discussion or assignment.</div>';
+    } else {
+      item.opts.forEach(function(o,j){
+        html += '<label class="opt"><input type="radio" name="n'+i+'" value="'+j+'"><span>'+esc(o)+'</span></label>';
+      });
+      html += '<button type="button" data-check="'+i+'">Check answer</button>' +
+              '<div class="fb" id="fb'+i+'" role="status"></div>';
+    }
+    box.innerHTML = html;
+    quiz.appendChild(box);
+  });
+
+  function updateProgress(){
+    document.getElementById("progLabel").textContent = completed+" of "+TOTAL+" checkpoints complete";
+    document.getElementById("progFill").style.width = (completed/TOTAL*100)+"%";
+    if(completed===TOTAL){
+      document.getElementById("scoreText").textContent = firstTryCorrect+" of "+graded+" questions correctly";
+      document.getElementById("done").classList.add("show");
+    }
+    sendHeight();
+  }
+
+  quiz.addEventListener("click", function(e){
+    var btn = e.target.closest("button"); if(!btn) return;
+
+    if(btn.id==="reflBtn"){
+      var t = document.getElementById("refl").value.trim();
+      if(t.length<15){ alert("Please write at least a sentence or two first."); return; }
+      if(!btn.dataset.done){ btn.dataset.done=1; completed++; btn.disabled=true; }
+      document.getElementById("reflFb").classList.add("show");
+      updateProgress(); return;
+    }
+    if(btn.id==="copyBtn"){
+      var ta = document.getElementById("refl"); ta.select();
+      try{ document.execCommand("copy"); btn.textContent="Copied!"; }catch(x){ btn.textContent="Press Ctrl/Cmd+C"; }
+      return;
+    }
+
+    if(btn.dataset.check!==undefined){
+      var i = +btn.dataset.check, item = QUESTIONS[i];
+      var chosen = quiz.querySelector('input[name="n'+i+'"]:checked');
+      var fb = document.getElementById("fb"+i);
+      if(!chosen){ fb.className="fb no show"; fb.textContent="Pick an answer first."; sendHeight(); return; }
+      var right = (+chosen.value === item.a);
+      var box = document.getElementById("q"+i);
+      var firstAttempt = !box.dataset.tried;
+      box.dataset.tried = 1;
+      var labels = box.querySelectorAll(".opt");
+      labels.forEach(function(l){ l.classList.remove("wrong"); });
+      if(right){
+        labels[item.a].classList.add("correct");
+        labels.forEach(function(l){ l.classList.add("locked"); l.querySelector("input").disabled = true; });
+        fb.className="fb ok show"; fb.innerHTML="<strong>Correct.</strong> "+esc(item.ok);
+        btn.disabled = true;
+        if(firstAttempt) firstTryCorrect++;
+        graded++; completed++;
+        updateProgress();
+      } else {
+        labels[+chosen.value].classList.add("wrong");
+        fb.className="fb no show"; fb.innerHTML="<strong>Not quite.</strong> "+esc(item.no)+" Try again.";
+        if(firstAttempt) { /* counted only when eventually completed */ }
+        sendHeight();
+      }
+    }
+  });
+
+  /* Tell the Canvas parent page how tall we are, so the iframe can resize (no inner scrollbar). */
+  function sendHeight(){
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    try{
+      parent.postMessage({subject:"lti.frameResize", height:h}, "*");
+      parent.postMessage({type:"iframe-resize", height:h}, "*");
+    }catch(e){}
+  }
+  window.addEventListener("load", sendHeight);
+  window.addEventListener("resize", sendHeight);
+  if(window.ResizeObserver){ new ResizeObserver(sendHeight).observe(document.body); }
+  updateProgress();
+})();
+</script>
+</body>
+</html>
